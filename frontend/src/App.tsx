@@ -1,11 +1,39 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import reactLogo from './assets/react.svg'
 import viteLogo from './assets/vite.svg'
 import heroImg from './assets/hero.png'
 import './App.css'
 
+type HelloResponse = {
+  message: string
+  timestamp: string
+}
+
 function App() {
   const [count, setCount] = useState(0)
+  const [hello, setHello] = useState<HelloResponse | null>(null)
+  const [isLoading, setIsLoading] = useState(true)
+  const [fetchError, setFetchError] = useState<string | null>(null)
+
+  useEffect(() => {
+    fetch('/api/hello')
+      .then((res) => {
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`)
+        }
+        return res.json() as Promise<HelloResponse>
+      })
+      .then((data) => {
+        setHello(data)
+        setFetchError(null)
+      })
+      .catch((error) => {
+        setFetchError(error.message)
+      })
+      .finally(() => {
+        setIsLoading(false)
+      })
+  }, [])
 
   return (
     <>
@@ -28,6 +56,20 @@ function App() {
         >
           Count is {count}
         </button>
+      </section>
+
+      <section id="api-message">
+        <h2>Backend message</h2>
+        {isLoading && <p>Loading message from backend...</p>}
+        {fetchError && <p className="error">Fetch error: {fetchError}</p>}
+        {hello && (
+          <div>
+            <p>{hello.message}</p>
+            <p>
+              <small>{new Date(hello.timestamp).toLocaleString()}</small>
+            </p>
+          </div>
+        )}
       </section>
 
       <div className="ticks"></div>
