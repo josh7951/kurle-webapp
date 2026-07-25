@@ -88,10 +88,15 @@ dotnet run
 
 **Visual Studio**
 Press `F5` or click `Run`.  
-Backend typically runs on:
+The backend is currently configured to run on:
 ```sh
-https://localhost:5001
-http://localhost:5000
+http://localhost:5092
+https://localhost:7168
+```
+
+The API endpoint exposed by the backend is to check if things are working is:
+```sh
+/api/hello
 ```
 
 ### 5. Frontend Setup (React + Vite)
@@ -108,9 +113,20 @@ npm install
 npm run dev
 ```
 
-Frontend runs at:
+The frontend dev server runs at:
 ```sh
 http://localhost:5173
 ```
+
+Requests to `/api/*` are proxied by Vite to the backend at `http://localhost:5092`, so the frontend should call the API through the Vite dev server rather than directly to the backend port.
+
+### 6. Run Both Services
+
+A simple development workflow is:
+1. Start the backend first. In VS Code, this is typically `dotnet run` from the `backend` folder. In Visual Studio, you can start it with `F5`.
+2. In a second terminal, start the frontend from the `frontend` folder with `npm run dev`.
+3. Open the frontend in your browser at `http://localhost:5173`.
+
+This keeps the Vite dev server and ASP.NET backend running together for local development in either environment.
 
 [Back to Top](#quickstart-guide)
