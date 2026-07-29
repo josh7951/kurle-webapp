@@ -9,7 +9,7 @@
       - Docker Desktop (used to run a local PostgreSQL instance for EF Core)
       - the `dotnet-ef` global CLI tool
     Then restores/installs project dependencies (dotnet restore, npm install) and starts
-    the local Postgres container via docker-compose. Safe to re-run — every step checks
+    the local Postgres container via docker-compose. Safe to re-run - every step checks
     the current state first and only installs/changes what's missing.
 
 .NOTES
@@ -50,7 +50,7 @@ function Test-CommandExists($name) {
 
 function Invoke-Winget($id, $friendlyName) {
     if (-not (Test-CommandExists 'winget')) {
-        Write-Err "winget is not available — install '$friendlyName' manually (winget id: $id)."
+        Write-Err "winget is not available - install '$friendlyName' manually (winget id: $id)."
         return $false
     }
     Write-Host "  Installing $friendlyName via winget (id: $id)..."
@@ -68,7 +68,7 @@ if ($PSVersionTable.PSVersion.Major -ge 7) {
     Write-Ok "PowerShell $($PSVersionTable.PSVersion) detected."
 }
 else {
-    Write-Warn "PowerShell $($PSVersionTable.PSVersion) detected — PowerShell 7+ is recommended. Install from https://aka.ms/powershell."
+    Write-Warn "PowerShell $($PSVersionTable.PSVersion) detected - PowerShell 7+ is recommended. Install from https://aka.ms/powershell."
 }
 
 # --- 2. .NET 10 SDK (LTS) -------------------------------------------------------------
@@ -93,7 +93,7 @@ Write-Step "Checking Node.js (need 24.x LTS via nvm-windows)"
 if (-not (Test-CommandExists 'nvm')) {
     Write-Warn "nvm-windows not found. Installing..."
     if (Invoke-Winget 'CoreyButler.NVMforWindows' 'nvm-windows') {
-        Write-Warn "nvm-windows was just installed — this requires a NEW shell session to pick up PATH changes."
+        Write-Warn "nvm-windows was just installed - this requires a NEW shell session to pick up PATH changes."
         Write-Warn "Re-run this script in a new PowerShell window to continue Node.js setup."
     }
 }
@@ -163,7 +163,7 @@ if (Test-CommandExists 'dotnet') {
     }
 }
 else {
-    Write-Err "dotnet CLI not found — cannot install dotnet-ef. Install the .NET SDK first and re-run."
+    Write-Err "dotnet CLI not found - cannot install dotnet-ef. Install the .NET SDK first and re-run."
 }
 
 # --- 6. Project setup: restore/install --------------------------------------------------
