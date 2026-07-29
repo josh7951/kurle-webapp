@@ -9,6 +9,8 @@
     - [Install Node.js](#3-install-nodejs-required-for-frontend)
     - [Backend Setup](#4-backend-setup-aspnet-core)
     - [Frontend Setup](#5-frontend-setup-react--vite)
+    - [Daily Development Workflow](#6-daily-development-workflow)
+    - [Troubleshooting](#7-troubleshooting)
 
 ## Introduction
 
@@ -17,13 +19,18 @@ This quickstart guide explains how to set up the development environment and run
 ## One-command setup (recommended)
 
 If you're on Windows with PowerShell 7+, run the bootstrap script instead of the manual
-steps below — it installs/verifies the .NET 10 SDK, Node 24 LTS, Docker (for local
-PostgreSQL), the `dotnet-ef` tool, and runs `dotnet restore` / `npm install` for you.
-It's safe to re-run at any time.
+steps below. It verifies or installs the .NET 10 SDK, Node 24 LTS, Docker Desktop, the
+`dotnet-ef` tool, restores backend packages, installs frontend dependencies, and starts the
+local PostgreSQL container from Docker Compose.
+
+**IMPORTANT**: It does not start the backend or frontend dev servers for you; those still need to be run
+manually after the bootstrap completes.
 
 ```sh
 ./scripts/bootstrap.ps1
 ```
+
+> Docker Desktop requires virtualization support to be enabled in BIOS/UEFI on many Windows machines. If Docker fails to start containers, check that virtualization is enabled before continuing.
 
 The manual steps below remain as a reference/fallback.
 
@@ -94,7 +101,19 @@ v24.x.x
 
 ### 4. Backend Setup (ASP.NET Core)
 
-#### 4.1 Restore packages
+> For EF Core or local database access, Docker Desktop must be running and the PostgreSQL container must be available. If you use the bootstrap script, it starts the container for you. Otherwise, start Docker Desktop and run the database container manually before starting the backend.
+
+#### 4.1 Start the local database container
+
+From the repository root:
+
+```sh
+docker compose up -d db
+```
+
+This starts the PostgreSQL service defined in the repository's Docker Compose file.
+
+#### 4.2 Restore packages
 
 From the backend project folder:
 
@@ -102,7 +121,7 @@ From the backend project folder:
 dotnet restore
 ```
 
-#### 4.2 Run the backend
+#### 4.3 Run the backend
 
 **VS Code**
 
@@ -149,14 +168,51 @@ http://localhost:5173
 
 Requests to `/api/*` are proxied by Vite to the backend at `http://localhost:5092`, so the frontend should call the API through the Vite dev server rather than directly to the backend port.
 
-### 6. Run Both Services
+### 6. Daily development workflow
 
-A simple development workflow is:
+A simple local workflow is:
 
-1. Start the backend first. In VS Code, this is typically `dotnet run` from the `backend` folder. In Visual Studio, you can start it with `F5`.
-2. In a second terminal, start the frontend from the `frontend` folder with `npm run dev`.
-3. Open the frontend in your browser at `http://localhost:5173`.
+1. Make sure Docker Desktop is running.
+2. Start the database container from the repository root:
+   ```sh
+   docker compose up -d db
+   ```
+3. In one terminal, start the backend from the `backend` folder:
+   ```sh
+   dotnet run
+   ```
+4. In a second terminal, start the frontend from the `frontend` folder:
+   ```sh
+   npm run dev
+   ```
+5. Open the frontend in your browser at `http://localhost:5173`.
 
-This keeps the Vite dev server and ASP.NET backend running together for local development in either environment.
+The backend should be available at `http://localhost:5092` (or the HTTPS endpoint shown by `dotnet run`), and the Vite dev server proxies `/api/*` requests to it.
+
+If you want to stop the database container later, run:
+
+```sh
+docker compose down
+```
+
+### 7. Troubleshooting
+
+#### Docker Desktop fails to start containers
+
+- Make sure virtualization is enabled in BIOS/UEFI.
+- Confirm Docker Desktop is running and the Docker daemon is healthy.
+- If the issue persists, restart Docker Desktop and try the bootstrap script again.
+
+#### Node.js is not recognized after installing with nvm
+
+- Open a new PowerShell window after installing or switching Node versions.
+- Verify the installation with `node -v` and `npm -v`.
+- If needed, run `nvm use 24` again and re-run the bootstrap script.
+
+#### EF Core or the backend cannot connect to PostgreSQL
+
+- Ensure Docker Desktop is running.
+- Start the database container with `docker compose up -d db`.
+- Check that the PostgreSQL container is healthy and listening on port `5432`.
 
 [Back to Top](#quickstart-guide)
