@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: kurle-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: kurle_dev
+      POSTGRES_USER: kurle
+      POSTGRES_PASSWORD: kurle_dev_pw
+    ports:
+      - "5432:5432"
+    volumes:
+      - kurle-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U kurle -d kurle_dev" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  kurle-postgres-data:
