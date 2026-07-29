@@ -1,0 +1,31 @@
+import type { Style } from '../types'
+import { tagImage } from './tagImages'
+
+export const STYLES: Style[] = [
+  { id: 's1', name: 'Silk Press', imageUrl: tagImage('silk-press', 1), tagIds: ['silk-press'], likes: 2980, isVideo: true },
+  { id: 's2', name: 'Braids', imageUrl: tagImage('braids', 2), tagIds: ['braids'], likes: 2790 },
+  { id: 's3', name: 'Knotless Braids', imageUrl: tagImage('knotless-braids', 3), tagIds: ['knotless-braids'], likes: 2650, isVideo: true },
+  { id: 's4', name: 'Box Braids', imageUrl: tagImage('box-braids', 4), tagIds: ['box-braids'], likes: 2410, isVideo: true },
+  { id: 's5', name: 'Cornrows', imageUrl: tagImage('cornrows', 5), tagIds: ['cornrows'], likes: 2180 },
+  { id: 's6', name: 'Twists', imageUrl: tagImage('twists', 6), tagIds: ['twists'], likes: 1975 },
+  { id: 's7', name: 'Faux Locs', imageUrl: tagImage('faux-locs', 7), tagIds: ['faux-locs'], likes: 1820 },
+  { id: 's8', name: 'Loc Retwist', imageUrl: tagImage('loc-retwist', 8), tagIds: ['loc-retwist'], likes: 1690 },
+  { id: 's9', name: 'Starter Locs', imageUrl: tagImage('starter-locs', 9), tagIds: ['starter-locs'], likes: 1540 },
+  { id: 's10', name: 'Sisterlocs', imageUrl: tagImage('sisterlocs', 10), tagIds: ['sisterlocs'], likes: 1410 },
+  { id: 's11', name: 'Microlocs', imageUrl: tagImage('microlocs', 11), tagIds: ['microlocs'], likes: 1275 },
+  { id: 's12', name: 'Wig Install', imageUrl: tagImage('wig-install', 12), tagIds: ['wig-install'], likes: 1160, isVideo: true },
+  { id: 's13', name: 'Wig Maintenance', imageUrl: tagImage('wig-maintenance', 13), tagIds: ['wig-maintenance'], likes: 1045 },
+  { id: 's14', name: 'Sew-In', imageUrl: tagImage('sew-in', 14), tagIds: ['sew-in'], likes: 935 },
+  { id: 's15', name: 'Quick Weave', imageUrl: tagImage('quick-weave', 15), tagIds: ['quick-weave'], likes: 860 },
+  { id: 's16', name: 'Wash & Go', imageUrl: tagImage('wash-n-go', 16), tagIds: ['wash-n-go'], likes: 795 },
+  { id: 's17', name: 'Twist Out', imageUrl: tagImage('twist-out', 17), tagIds: ['twist-out'], likes: 730, isVideo: true },
+  { id: 's18', name: 'Trim', imageUrl: tagImage('trim', 18), tagIds: ['trim'], likes: 670 },
+  { id: 's19', name: 'Haircut', imageUrl: tagImage('haircut', 19), tagIds: ['haircut'], likes: 615 },
+  { id: 's20', name: 'Color Services', imageUrl: tagImage('color-treatment', 20), tagIds: ['color-treatment'], likes: 560 },
+  { id: 's21', name: 'Relaxer', imageUrl: tagImage('relaxer', 21), tagIds: ['relaxer'], likes: 505 },
+  { id: 's22', name: 'Natural Hair Care', imageUrl: tagImage('natural-hair-care', 22), tagIds: ['natural-hair-care'], likes: 460 },
+  { id: 's23', name: 'Scalp Treatment', imageUrl: tagImage('scalp-treatment', 23), tagIds: ['scalp-treatment'], likes: 410 },
+  { id: 's24', name: 'Deep Conditioning', imageUrl: tagImage('deep-conditioning', 24), tagIds: ['deep-conditioning'], likes: 365 },
+  { id: 's25', name: 'Bridal Hair', imageUrl: tagImage('bridal-hair', 25), tagIds: ['bridal-hair'], likes: 320, isVideo: true },
+  { id: 's26', name: 'Kids Hair', imageUrl: tagImage('kids-styles', 26), tagIds: ['kids-styles'], likes: 275 },
+]
