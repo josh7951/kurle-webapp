@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 import { Scissors } from 'lucide-react'
 import { useAuth } from './AuthContext'
 import type { SocialProvider } from './AuthContext'

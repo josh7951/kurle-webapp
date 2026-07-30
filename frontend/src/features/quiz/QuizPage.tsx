@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 import { ArrowLeft } from 'lucide-react'
 import { QUIZ_QUESTIONS } from '../../mocks/quiz'
 import { toSearchParams } from '../home/HomePage'

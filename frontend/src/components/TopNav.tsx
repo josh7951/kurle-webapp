@@ -1,4 +1,4 @@
-import { Link, NavLink } from 'react-router-dom'
+import { Link, NavLink } from 'react-router'
 import { Scissors } from 'lucide-react'
 import { useAuth } from '../features/auth/AuthContext'
 
