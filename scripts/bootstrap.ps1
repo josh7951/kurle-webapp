@@ -9,7 +9,7 @@
       - Docker Desktop (used to run a local PostgreSQL instance for EF Core)
       - the `dotnet-ef` global CLI tool
     Then restores/installs project dependencies (dotnet restore, npm install) and starts
-    the local Postgres container via docker-compose. Safe to re-run - every step checks
+    the local Postgres container via docker-compose. Safe to re-run — every step checks
     the current state first and only installs/changes what's missing.
 
 .NOTES
@@ -48,6 +48,37 @@ function Test-CommandExists($name) {
     return [bool](Get-Command $name -ErrorAction SilentlyContinue)
 }
 
+function Refresh-PathForCurrentSession {
+    $machinePath = [System.Environment]::GetEnvironmentVariable('Path', 'Machine')
+    $userPath = [System.Environment]::GetEnvironmentVariable('Path', 'User')
+    $combinedPath = @()
+    if ($machinePath) { $combinedPath += $machinePath }
+    if ($userPath) { $combinedPath += $userPath }
+    if ($env:Path) { $combinedPath += $env:Path }
+    $env:Path = ($combinedPath -join ';')
+}
+
+function Get-NodeVersion {
+    if (Test-CommandExists 'node') {
+        return (& node -v 2>$null | Select-Object -First 1)
+    }
+
+    $candidatePaths = @(
+        "$env:NVM_HOME\node.exe",
+        "$env:NVM_SYMLINK\node.exe",
+        "$env:ProgramFiles\nodejs\node.exe",
+        "$env:ProgramFiles(x86)\nodejs\node.exe"
+    )
+
+    foreach ($candidate in $candidatePaths) {
+        if ($candidate -and (Test-Path $candidate)) {
+            return (& $candidate -v 2>$null | Select-Object -First 1)
+        }
+    }
+
+    return $null
+}
+
 function Invoke-Winget($id, $friendlyName) {
     if (-not (Test-CommandExists 'winget')) {
         Write-Err "winget is not available - install '$friendlyName' manually (winget id: $id)."
@@ -60,6 +91,23 @@ function Invoke-Winget($id, $friendlyName) {
         return $false
     }
     return $true
+}
+
+function Test-VirtualizationEnabled {
+    if ($IsWindows -or $env:OS -eq 'Windows_NT') {
+        try {
+            $systemInfo = systeminfo.exe 2>$null
+            if ($LASTEXITCODE -eq 0 -and ($systemInfo -match 'Virtualization Enabled In Firmware: Yes')) {
+                return $true
+            }
+            if ($systemInfo -match 'Virtualization Enabled In Firmware: No') {
+                return $false
+            }
+        }
+        catch {}
+    }
+
+    return $null
 }
 
 # --- 1. PowerShell version -----------------------------------------------------------
@@ -101,18 +149,37 @@ else {
     Write-Host "  Ensuring Node 24 (latest LTS) is installed and active via nvm..."
     nvm install 24 --latest-npm | Out-Null
     nvm use 24 | Out-Null
-    $nodeVersion = (node -v 2>$null)
+    Refresh-PathForCurrentSession
+
+    $nodeVersion = Get-NodeVersion
     if ($nodeVersion -like 'v24*') {
         Write-Ok "Node.js $nodeVersion active."
     }
     else {
-        Write-Err "Expected Node v24.x active, got '$nodeVersion'. Run 'nvm use 24' manually and re-check."
+        $detail = "Open a new PowerShell window or run 'nvm use 24' manually."
+        if ($env:NVM_HOME) { $detail = "$detail Checked $env:NVM_HOME for node.exe." }
+        Write-Warn "Node.js is not available in this session after nvm setup. $detail"
+        Write-Err "Node.js could not be activated for this session. Re-open PowerShell and re-run bootstrap."
     }
 }
 
 # --- 4. Docker Desktop (for local Postgres) --------------------------------------------
 Write-Step "Checking Docker (used to run local PostgreSQL for EF Core)"
 $dockerReady = $false
+$virtualizationStatus = Test-VirtualizationEnabled
+if ($null -ne $virtualizationStatus) {
+    if ($virtualizationStatus) {
+        Write-Ok "Virtualization support appears enabled in firmware."
+    }
+    else {
+        Write-Warn "Virtualization support appears disabled in firmware. Docker Desktop may fail to start containers."
+        Write-Warn "Enable virtualization in BIOS/UEFI, or disable this check if your machine does not require it."
+    }
+}
+else {
+    Write-Warn "Could not determine virtualization status from the current environment."
+}
+
 if (-not (Test-CommandExists 'docker')) {
     Write-Warn "Docker not found. Installing Docker Desktop..."
     if (Invoke-Winget 'Docker.DockerDesktop' 'Docker Desktop') {
@@ -185,14 +252,19 @@ else {
 
 Write-Step "Installing frontend dependencies (npm install)"
 if (Test-Path $frontendDir) {
-    Push-Location $frontendDir
-    try {
-        npm install
-        if ($LASTEXITCODE -eq 0) { Write-Ok "Frontend dependencies installed." }
-        else { Write-Err "npm install failed in $frontendDir." }
+    if (-not (Test-CommandExists 'npm')) {
+        Write-Err "npm is not available. Install Node.js 24 and re-run bootstrap."
     }
-    finally {
-        Pop-Location
+    else {
+        Push-Location $frontendDir
+        try {
+            npm install
+            if ($LASTEXITCODE -eq 0) { Write-Ok "Frontend dependencies installed." }
+            else { Write-Err "npm install failed in $frontendDir." }
+        }
+        finally {
+            Pop-Location
+        }
     }
 }
 else {
