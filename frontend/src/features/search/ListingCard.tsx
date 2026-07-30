@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 import { BadgeCheck, MapPin } from 'lucide-react'
 import { StarRating } from '../../components/StarRating'
 import { TagPill } from '../../components/TagPill'

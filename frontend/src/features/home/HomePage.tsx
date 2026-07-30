@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigate, createSearchParams } from 'react-router-dom'
+import { useNavigate, createSearchParams } from 'react-router'
 import { ChevronDown, Sparkles } from 'lucide-react'
 import { MediaCard } from '../../components/MediaCard'
 import { SearchBar } from '../../components/SearchBar'

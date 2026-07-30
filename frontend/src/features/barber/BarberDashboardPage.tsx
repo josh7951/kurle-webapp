@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { ArrowLeft, CalendarClock, Image, ListChecks, MessageCircle, Store } from 'lucide-react'
 
 const PLANNED = [

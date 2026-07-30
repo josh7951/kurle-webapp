@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router'
 import { SearchX } from 'lucide-react'
 import { EmptyState } from '../../components/EmptyState'
 import { SearchBar } from '../../components/SearchBar'

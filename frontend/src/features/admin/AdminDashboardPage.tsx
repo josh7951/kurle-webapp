@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { ArrowLeft, BadgeCheck, ChartBar, Flag, LifeBuoy, Tags, Users } from 'lucide-react'
 
 const PLANNED = [

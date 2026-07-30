@@ -1,4 +1,4 @@
-import { Navigate, Outlet } from 'react-router-dom'
+import { Navigate, Outlet } from 'react-router'
 import { BottomNav } from '../components/BottomNav'
 import { TopNav } from '../components/TopNav'
 import { useAuth } from '../features/auth/AuthContext'

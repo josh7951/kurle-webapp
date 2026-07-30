@@ -1,4 +1,4 @@
-import { NavLink } from 'react-router-dom'
+import { NavLink } from 'react-router'
 import { CalendarDays, Heart, Home, MessageCircle, UserRound } from 'lucide-react'
 
 const ITEMS = [
