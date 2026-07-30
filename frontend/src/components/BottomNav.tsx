@@ -1,5 +1,5 @@
-import { NavLink } from 'react-router'
-import { CalendarDays, Heart, Home, MessageCircle, UserRound } from 'lucide-react'
+import { NavLink } from 'react-router';
+import { CalendarDays, Heart, Home, MessageCircle, UserRound } from 'lucide-react';
 
 const ITEMS = [
   { to: '/home', label: 'Home', icon: Home },
@@ -7,7 +7,7 @@ const ITEMS = [
   { to: '/inbox', label: 'Inbox', icon: MessageCircle },
   { to: '/favorites', label: 'Favorites', icon: Heart },
   { to: '/me', label: 'Me', icon: UserRound },
-]
+];
 
 /** Fixed bottom tab bar — visible on xs/sm (below 1024px). */
 export function BottomNav() {
@@ -20,5 +20,5 @@ export function BottomNav() {
         </NavLink>
       ))}
     </nav>
-  )
+  );
 }

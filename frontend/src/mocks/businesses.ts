@@ -1,5 +1,6 @@
-import type { Business } from '../types'
-import { salonImage, tagImage } from './tagImages'
+import type { Business } from '../types';
+
+import { salonImage, tagImage } from './tagImages';
 
 const WEEK_HOURS: Business['hours'] = [
   { day: 'Mon', hours: 'Closed' },
@@ -9,7 +10,7 @@ const WEEK_HOURS: Business['hours'] = [
   { day: 'Fri', hours: '9:00 AM – 8:00 PM' },
   { day: 'Sat', hours: '8:00 AM – 5:00 PM' },
   { day: 'Sun', hours: '11:00 AM – 4:00 PM' },
-]
+];
 
 export const BUSINESSES: Business[] = [
   {
@@ -20,15 +21,33 @@ export const BUSINESSES: Business[] = [
     ratingCount: 312,
     coverPhotoUrl: salonImage(101, 1200, 500, 'Crown & Curl Studio'),
     photos: [
-      { id: 'b1p1', url: tagImage('knotless-braids', 201), tagIds: ['knotless-braids'], rating: 4.9 },
+      {
+        id: 'b1p1',
+        url: tagImage('knotless-braids', 201),
+        tagIds: ['knotless-braids'],
+        rating: 4.9,
+      },
       { id: 'b1p2', url: tagImage('box-braids', 202), tagIds: ['box-braids'], rating: 4.8 },
       { id: 'b1p3', url: tagImage('silk-press', 203), tagIds: ['silk-press'], rating: 5.0 },
-      { id: 'b1p4', url: tagImage('two-strand-twists', 204), tagIds: ['two-strand-twists'], rating: 4.7 },
+      {
+        id: 'b1p4',
+        url: tagImage('two-strand-twists', 204),
+        tagIds: ['two-strand-twists'],
+        rating: 4.7,
+      },
     ],
     tagIds: [
-      'knotless-braids', 'box-braids', 'silk-press', 'two-strand-twists', 'cornrows',
-      'online-booking', 'product-recs', 'wifi', 'card-payments',
-      'lgbtq-friendly', 'gentle-scalp',
+      'knotless-braids',
+      'box-braids',
+      'silk-press',
+      'two-strand-twists',
+      'cornrows',
+      'online-booking',
+      'product-recs',
+      'wifi',
+      'card-payments',
+      'lgbtq-friendly',
+      'gentle-scalp',
     ],
     hours: WEEK_HOURS,
     phone: '(555) 014-2201',
@@ -38,7 +57,8 @@ export const BUSINESSES: Business[] = [
     address: '412 Juniper Ave, Midtown',
     distanceKm: 1.2,
     priceLevel: 2,
-    notes: 'Book braids at least 3 days ahead. Come with hair washed, detangled, and blow-dried — or add our prep service ($25).',
+    notes:
+      'Book braids at least 3 days ahead. Come with hair washed, detangled, and blow-dried — or add our prep service ($25).',
     licensing: 'Licensed cosmetology establishment #C-48812. All stylists state-certified.',
   },
   {
@@ -54,9 +74,15 @@ export const BUSINESSES: Business[] = [
       { id: 'b2p3', url: tagImage('afro-shape-up', 207), tagIds: ['afro-shape-up'], rating: 4.7 },
     ],
     tagIds: [
-      'taper-fade', 'beard-lineup', 'afro-shape-up', 'kids-styles',
-      'walk-ins', 'card-payments', 'parking',
-      'kid-friendly', 'multilingual',
+      'taper-fade',
+      'beard-lineup',
+      'afro-shape-up',
+      'kids-styles',
+      'walk-ins',
+      'card-payments',
+      'parking',
+      'kid-friendly',
+      'multilingual',
     ],
     hours: WEEK_HOURS,
     phone: '(555) 014-7789',
@@ -82,10 +108,22 @@ export const BUSINESSES: Business[] = [
       { id: 'b3p4', url: tagImage('sisterlocs', 211), tagIds: ['sisterlocs'], rating: 4.9 },
     ],
     tagIds: [
-      'starter-locs', 'loc-retwist', 'wash-n-go', 'bantu-knots', 'big-chop',
-      'sisterlocs', 'microlocs', 'natural-hair-care', 'twist-out', 'scalp-treatment',
-      'product-recs', 'refreshments', 'online-booking',
-      'gentle-scalp', 'low-sensory', 'lgbtq-friendly',
+      'starter-locs',
+      'loc-retwist',
+      'wash-n-go',
+      'bantu-knots',
+      'big-chop',
+      'sisterlocs',
+      'microlocs',
+      'natural-hair-care',
+      'twist-out',
+      'scalp-treatment',
+      'product-recs',
+      'refreshments',
+      'online-booking',
+      'gentle-scalp',
+      'low-sensory',
+      'lgbtq-friendly',
     ],
     hours: WEEK_HOURS,
     phone: '(555) 014-9034',
@@ -110,10 +148,20 @@ export const BUSINESSES: Business[] = [
       { id: 'b4p4', url: tagImage('twists', 215), tagIds: ['twists'], rating: 4.6 },
     ],
     tagIds: [
-      'box-braids', 'cornrows', 'crochet-styles', 'knotless-braids', 'kids-styles',
-      'braids', 'twists', 'faux-locs',
-      'walk-ins', 'card-payments', 'wifi',
-      'kid-friendly', 'multilingual', 'wheelchair-accessible',
+      'box-braids',
+      'cornrows',
+      'crochet-styles',
+      'knotless-braids',
+      'kids-styles',
+      'braids',
+      'twists',
+      'faux-locs',
+      'walk-ins',
+      'card-payments',
+      'wifi',
+      'kid-friendly',
+      'multilingual',
+      'wheelchair-accessible',
     ],
     hours: WEEK_HOURS,
     phone: '(555) 014-5510',
@@ -134,16 +182,31 @@ export const BUSINESSES: Business[] = [
     coverPhotoUrl: salonImage(105, 1200, 500, 'The Silk Suite'),
     photos: [
       { id: 'b5p1', url: tagImage('silk-press', 216), tagIds: ['silk-press'], rating: 5.0 },
-      { id: 'b5p2', url: tagImage('color-treatment', 217), tagIds: ['color-treatment'], rating: 4.8 },
+      {
+        id: 'b5p2',
+        url: tagImage('color-treatment', 217),
+        tagIds: ['color-treatment'],
+        rating: 4.8,
+      },
       { id: 'b5p3', url: tagImage('big-chop', 218), tagIds: ['big-chop'], rating: 4.9 },
       { id: 'b5p4', url: tagImage('relaxer', 219), tagIds: ['relaxer'], rating: 4.8 },
       { id: 'b5p5', url: tagImage('bridal-hair', 220), tagIds: ['bridal-hair'], rating: 5.0 },
     ],
     tagIds: [
-      'silk-press', 'color-treatment', 'big-chop', 'wash-n-go',
-      'relaxer', 'deep-conditioning', 'bridal-hair', 'scalp-treatment',
-      'online-booking', 'refreshments', 'parking', 'product-recs',
-      'gentle-scalp', 'lgbtq-friendly',
+      'silk-press',
+      'color-treatment',
+      'big-chop',
+      'wash-n-go',
+      'relaxer',
+      'deep-conditioning',
+      'bridal-hair',
+      'scalp-treatment',
+      'online-booking',
+      'refreshments',
+      'parking',
+      'product-recs',
+      'gentle-scalp',
+      'lgbtq-friendly',
     ],
     hours: WEEK_HOURS,
     phone: '(555) 014-3300',
@@ -166,13 +229,27 @@ export const BUSINESSES: Business[] = [
     photos: [
       { id: 'b6p1', url: tagImage('kids-styles', 221), tagIds: ['kids-styles'], rating: 4.6 },
       { id: 'b6p2', url: tagImage('cornrows', 222), tagIds: ['cornrows'], rating: 4.5 },
-      { id: 'b6p3', url: tagImage('two-strand-twists', 223), tagIds: ['two-strand-twists'], rating: 4.4 },
+      {
+        id: 'b6p3',
+        url: tagImage('two-strand-twists', 223),
+        tagIds: ['two-strand-twists'],
+        rating: 4.4,
+      },
       { id: 'b6p4', url: tagImage('trim', 224), tagIds: ['trim'], rating: 4.5 },
     ],
     tagIds: [
-      'kids-styles', 'cornrows', 'two-strand-twists', 'afro-shape-up', 'trim', 'haircut',
-      'walk-ins', 'wifi', 'refreshments',
-      'kid-friendly', 'low-sensory', 'gentle-scalp',
+      'kids-styles',
+      'cornrows',
+      'two-strand-twists',
+      'afro-shape-up',
+      'trim',
+      'haircut',
+      'walk-ins',
+      'wifi',
+      'refreshments',
+      'kid-friendly',
+      'low-sensory',
+      'gentle-scalp',
     ],
     hours: WEEK_HOURS,
     phone: '(555) 014-8181',
@@ -180,19 +257,19 @@ export const BUSINESSES: Business[] = [
     address: '55 Poplar Lane, Riverside',
     distanceKm: 4.0,
     priceLevel: 1,
-    notes: 'First visit? Come 10 minutes early so your little one can settle in. Tablets and snacks provided.',
+    notes:
+      'First visit? Come 10 minutes early so your little one can settle in. Tablets and snacks provided.',
   },
-]
+];
 
 export const businessById = (id: string): Business | undefined =>
-  BUSINESSES.find((b) => b.id === id)
+  BUSINESSES.find((b) => b.id === id);
 
 /** Mock "matching": businesses that offer at least one of the requested tags. */
 export function matchBusinesses(tagIds: string[]): Business[] {
-  if (tagIds.length === 0) return BUSINESSES
-  return BUSINESSES
-    .map((b) => ({ b, matches: tagIds.filter((t) => b.tagIds.includes(t)).length }))
+  if (tagIds.length === 0) return BUSINESSES;
+  return BUSINESSES.map((b) => ({ b, matches: tagIds.filter((t) => b.tagIds.includes(t)).length }))
     .filter(({ matches }) => matches > 0)
     .sort((x, y) => y.matches - x.matches || y.b.rating - x.b.rating)
-    .map(({ b }) => b)
+    .map(({ b }) => b);
 }

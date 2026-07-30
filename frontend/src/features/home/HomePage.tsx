@@ -1,84 +1,93 @@
-import { useEffect, useState } from 'react'
-import { useNavigate, createSearchParams } from 'react-router'
-import { ChevronDown, Sparkles } from 'lucide-react'
-import { MediaCard } from '../../components/MediaCard'
-import { SearchBar } from '../../components/SearchBar'
-import { STYLES } from '../../mocks/styles'
-import { BUSINESSES } from '../../mocks/businesses'
-import { ListingCard } from '../search/ListingCard'
-import { useAuth } from '../auth/AuthContext'
-import type { SearchFilters } from '../../types'
+import { useEffect, useState } from 'react';
+import { useNavigate, createSearchParams } from 'react-router';
+import { ChevronDown, Sparkles } from 'lucide-react';
+
+import { MediaCard } from '../../components/MediaCard';
+import { SearchBar } from '../../components/SearchBar';
+import { STYLES } from '../../mocks/styles';
+import { BUSINESSES } from '../../mocks/businesses';
+import { ListingCard } from '../search/ListingCard';
+import { useAuth } from '../auth/AuthContext';
+import type { SearchFilters } from '../../types';
 
 export function toSearchParams(filters: SearchFilters) {
-  const params: Record<string, string> = {}
-  if (filters.query) params.q = filters.query
-  if (filters.tagIds.length) params.tags = filters.tagIds.join(',')
-  if (filters.minRating) params.minRating = String(filters.minRating)
-  if (filters.maxDistanceKm) params.maxKm = String(filters.maxDistanceKm)
-  return createSearchParams(params)
+  const params: Record<string, string> = {};
+  if (filters.query) params.q = filters.query;
+  if (filters.tagIds.length) params.tags = filters.tagIds.join(',');
+  if (filters.minRating) params.minRating = String(filters.minRating);
+  if (filters.maxDistanceKm) params.maxKm = String(filters.maxDistanceKm);
+  return createSearchParams(params);
 }
 
 // Matches the `.styles-grid` column breakpoints in main.scss (xs=2, sm=3,
 // md=4, lg=5, xl=6), so "3 rows" collapses to the right item count no matter
 // the viewport width.
 function getStylesGridColumns() {
-  if (typeof window === 'undefined') return 2
-  const w = window.innerWidth
-  if (w >= 1408) return 6
-  if (w >= 1216) return 5
-  if (w >= 1024) return 4
-  if (w >= 769) return 3
-  return 2
+  if (typeof window === 'undefined') return 2;
+  const w = window.innerWidth;
+  if (w >= 1408) return 6;
+  if (w >= 1216) return 5;
+  if (w >= 1024) return 4;
+  if (w >= 769) return 3;
+  return 2;
 }
 
 function useStylesGridColumns() {
-  const [columns, setColumns] = useState(getStylesGridColumns)
+  const [columns, setColumns] = useState(getStylesGridColumns);
   useEffect(() => {
-    const onResize = () => setColumns(getStylesGridColumns())
-    window.addEventListener('resize', onResize)
-    return () => window.removeEventListener('resize', onResize)
-  }, [])
-  return columns
+    const onResize = () => setColumns(getStylesGridColumns());
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+  return columns;
 }
 
 interface ShowMoreButtonProps {
-  expanded: boolean
-  onClick: () => void
+  expanded: boolean;
+  onClick: () => void;
 }
 
 function ShowMoreButton({ expanded, onClick }: ShowMoreButtonProps) {
   return (
     <div className="is-flex is-justify-content-center mt-3">
       <button className="button is-rounded is-small is-light" onClick={onClick}>
-        <span className="icon" style={{ transform: expanded ? 'rotate(180deg)' : undefined, transition: 'transform 0.2s ease' }}>
+        <span
+          className="icon"
+          style={{
+            transform: expanded ? 'rotate(180deg)' : undefined,
+            transition: 'transform 0.2s ease',
+          }}
+        >
           <ChevronDown size={16} />
         </span>
         <span>{expanded ? 'Show less' : 'More'}</span>
       </button>
     </div>
-  )
+  );
 }
 
-const ROWS_BEFORE_COLLAPSE = 3
-const BARBERS_BEFORE_COLLAPSE = 3
+const ROWS_BEFORE_COLLAPSE = 3;
+const BARBERS_BEFORE_COLLAPSE = 3;
 
 export function HomePage() {
-  const navigate = useNavigate()
-  const { user } = useAuth()
-  const columns = useStylesGridColumns()
-  const [stylesExpanded, setStylesExpanded] = useState(false)
-  const [barbersExpanded, setBarbersExpanded] = useState(false)
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const columns = useStylesGridColumns();
+  const [stylesExpanded, setStylesExpanded] = useState(false);
+  const [barbersExpanded, setBarbersExpanded] = useState(false);
 
   const goSearch = (filters: SearchFilters) =>
-    navigate({ pathname: '/search', search: `?${toSearchParams(filters)}` })
+    navigate({ pathname: '/search', search: `?${toSearchParams(filters)}` });
 
-  const visibleStylesCount = columns * ROWS_BEFORE_COLLAPSE
-  const visibleStyles = stylesExpanded ? STYLES : STYLES.slice(0, visibleStylesCount)
-  const hasMoreStyles = STYLES.length > visibleStylesCount
+  const visibleStylesCount = columns * ROWS_BEFORE_COLLAPSE;
+  const visibleStyles = stylesExpanded ? STYLES : STYLES.slice(0, visibleStylesCount);
+  const hasMoreStyles = STYLES.length > visibleStylesCount;
 
-  const nearbyBarbers = [...BUSINESSES].sort((a, b) => a.distanceKm - b.distanceKm)
-  const visibleBarbers = barbersExpanded ? nearbyBarbers : nearbyBarbers.slice(0, BARBERS_BEFORE_COLLAPSE)
-  const hasMoreBarbers = nearbyBarbers.length > BARBERS_BEFORE_COLLAPSE
+  const nearbyBarbers = [...BUSINESSES].sort((a, b) => a.distanceKm - b.distanceKm);
+  const visibleBarbers = barbersExpanded
+    ? nearbyBarbers
+    : nearbyBarbers.slice(0, BARBERS_BEFORE_COLLAPSE);
+  const hasMoreBarbers = nearbyBarbers.length > BARBERS_BEFORE_COLLAPSE;
 
   return (
     <div className="container px-4 py-4" style={{ maxWidth: '64rem' }}>
@@ -117,7 +126,9 @@ export function HomePage() {
           />
         ))}
       </div>
-      {hasMoreStyles && <ShowMoreButton expanded={stylesExpanded} onClick={() => setStylesExpanded((v) => !v)} />}
+      {hasMoreStyles && (
+        <ShowMoreButton expanded={stylesExpanded} onClick={() => setStylesExpanded((v) => !v)} />
+      )}
 
       {/* Barbers near you */}
       <div className="is-flex is-justify-content-space-between is-align-items-baseline mt-5 mb-3">
@@ -127,7 +138,9 @@ export function HomePage() {
       {visibleBarbers.map((business) => (
         <ListingCard key={business.id} business={business} searchedTagIds={[]} />
       ))}
-      {hasMoreBarbers && <ShowMoreButton expanded={barbersExpanded} onClick={() => setBarbersExpanded((v) => !v)} />}
+      {hasMoreBarbers && (
+        <ShowMoreButton expanded={barbersExpanded} onClick={() => setBarbersExpanded((v) => !v)} />
+      )}
     </div>
-  )
+  );
 }

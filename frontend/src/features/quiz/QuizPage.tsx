@@ -1,18 +1,19 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router'
-import { ArrowLeft } from 'lucide-react'
-import { QUIZ_QUESTIONS } from '../../mocks/quiz'
-import { toSearchParams } from '../home/HomePage'
+import { useState } from 'react';
+import { useNavigate } from 'react-router';
+import { ArrowLeft } from 'lucide-react';
+
+import { QUIZ_QUESTIONS } from '../../mocks/quiz';
+import { toSearchParams } from '../home/HomePage';
 
 export function QuizPage() {
-  const navigate = useNavigate()
-  const [step, setStep] = useState(0)
+  const navigate = useNavigate();
+  const [step, setStep] = useState(0);
   // question id -> selected option ids
-  const [answers, setAnswers] = useState<Record<string, string[]>>({})
+  const [answers, setAnswers] = useState<Record<string, string[]>>({});
 
-  const question = QUIZ_QUESTIONS[step]
-  const selected = answers[question.id] ?? []
-  const isLast = step === QUIZ_QUESTIONS.length - 1
+  const question = QUIZ_QUESTIONS[step];
+  const selected = answers[question.id] ?? [];
+  const isLast = step === QUIZ_QUESTIONS.length - 1;
 
   const choose = (optionId: string) => {
     if (question.multiSelect) {
@@ -21,29 +22,29 @@ export function QuizPage() {
         [question.id]: selected.includes(optionId)
           ? selected.filter((x) => x !== optionId)
           : [...selected, optionId],
-      }))
+      }));
     } else {
-      const next = { ...answers, [question.id]: [optionId] }
-      setAnswers(next)
+      const next = { ...answers, [question.id]: [optionId] };
+      setAnswers(next);
       if (!isLast) {
-        setStep(step + 1)
+        setStep(step + 1);
       } else {
-        finish(next)
+        finish(next);
       }
     }
-  }
+  };
 
   const finish = (finalAnswers: Record<string, string[]>) => {
     // Collect every filter tag mapped from the chosen options.
-    const tagIds = new Set<string>()
+    const tagIds = new Set<string>();
     for (const q of QUIZ_QUESTIONS) {
       for (const optId of finalAnswers[q.id] ?? []) {
-        const opt = q.options.find((o) => o.id === optId)
-        opt?.filterTagIds?.forEach((t) => tagIds.add(t))
+        const opt = q.options.find((o) => o.id === optId);
+        opt?.filterTagIds?.forEach((t) => tagIds.add(t));
       }
     }
-    navigate({ pathname: '/search', search: `?${toSearchParams({ tagIds: [...tagIds] })}` })
-  }
+    navigate({ pathname: '/search', search: `?${toSearchParams({ tagIds: [...tagIds] })}` });
+  };
 
   return (
     <div className="container px-4 py-4" style={{ maxWidth: '36rem' }}>
@@ -67,7 +68,9 @@ export function QuizPage() {
 
       <h1 className="title is-4">{question.question}</h1>
       {question.hint && <p className="is-size-7 has-text-grey mb-4">{question.hint}</p>}
-      {question.multiSelect && <p className="is-size-7 has-text-grey mb-4">Select all that apply.</p>}
+      {question.multiSelect && (
+        <p className="is-size-7 has-text-grey mb-4">Select all that apply.</p>
+      )}
 
       <div className="is-flex is-flex-direction-column" style={{ gap: '0.5rem' }}>
         {question.options.map((opt) => (
@@ -96,5 +99,5 @@ export function QuizPage() {
         </p>
       )}
     </div>
-  )
+  );
 }

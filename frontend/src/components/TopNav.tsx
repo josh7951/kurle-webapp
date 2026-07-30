@@ -1,17 +1,18 @@
-import { Link, NavLink } from 'react-router'
-import { Scissors } from 'lucide-react'
-import { useAuth } from '../features/auth/AuthContext'
+import { Link, NavLink } from 'react-router';
+import { Scissors } from 'lucide-react';
+
+import { useAuth } from '../features/auth/AuthContext';
 
 const LINKS = [
   { to: '/home', label: 'Home' },
   { to: '/sessions', label: 'Sessions' },
   { to: '/inbox', label: 'Inbox' },
   { to: '/favorites', label: 'Favorites' },
-]
+];
 
 /** Top navbar — visible on md+ (1024px and up). */
 export function TopNav() {
-  const { user } = useAuth()
+  const { user } = useAuth();
 
   return (
     <nav className="navbar top-nav-desktop has-shadow" role="navigation" aria-label="Main">
@@ -47,5 +48,5 @@ export function TopNav() {
         </div>
       </div>
     </nav>
-  )
+  );
 }

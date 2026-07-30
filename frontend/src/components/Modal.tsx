@@ -1,24 +1,24 @@
-import { useEffect } from 'react'
-import type { ReactNode } from 'react'
+import { useEffect } from 'react';
+import type { ReactNode } from 'react';
 
 interface ModalProps {
-  open: boolean
-  title?: string
-  onClose: () => void
-  children: ReactNode
+  open: boolean;
+  title?: string;
+  onClose: () => void;
+  children: ReactNode;
 }
 
 export function Modal({ open, title, onClose, children }: ModalProps) {
   useEffect(() => {
-    if (!open) return
+    if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [open, onClose])
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
 
-  if (!open) return null
+  if (!open) return null;
 
   return (
     <div className="modal is-active">
@@ -31,5 +31,5 @@ export function Modal({ open, title, onClose, children }: ModalProps) {
         <section className="modal-card-body">{children}</section>
       </div>
     </div>
-  )
+  );
 }
