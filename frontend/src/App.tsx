@@ -1,19 +1,20 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
-import { AuthProvider } from './features/auth/AuthContext'
-import { FavoritesProvider } from './features/favorites/FavoritesContext'
-import { AppLayout } from './layouts/AppLayout'
-import { LandingPage } from './features/auth/LandingPage'
-import { HomePage } from './features/home/HomePage'
-import { QuizPage } from './features/quiz/QuizPage'
-import { SearchResultsPage } from './features/search/SearchResultsPage'
-import { RequestSentPage } from './features/request/RequestSentPage'
-import { BusinessDetailPage } from './features/business/BusinessDetailPage'
-import { SessionsPage } from './features/sessions/SessionsPage'
-import { InboxPage } from './features/inbox/InboxPage'
-import { FavoritesPage } from './features/favorites/FavoritesPage'
-import { MePage } from './features/profile/MePage'
-import { BarberDashboardPage } from './features/barber/BarberDashboardPage'
-import { AdminDashboardPage } from './features/admin/AdminDashboardPage'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
+
+import { AuthProvider } from './features/auth/AuthContext';
+import { FavoritesProvider } from './features/favorites/FavoritesContext';
+import { AppLayout } from './layouts/AppLayout';
+import { LandingPage } from './features/auth/LandingPage';
+import { HomePage } from './features/home/HomePage';
+import { QuizPage } from './features/quiz/QuizPage';
+import { SearchResultsPage } from './features/search/SearchResultsPage';
+import { RequestSentPage } from './features/request/RequestSentPage';
+import { BusinessDetailPage } from './features/business/BusinessDetailPage';
+import { SessionsPage } from './features/sessions/SessionsPage';
+import { InboxPage } from './features/inbox/InboxPage';
+import { FavoritesPage } from './features/favorites/FavoritesPage';
+import { MePage } from './features/profile/MePage';
+import { BarberDashboardPage } from './features/barber/BarberDashboardPage';
+import { AdminDashboardPage } from './features/admin/AdminDashboardPage';
 
 function App() {
   return (
@@ -46,7 +47,7 @@ function App() {
         </FavoritesProvider>
       </AuthProvider>
     </BrowserRouter>
-  )
+  );
 }
 
-export default App
+export default App;

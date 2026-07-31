@@ -1,11 +1,12 @@
-import { useState } from 'react'
-import { ArrowLeft, SendHorizonal } from 'lucide-react'
-import { businessById } from '../../mocks/businesses'
-import { THREADS } from '../../mocks/userData'
-import type { MessageThread } from '../../types'
+import { useState } from 'react';
+import { ArrowLeft, SendHorizonal } from 'lucide-react';
+
+import { businessById } from '../../mocks/businesses';
+import { THREADS } from '../../mocks/userData';
+import type { MessageThread } from '../../types';
 
 function ThreadView({ thread, onBack }: { thread: MessageThread; onBack: () => void }) {
-  const business = businessById(thread.businessId)
+  const business = businessById(thread.businessId);
 
   return (
     <div>
@@ -42,12 +43,12 @@ function ThreadView({ thread, onBack }: { thread: MessageThread; onBack: () => v
         </div>
       </div>
     </div>
-  )
+  );
 }
 
 export function InboxPage() {
-  const [openThreadId, setOpenThreadId] = useState<string | null>(null)
-  const openThread = THREADS.find((t) => t.id === openThreadId)
+  const [openThreadId, setOpenThreadId] = useState<string | null>(null);
+  const openThread = THREADS.find((t) => t.id === openThreadId);
 
   return (
     <div className="container px-4 py-4" style={{ maxWidth: '48rem' }}>
@@ -57,8 +58,8 @@ export function InboxPage() {
         <>
           <h1 className="title is-4">Inbox</h1>
           {THREADS.map((t) => {
-            const business = businessById(t.businessId)
-            const last = t.messages[t.messages.length - 1]
+            const business = businessById(t.businessId);
+            const last = t.messages[t.messages.length - 1];
             return (
               <div
                 key={t.id}
@@ -71,19 +72,25 @@ export function InboxPage() {
                   <div className="is-flex is-justify-content-space-between">
                     <p className="has-text-weight-semibold is-size-6">{business?.name}</p>
                     <span className="is-size-7 has-text-grey">
-                      {new Date(last.sentAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+                      {new Date(last.sentAt).toLocaleDateString(undefined, {
+                        month: 'short',
+                        day: 'numeric',
+                      })}
                     </span>
                   </div>
-                  <p className="is-size-7 has-text-grey mt-1" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  <p
+                    className="is-size-7 has-text-grey mt-1"
+                    style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+                  >
                     {last.from === 'USER' ? 'You: ' : ''}
                     {last.text}
                   </p>
                 </div>
               </div>
-            )
+            );
           })}
         </>
       )}
     </div>
-  )
+  );
 }

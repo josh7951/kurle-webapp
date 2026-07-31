@@ -1,22 +1,23 @@
-import { useNavigate } from 'react-router'
-import { Scissors } from 'lucide-react'
-import { useAuth } from './AuthContext'
-import type { SocialProvider } from './AuthContext'
+import { useNavigate } from 'react-router';
+import { Scissors } from 'lucide-react';
+
+import { useAuth } from './AuthContext';
+import type { SocialProvider } from './AuthContext';
 
 const PROVIDERS: { name: SocialProvider; icon: string }[] = [
   { name: 'Google', icon: 'G' },
   { name: 'Apple', icon: '' },
   { name: 'Facebook', icon: 'f' },
-]
+];
 
 export function LandingPage() {
-  const { login } = useAuth()
-  const navigate = useNavigate()
+  const { login } = useAuth();
+  const navigate = useNavigate();
 
   const handleLogin = (provider: SocialProvider) => {
-    login(provider) // mock auth — instantly "signed in"
-    navigate('/home')
-  }
+    login(provider); // mock auth — instantly "signed in"
+    navigate('/home');
+  };
 
   return (
     <section className="hero landing-hero is-fullheight">
@@ -26,18 +27,27 @@ export function LandingPage() {
             <Scissors size={40} />
           </span>
           <h1 className="title is-2 has-text-white">Kurle</h1>
-          <p className="subtitle is-5 has-text-white-ter mt-2" style={{ maxWidth: '26rem', margin: '0 auto' }}>
-            Find barbers &amp; stylists who truly know curly and coily hair — from knotless braids to the perfect fade.
+          <p
+            className="subtitle is-5 has-text-white-ter mt-2"
+            style={{ maxWidth: '26rem', margin: '0 auto' }}
+          >
+            Find barbers &amp; stylists who truly know curly and coily hair — from knotless braids
+            to the perfect fade.
           </p>
 
-          <div className="is-flex is-flex-direction-column is-align-items-center mt-6" style={{ gap: '0.75rem' }}>
+          <div
+            className="is-flex is-flex-direction-column is-align-items-center mt-6"
+            style={{ gap: '0.75rem' }}
+          >
             {PROVIDERS.map(({ name, icon }) => (
               <button
                 key={name}
                 className="button is-medium is-rounded social-login-btn"
                 onClick={() => handleLogin(name)}
               >
-                <span className="has-text-weight-bold" style={{ width: '1.25rem' }}>{icon}</span>
+                <span className="has-text-weight-bold" style={{ width: '1.25rem' }}>
+                  {icon}
+                </span>
                 <span>Continue with {name}</span>
               </button>
             ))}
@@ -49,5 +59,5 @@ export function LandingPage() {
         </div>
       </div>
     </section>
-  )
+  );
 }

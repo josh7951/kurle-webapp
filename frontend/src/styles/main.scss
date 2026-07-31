@@ -1,10 +1,10 @@
 // Kurle theme — warm, earthy palette on Bulma 1.x
-@use "bulma/sass" with (
-    $family-primary: '"Segoe UI", system-ui, -apple-system, sans-serif',
-    $primary: #c05621,
-    $link: #9c4a1f,
-    $radius: 8px,
-    $radius-large: 14px
+@use 'bulma/sass' with (
+  $family-primary: '"Segoe UI", system-ui, -apple-system, sans-serif',
+  $primary: #c05621,
+  $link: #9c4a1f,
+  $radius: 8px,
+  $radius-large: 14px
 );
 
 // ---------------------------------------------------------------------------
@@ -15,71 +15,71 @@
 // ---------------------------------------------------------------------------
 
 :root {
-    --kurle-bottom-nav-height: 3.75rem;
+  --kurle-bottom-nav-height: 3.75rem;
 }
 
 html {
-    scroll-behavior: smooth;
+  scroll-behavior: smooth;
 }
 
 // Hide scrollbars everywhere (content remains fully scrollable) for a
 // cleaner, more app-like feel.
 html,
 body {
-    scrollbar-width: none; // Firefox
-    -ms-overflow-style: none; // legacy Edge/IE
+  scrollbar-width: none; // Firefox
+  -ms-overflow-style: none; // legacy Edge/IE
 
-    &::-webkit-scrollbar {
-        display: none; // Chrome/Safari/WebKit
-    }
+  &::-webkit-scrollbar {
+    display: none; // Chrome/Safari/WebKit
+  }
 }
 
 // --- App shell --------------------------------------------------------------
 .app-main {
-    min-height: 100svh;
+  min-height: 100svh;
 
-    // leave room for the fixed bottom nav on phones/tablets
-    @media (max-width: 1023px) {
-        padding-bottom: calc(var(--kurle-bottom-nav-height) + env(safe-area-inset-bottom, 0px));
-    }
+  // leave room for the fixed bottom nav on phones/tablets
+  @media (max-width: 1023px) {
+    padding-bottom: calc(var(--kurle-bottom-nav-height) + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 .bottom-nav {
-    position: fixed;
-    inset-inline: 0;
-    bottom: 0;
-    z-index: 30;
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 30;
+  display: flex;
+  height: calc(var(--kurle-bottom-nav-height) + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--bulma-scheme-main);
+  border-top: 1px solid var(--bulma-border);
+
+  @media (min-width: 1024px) {
+    display: none;
+  }
+
+  a {
+    flex: 1 1 0;
     display: flex;
-    height: calc(var(--kurle-bottom-nav-height) + env(safe-area-inset-bottom, 0px));
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-    background: var(--bulma-scheme-main);
-    border-top: 1px solid var(--bulma-border);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-size: 0.65rem;
+    color: var(--bulma-text-weak);
+    text-decoration: none;
 
-    @media (min-width: 1024px) {
-        display: none;
+    &.is-active {
+      color: var(--bulma-primary);
     }
-
-    a {
-        flex: 1 1 0;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 2px;
-        font-size: 0.65rem;
-        color: var(--bulma-text-weak);
-        text-decoration: none;
-
-        &.is-active {
-            color: var(--bulma-primary);
-        }
-    }
+  }
 }
 
 .top-nav-desktop {
-    @media (max-width: 1023px) {
-        display: none !important;
-    }
+  @media (max-width: 1023px) {
+    display: none !important;
+  }
 }
 
 // Search bar sticks to the top of the viewport on phone/tablet as you scroll,
@@ -88,112 +88,112 @@ body {
 // shadow — so it reads as a floating pill over the content, not a solid bar.
 // Desktop (md+) already has the persistent TopNav, so no stickiness is needed.
 .search-bar-sticky {
-    @media (max-width: 1023px) {
-        position: sticky;
-        top: 0.75rem;
-        z-index: 20;
+  @media (max-width: 1023px) {
+    position: sticky;
+    top: 0.75rem;
+    z-index: 20;
 
-        .field.has-addons {
-            border-radius: 9999px;
-            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
-        }
+    .field.has-addons {
+      border-radius: 9999px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
     }
+  }
 }
 
 // --- Landing hero ------------------------------------------------------------
 .landing-hero {
-    background:
-        linear-gradient(160deg, rgba(38, 20, 8, 0.88), rgba(120, 53, 15, 0.82)),
-        url("https://picsum.photos/seed/kurle-hero/1600/900") center / cover no-repeat;
+  background:
+    linear-gradient(160deg, rgba(38, 20, 8, 0.88), rgba(120, 53, 15, 0.82)),
+    url('https://picsum.photos/seed/kurle-hero/1600/900') center / cover no-repeat;
 }
 
 .social-login-btn {
-    justify-content: flex-start;
-    gap: 0.75rem;
-    width: 100%;
-    max-width: 20rem;
+  justify-content: flex-start;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 20rem;
 }
 
 // --- Popular styles grid: 2 / 3 / 4 / 5 / 6 columns across xs–xl -------------
 .styles-grid {
-    display: grid;
-    gap: 0.75rem;
-    grid-template-columns: repeat(2, 1fr); // xs
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(2, 1fr); // xs
 
-    @media (min-width: 769px) {
-        grid-template-columns: repeat(3, 1fr); // sm
-    }
-    @media (min-width: 1024px) {
-        grid-template-columns: repeat(4, 1fr); // md
-        gap: 1rem;
-    }
-    @media (min-width: 1216px) {
-        grid-template-columns: repeat(5, 1fr); // lg
-    }
-    @media (min-width: 1408px) {
-        grid-template-columns: repeat(6, 1fr); // xl
-    }
+  @media (min-width: 769px) {
+    grid-template-columns: repeat(3, 1fr); // sm
+  }
+  @media (min-width: 1024px) {
+    grid-template-columns: repeat(4, 1fr); // md
+    gap: 1rem;
+  }
+  @media (min-width: 1216px) {
+    grid-template-columns: repeat(5, 1fr); // lg
+  }
+  @media (min-width: 1408px) {
+    grid-template-columns: repeat(6, 1fr); // xl
+  }
 }
 
 // --- Media card (video-ready design) -----------------------------------------
 .media-card {
-    position: relative;
-    overflow: hidden;
-    border-radius: var(--bulma-radius-large);
-    cursor: pointer;
-    background: var(--bulma-scheme-main-ter);
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--bulma-radius-large);
+  cursor: pointer;
+  background: var(--bulma-scheme-main-ter);
 
-    img {
-        display: block;
-        width: 100%;
-        aspect-ratio: 4 / 5;
-        object-fit: cover;
-        transition: transform 0.25s ease;
-    }
+  img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    transition: transform 0.25s ease;
+  }
 
-    &:hover img {
-        transform: scale(1.04);
-    }
+  &:hover img {
+    transform: scale(1.04);
+  }
 
-    .media-card-overlay {
-        position: absolute;
-        inset-inline: 0;
-        bottom: 0;
-        padding: 1.5rem 0.6rem 0.5rem;
-        background: linear-gradient(transparent, rgba(0, 0, 0, 0.72));
-        color: #fff;
-        font-size: 0.8rem;
-        font-weight: 600;
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-end;
-        gap: 0.25rem;
-    }
+  .media-card-overlay {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    padding: 1.5rem 0.6rem 0.5rem;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.72));
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 0.25rem;
+  }
 
-    .media-card-play {
-        position: absolute;
-        top: 0.5rem;
-        right: 0.5rem;
-        background: rgba(0, 0, 0, 0.45);
-        border-radius: 999px;
-        padding: 0.3rem;
-        display: inline-flex;
-        color: #fff;
-    }
+  .media-card-play {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    background: rgba(0, 0, 0, 0.45);
+    border-radius: 999px;
+    padding: 0.3rem;
+    display: inline-flex;
+    color: #fff;
+  }
 }
 
 // --- Listing card photo strip -------------------------------------------------
 .photo-strip {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0.35rem;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.35rem;
 
-    img {
-        width: 100%;
-        aspect-ratio: 4 / 3;
-        object-fit: cover;
-        border-radius: var(--bulma-radius);
-    }
+  img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: var(--bulma-radius);
+  }
 }
 
 // --- Tag pills -----------------------------------------------------------------
@@ -202,19 +202,19 @@ body {
 // identical pale/washed-out colors for every kind). Fixed values keep the
 // text-vs-background contrast strong in both light and dark mode.
 .tag-pill {
-    user-select: none;
-    -webkit-user-select: none;
-    -webkit-touch-callout: none;
-    cursor: pointer;
-    font-weight: 600;
-    border: 1.5px solid transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: pointer;
+  font-weight: 600;
+  border: 1.5px solid transparent;
 }
 
 .tag-kind-specialty {
-    --tag-solid-bg: #c05621;
-    --tag-solid-fg: #ffffff;
-    --tag-soft-bg: #f6dcc4;
-    --tag-soft-fg: #7a3410;
+  --tag-solid-bg: #c05621;
+  --tag-solid-fg: #ffffff;
+  --tag-soft-bg: #f6dcc4;
+  --tag-soft-fg: #7a3410;
 }
 
 // Specialty tags rotate through this palette (see TagPill.tsx `colorClassFor`)
@@ -222,101 +222,101 @@ body {
 // with real color variety. Each entry keeps the same strong soft/solid
 // contrast pairing as the kind colors below.
 .tag-color-terracotta {
-    --tag-solid-bg: #c05621;
-    --tag-solid-fg: #ffffff;
-    --tag-soft-bg: #f6dcc4;
-    --tag-soft-fg: #7a3410;
+  --tag-solid-bg: #c05621;
+  --tag-solid-fg: #ffffff;
+  --tag-soft-bg: #f6dcc4;
+  --tag-soft-fg: #7a3410;
 }
 
 .tag-color-plum {
-    --tag-solid-bg: #7d3c98;
-    --tag-solid-fg: #ffffff;
-    --tag-soft-bg: #ecd9f2;
-    --tag-soft-fg: #4a205c;
+  --tag-solid-bg: #7d3c98;
+  --tag-solid-fg: #ffffff;
+  --tag-soft-bg: #ecd9f2;
+  --tag-soft-fg: #4a205c;
 }
 
 .tag-color-rose {
-    --tag-solid-bg: #b3294f;
-    --tag-solid-fg: #ffffff;
-    --tag-soft-bg: #f6d2dd;
-    --tag-soft-fg: #7a1935;
+  --tag-solid-bg: #b3294f;
+  --tag-solid-fg: #ffffff;
+  --tag-soft-bg: #f6d2dd;
+  --tag-soft-fg: #7a1935;
 }
 
 .tag-color-amber {
-    --tag-solid-bg: #8a5a0b;
-    --tag-solid-fg: #ffffff;
-    --tag-soft-bg: #f3e2b0;
-    --tag-soft-fg: #6b4c0a;
+  --tag-solid-bg: #8a5a0b;
+  --tag-solid-fg: #ffffff;
+  --tag-soft-bg: #f3e2b0;
+  --tag-soft-fg: #6b4c0a;
 }
 
 .tag-color-indigo {
-    --tag-solid-bg: #2b4c9b;
-    --tag-solid-fg: #ffffff;
-    --tag-soft-bg: #cfdcf5;
-    --tag-soft-fg: #1c3266;
+  --tag-solid-bg: #2b4c9b;
+  --tag-solid-fg: #ffffff;
+  --tag-soft-bg: #cfdcf5;
+  --tag-soft-fg: #1c3266;
 }
 
 .tag-color-slate {
-    --tag-solid-bg: #46586b;
-    --tag-solid-fg: #ffffff;
-    --tag-soft-bg: #d7dee5;
-    --tag-soft-fg: #2a3742;
+  --tag-solid-bg: #46586b;
+  --tag-solid-fg: #ffffff;
+  --tag-soft-bg: #d7dee5;
+  --tag-soft-fg: #2a3742;
 }
 
 .tag-kind-amenity {
-    --tag-solid-bg: #0f6b78;
-    --tag-solid-fg: #ffffff;
-    --tag-soft-bg: #c3e9ee;
-    --tag-soft-fg: #0b3c43;
+  --tag-solid-bg: #0f6b78;
+  --tag-solid-fg: #ffffff;
+  --tag-soft-bg: #c3e9ee;
+  --tag-soft-fg: #0b3c43;
 }
 
 .tag-kind-care {
-    --tag-solid-bg: #256b29;
-    --tag-solid-fg: #ffffff;
-    --tag-soft-bg: #cfead1;
-    --tag-soft-fg: #1a4a1d;
+  --tag-solid-bg: #256b29;
+  --tag-solid-fg: #ffffff;
+  --tag-soft-bg: #cfead1;
+  --tag-soft-fg: #1a4a1d;
 }
 
 .tag-pill-default,
 .tag-pill-matched {
-    background: var(--tag-soft-bg);
-    color: var(--tag-soft-fg);
-    border-color: var(--tag-solid-bg);
+  background: var(--tag-soft-bg);
+  color: var(--tag-soft-fg);
+  border-color: var(--tag-solid-bg);
 }
 
 .tag-pill-selected {
-    background: var(--tag-solid-bg);
-    color: var(--tag-solid-fg);
-    border-color: var(--tag-solid-bg);
+  background: var(--tag-solid-bg);
+  color: var(--tag-solid-fg);
+  border-color: var(--tag-solid-bg);
 }
 
 // --- Sticky action bar (multi-select request) -----------------------------------
 .sticky-action-bar {
-    position: fixed;
-    inset-inline: 0;
-    z-index: 25;
-    bottom: calc(var(--kurle-bottom-nav-height) + env(safe-area-inset-bottom, 0px));
-    padding: 0.6rem 1rem;
-    background: var(--bulma-scheme-main);
-    border-top: 1px solid var(--bulma-border);
-    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
+  position: fixed;
+  inset-inline: 0;
+  z-index: 25;
+  bottom: calc(var(--kurle-bottom-nav-height) + env(safe-area-inset-bottom, 0px));
+  padding: 0.6rem 1rem;
+  background: var(--bulma-scheme-main);
+  border-top: 1px solid var(--bulma-border);
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
 
-    @media (min-width: 1024px) {
-        bottom: 0;
-    }
+  @media (min-width: 1024px) {
+    bottom: 0;
+  }
 }
 
 // --- Business detail ---------------------------------------------------------
 .business-cover {
-    height: 13rem;
-    background-position: center;
-    background-size: cover;
-    border-bottom-left-radius: var(--bulma-radius-large);
-    border-bottom-right-radius: var(--bulma-radius-large);
+  height: 13rem;
+  background-position: center;
+  background-size: cover;
+  border-bottom-left-radius: var(--bulma-radius-large);
+  border-bottom-right-radius: var(--bulma-radius-large);
 
-    @media (min-width: 1024px) {
-        height: 18rem;
-    }
+  @media (min-width: 1024px) {
+    height: 18rem;
+  }
 }
 
 // Today's row in the Business Hours table: a solid, saturated background with
@@ -324,50 +324,50 @@ body {
 // previous `has-background-primary-light` + default text color combo read as
 // pale-pink-on-pink and was nearly unreadable).
 .is-today-row {
-    td {
-        background: #c05621 !important;
-        color: #ffffff !important;
-    }
+  td {
+    background: #c05621 !important;
+    color: #ffffff !important;
+  }
 }
 
 .action-buttons-row {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 0.4rem;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.4rem;
 
-    .button {
-        flex-direction: column;
-        height: auto;
-        padding: 0.5rem 0.25rem;
-        font-size: 0.65rem;
-        gap: 0.2rem;
-    }
+  .button {
+    flex-direction: column;
+    height: auto;
+    padding: 0.5rem 0.25rem;
+    font-size: 0.65rem;
+    gap: 0.2rem;
+  }
 }
 
 // --- Quiz ----------------------------------------------------------------------
 .quiz-option {
-    width: 100%;
-    justify-content: flex-start;
-    height: auto;
-    padding: 0.85rem 1rem;
-    white-space: normal;
-    text-align: left;
+  width: 100%;
+  justify-content: flex-start;
+  height: auto;
+  padding: 0.85rem 1rem;
+  white-space: normal;
+  text-align: left;
 }
 
 // --- Misc ----------------------------------------------------------------------
 .gallery-grid {
-    display: grid;
-    gap: 0.6rem;
-    grid-template-columns: repeat(2, 1fr);
+  display: grid;
+  gap: 0.6rem;
+  grid-template-columns: repeat(2, 1fr);
 
-    @media (min-width: 769px) {
-        grid-template-columns: repeat(3, 1fr);
-    }
-    @media (min-width: 1216px) {
-        grid-template-columns: repeat(4, 1fr);
-    }
+  @media (min-width: 769px) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  @media (min-width: 1216px) {
+    grid-template-columns: repeat(4, 1fr);
+  }
 }
 
 .is-clickable {
-    cursor: pointer;
+  cursor: pointer;
 }
