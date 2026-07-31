@@ -45,6 +45,8 @@ export interface User {
   role: UserRole
   hairProfile?: HairProfile
   city?: string
+  /** Set for BARBER users — the business this account manages. */
+  businessId?: string
 }
 
 export interface BusinessPhoto {
@@ -153,3 +155,76 @@ export interface SearchFilters {
   priceLevel?: 1 | 2 | 3
   minRating?: number
 }
+
+// --- Barber / business console -----------------------------------------------
+
+export type IncomingRequestStatus = 'PENDING' | 'ACCEPTED' | 'DECLINED'
+
+/** A client service request as seen from the business side. */
+export interface IncomingRequest {
+  id: string
+  clientName: string
+  clientAvatarUrl?: string
+  tagIds: string[]
+  note?: string
+  /** Human-readable availability the client offered, e.g. "Sat morning". */
+  preferredWindow: string
+  distanceKm: number
+  createdAt: string
+  status: IncomingRequestStatus
+  /** ISO timestamp the business proposed when accepting. */
+  proposedTime?: string
+  declineReason?: string
+}
+
+/** Per-business pricing/duration override for a tag in the services catalog. */
+export interface CatalogEntry {
+  tagId: string
+  priceFrom?: number
+  durationMin?: number
+  note?: string
+}
+
+export type LicenseStatus = 'VERIFIED' | 'PENDING' | 'EXPIRED' | 'REJECTED'
+
+export interface License {
+  id: string
+  /** e.g. "Cosmetology license", "Barber license", "Establishment permit". */
+  type: string
+  number: string
+  issuingAuthority: string
+  issuedOn: string
+  expiresOn: string
+  status: LicenseStatus
+  /** File name of the uploaded proof document (mock — no file is stored). */
+  documentName?: string
+}
+
+export type TransactionStatus = 'PAID' | 'PENDING' | 'REFUNDED' | 'FAILED'
+
+export type PaymentMethodKind = 'CARD' | 'CASH' | 'APPLE_PAY' | 'GOOGLE_PAY'
+
+export interface Transaction {
+  id: string
+  clientName: string
+  tagIds: string[]
+  occurredAt: string
+  /** Amount charged to the client, before the platform fee. */
+  gross: number
+  platformFee: number
+  /** gross - platformFee */
+  net: number
+  status: TransactionStatus
+  method: PaymentMethodKind
+  sessionId?: string
+}
+
+export interface PayoutMethod {
+  id: string
+  kind: 'BANK' | 'CARD'
+  label: string
+  /** Last four digits only — no full account/card numbers are ever stored. */
+  last4: string
+  isDefault: boolean
+}
+

@@ -16,7 +16,7 @@ import {
 } from 'lucide-react'
 import { useAuth } from '../auth/AuthContext'
 
-const SETTINGS_GROUPS: { title: string; items: { icon: React.ElementType; label: string; note?: string; to?: string }[] }[] = [
+const SETTINGS_GROUPS: { title: string; items: { icon: React.ElementType; label: string; note?: string; to?: string; action?: 'BARBER' }[] }[] = [
   {
     title: 'Account',
     items: [
@@ -37,7 +37,7 @@ const SETTINGS_GROUPS: { title: string; items: { icon: React.ElementType; label:
   {
     title: 'More',
     items: [
-      { icon: Store, label: 'Become a Barber / list your shop', to: '/barber' },
+      { icon: Store, label: 'Become a Barber / list your shop', action: 'BARBER' },
       { icon: Scissors, label: 'Admin console (demo)', to: '/admin' },
       { icon: CircleHelp, label: 'Help & support' },
     ],
@@ -45,12 +45,17 @@ const SETTINGS_GROUPS: { title: string; items: { icon: React.ElementType; label:
 ]
 
 export function MePage() {
-  const { user, logout } = useAuth()
+  const { user, logout, switchRole } = useAuth()
   const navigate = useNavigate()
 
   const handleLogout = () => {
     logout()
     navigate('/')
+  }
+
+  const goToBarberView = () => {
+    switchRole('BARBER')
+    navigate('/barber')
   }
 
   return (
@@ -69,7 +74,7 @@ export function MePage() {
         <div key={group.title} className="mb-4">
           <p className="has-text-weight-semibold is-size-7 has-text-grey mb-2">{group.title.toUpperCase()}</p>
           <div className="box p-0">
-            {group.items.map(({ icon: Icon, label, note, to }, i) => {
+            {group.items.map(({ icon: Icon, label, note, to, action }, i) => {
               const row = (
                 <div
                   className={`is-flex is-align-items-center is-justify-content-space-between px-4 py-3 ${i > 0 ? '' : ''}`}
@@ -85,6 +90,25 @@ export function MePage() {
                   </span>
                 </div>
               )
+              if (action === 'BARBER') {
+                return (
+                  <div
+                    key={label}
+                    className="is-clickable"
+                    role="button"
+                    tabIndex={0}
+                    onClick={goToBarberView}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        goToBarberView()
+                      }
+                    }}
+                  >
+                    {row}
+                  </div>
+                )
+              }
               return to ? (
                 <Link key={label} to={to} className="is-block has-text-inherit">{row}</Link>
               ) : (
