@@ -13,10 +13,10 @@ import {
   Wallet,
 } from 'lucide-react'
 import { StarRating } from '../../components/StarRating'
-import { SESSIONS } from '../../mocks/userData'
-import { tagsByIds } from '../../mocks/tags'
+import { AppointmentCalendar } from './AppointmentCalendar'
 import { useBarber } from './BarberContext'
-import { currency, daysUntil, isWithinLastDays, longDateTime } from './format'
+import { currency, daysUntil, isWithinLastDays } from './format'
+import { useBookedAppointments } from './schedule'
 
 const QUICK_ACTIONS = [
   { to: '/barber/requests', icon: CalendarClock, label: 'Requests' },
@@ -43,31 +43,12 @@ export function BarberDashboardPage() {
     [transactions],
   )
 
-  const upcoming = useMemo(() => {
-    const fromSessions = SESSIONS.filter(
-      (s) => s.businessId === business.id && (s.status === 'CONFIRMED' || s.status === 'REQUESTED'),
-    ).map((s) => ({
-      id: s.id,
-      when: s.scheduledFor,
-      who: 'Amara Johnson',
-      tagIds: s.tagIds,
-      status: s.status as string,
-    }))
+  const upcoming = useBookedAppointments()
 
-    const fromRequests = requests
-      .filter((r) => r.status === 'ACCEPTED' && r.proposedTime)
-      .map((r) => ({
-        id: r.id,
-        when: r.proposedTime as string,
-        who: r.clientName,
-        tagIds: r.tagIds,
-        status: 'CONFIRMED',
-      }))
-
-    return [...fromSessions, ...fromRequests]
-      .filter((a) => new Date(a.when).getTime() >= Date.now())
-      .sort((a, b) => new Date(a.when).getTime() - new Date(b.when).getTime())
-  }, [business.id, requests])
+  const futureCount = useMemo(
+    () => upcoming.filter((a) => new Date(a.when).getTime() >= Date.now()).length,
+    [upcoming],
+  )
 
   const expiringLicense = licenses.find(
     (l) => l.status === 'VERIFIED' && daysUntil(l.expiresOn) <= EXPIRY_WARNING_DAYS,
@@ -76,7 +57,7 @@ export function BarberDashboardPage() {
 
   const stats = [
     { label: 'Pending requests', value: String(pendingRequests.length), icon: CalendarClock, to: '/barber/requests' },
-    { label: 'Upcoming appointments', value: String(upcoming.length), icon: CalendarDays, to: '/barber/requests' },
+    { label: 'Upcoming appointments', value: String(futureCount), icon: CalendarDays, to: '/barber/requests' },
     { label: 'Unanswered messages', value: String(unreadThreads.length), icon: MessageCircle, to: '/barber/messages' },
     { label: 'Earned in 30 days', value: currency(last30Net), icon: Wallet, to: '/barber/payments' },
   ]
@@ -142,28 +123,12 @@ export function BarberDashboardPage() {
         </div>
 
         {/* Schedule */}
-        <h2 className="title is-6 mt-5 mb-3">Upcoming appointments</h2>
-        {upcoming.length === 0 ? (
-          <div className="box py-4 has-text-centered is-size-7 has-text-grey">
+        <h2 className="title is-6 mt-5 mb-3">Requests &amp; appointments</h2>
+        <AppointmentCalendar appointments={upcoming} />
+        {upcoming.length === 0 && (
+          <p className="is-size-7 has-text-grey has-text-centered mt-3">
             Nothing booked yet. Accept a request to fill your calendar.
-          </div>
-        ) : (
-          upcoming.map((appt) => (
-            <div key={appt.id} className="box py-3 is-flex is-justify-content-space-between is-align-items-center">
-              <div>
-                <p className="has-text-weight-semibold is-size-7">{appt.who}</p>
-                <p className="is-size-7 has-text-grey">
-                  {tagsByIds(appt.tagIds).map((t) => t.label).join(' · ')}
-                </p>
-              </div>
-              <div className="has-text-right">
-                <p className="is-size-7 has-text-weight-medium">{longDateTime(appt.when)}</p>
-                <span className={`tag is-small ${appt.status === 'CONFIRMED' ? 'is-success' : 'is-warning'}`}>
-                  {appt.status.toLowerCase()}
-                </span>
-              </div>
-            </div>
-          ))
+          </p>
         )}
 
         {/* Quick actions */}

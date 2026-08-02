@@ -21,8 +21,30 @@ export const longDateTime = (iso: string): string =>
 export const monthLabel = (iso: string): string =>
   new Date(iso).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })
 
+export const timeLabel = (iso: string): string =>
+  new Date(iso).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
+
 /** e.g. "2026-07" — used to group transactions by month. */
 export const monthKey = (iso: string): string => iso.slice(0, 7)
+
+/**
+ * Local calendar-day key (YYYY-MM-DD), built from a Date's local components —
+ * NOT a UTC slice of the ISO string, so grouping matches what `shortDate`/
+ * `longDateTime` display to the user regardless of timezone.
+ */
+export function dateKey(input: string | Date): string {
+  const d = typeof input === 'string' ? new Date(input) : input
+  const y = d.getFullYear()
+  const m = String(d.getMonth() + 1).padStart(2, '0')
+  const day = String(d.getDate()).padStart(2, '0')
+  return `${y}-${m}-${day}`
+}
+
+/** Inverse of `dateKey` — parses a YYYY-MM-DD key back into a local-midnight Date. */
+export function parseDateKey(key: string): Date {
+  const [y, m, day] = key.split('-').map(Number)
+  return new Date(y, m - 1, day)
+}
 
 /** True when `iso` falls inside the last `days` days. */
 export function isWithinLastDays(iso: string, days: number): boolean {

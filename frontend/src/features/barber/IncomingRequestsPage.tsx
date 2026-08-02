@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { CalendarClock, Check, MapPin, X } from 'lucide-react'
+import { useMemo, useRef, useState } from 'react'
+import { AlertTriangle, CalendarClock, Check, Clock, MapPin, X } from 'lucide-react'
 import { EmptyState } from '../../components/EmptyState'
 import { Modal } from '../../components/Modal'
 import { TagPill } from '../../components/TagPill'
@@ -7,13 +7,29 @@ import { DECLINE_REASONS } from '../../mocks/barberData'
 import { tagsByIds } from '../../mocks/tags'
 import type { IncomingRequest, IncomingRequestStatus } from '../../types'
 import { useBarber } from './BarberContext'
-import { longDateTime, relativeTime } from './format'
+import { dateKey, durationLabel, longDateTime, parseDateKey, relativeTime, timeLabel } from './format'
+import {
+  type BookedAppointment,
+  checkBusinessHours,
+  estimateDuration,
+  findAvailableSlots,
+  findConflict,
+  parseDayHours,
+  useBookedAppointments,
+  WEEKDAY_ABBR,
+} from './schedule'
 
 const FILTERS: { key: IncomingRequestStatus; label: string }[] = [
   { key: 'PENDING', label: 'Pending' },
   { key: 'ACCEPTED', label: 'Accepted' },
   { key: 'DECLINED', label: 'Declined' },
 ]
+
+/** How many upcoming days the "propose a time" availability strip shows. */
+const AVAILABILITY_DAYS = 21
+
+/** Stable empty-array reference so `useMemo` deps don't churn every render. */
+const EMPTY_BOOKINGS: BookedAppointment[] = []
 
 /** Default the date picker to tomorrow at 10:00, formatted for datetime-local. */
 function defaultProposedTime(): string {
@@ -24,14 +40,32 @@ function defaultProposedTime(): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 
+/** Swaps in a new Y-M-D while keeping whatever hour/minute is already selected (defaults to 10:00). */
+function withDay(proposedTime: string, dayKey: string): string {
+  const [, timePart] = proposedTime.split('T')
+  const time = timePart && /^\d{2}:\d{2}$/.test(timePart) ? timePart : '10:00'
+  return `${dayKey}T${time}`
+}
+
+/** Swaps in a new HH:MM (minutes since midnight) while keeping the selected Y-M-D. */
+function withTime(proposedTime: string, minutesSinceMidnight: number): string {
+  const [dayPart] = proposedTime.split('T')
+  const pad = (n: number) => String(n).padStart(2, '0')
+  const hh = Math.floor(minutesSinceMidnight / 60)
+  const mm = minutesSinceMidnight % 60
+  return `${dayPart}T${pad(hh)}:${pad(mm)}`
+}
+
 export function IncomingRequestsPage() {
-  const { requests, respondToRequest } = useBarber()
+  const { business, catalog, requests, respondToRequest } = useBarber()
+  const booked = useBookedAppointments()
 
   const [filter, setFilter] = useState<IncomingRequestStatus>('PENDING')
   const [accepting, setAccepting] = useState<IncomingRequest | null>(null)
   const [declining, setDeclining] = useState<IncomingRequest | null>(null)
   const [proposedTime, setProposedTime] = useState(defaultProposedTime)
   const [declineReason, setDeclineReason] = useState(DECLINE_REASONS[0])
+  const proposedTimeInputRef = useRef<HTMLInputElement>(null)
 
   const visible = requests.filter((r) => r.status === filter)
 
@@ -45,8 +79,96 @@ export function IncomingRequestsPage() {
     setDeclining(request)
   }
 
+  const durationMin = accepting ? estimateDuration(accepting.tagIds, catalog) : 0
+  const candidateDate = proposedTime ? new Date(proposedTime) : null
+
+  const bookedByDay = useMemo(() => {
+    const map = new Map<string, BookedAppointment[]>()
+    for (const appt of booked) {
+      const key = dateKey(appt.when)
+      const list = map.get(key)
+      if (list) list.push(appt)
+      else map.set(key, [appt])
+    }
+    return map
+  }, [booked])
+
+  // Upcoming days shown in the "propose a time" availability strip, each
+  // tagged with whether the business is closed, already booked (with a
+  // count), or open and free that day.
+  const availabilityDays = useMemo(() => {
+    const today = new Date()
+    today.setHours(0, 0, 0, 0)
+    return Array.from({ length: AVAILABILITY_DAYS }, (_, i) => {
+      const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() + i)
+      const key = dateKey(date)
+      const dayHours = business.hours.find((h) => h.day === WEEKDAY_ABBR[date.getDay()])
+      const closed = dayHours?.hours.trim().toLowerCase() === 'closed'
+      const count = bookedByDay.get(key)?.length ?? 0
+      const status: 'closed' | 'booked' | 'available' = closed ? 'closed' : count > 0 ? 'booked' : 'available'
+      return { key, date, status, count }
+    })
+  }, [bookedByDay, business.hours])
+
+  const selectedDayKey = candidateDate && !Number.isNaN(candidateDate.getTime()) ? dateKey(candidateDate) : null
+  const selectedDayBookings = useMemo(
+    () => (selectedDayKey && bookedByDay.get(selectedDayKey)) || EMPTY_BOOKINGS,
+    [selectedDayKey, bookedByDay],
+  )
+
+  // Open window (if any) for the currently-selected day, used to suggest
+  // concrete open slots below the appointment-time field.
+  const selectedDayWindow = useMemo(() => {
+    if (!selectedDayKey) return null
+    const date = parseDateKey(selectedDayKey)
+    const dayHours = business.hours.find((h) => h.day === WEEKDAY_ABBR[date.getDay()])
+    return dayHours ? parseDayHours(dayHours.hours) : null
+  }, [selectedDayKey, business.hours])
+
+  const availableSlots = useMemo(() => {
+    if (!selectedDayKey || !selectedDayWindow || !durationMin) return []
+    const dayDate = parseDateKey(selectedDayKey)
+    const now = new Date()
+    const isToday = dateKey(now) === selectedDayKey
+    const nowMinutes = now.getHours() * 60 + now.getMinutes()
+    return findAvailableSlots(selectedDayWindow, selectedDayBookings, durationMin)
+      .filter((minutes) => !isToday || minutes > nowMinutes)
+      .map((minutes) => {
+        const slotDate = new Date(dayDate.getFullYear(), dayDate.getMonth(), dayDate.getDate(), Math.floor(minutes / 60), minutes % 60)
+        return { minutes, label: timeLabel(slotDate.toISOString()) }
+      })
+  }, [selectedDayKey, selectedDayWindow, selectedDayBookings, durationMin])
+
+  const selectedMinutes =
+    candidateDate && !Number.isNaN(candidateDate.getTime()) ? candidateDate.getHours() * 60 + candidateDate.getMinutes() : null
+
+  // Recomputed on every render (not memoized) — it's a cheap scan over a
+  // handful of appointments, and memoizing on a fresh `new Date(...)` each
+  // render would need its own memo just to avoid an exhaustive-deps warning.
+  const scheduleIssue = (() => {
+    if (!accepting) return null
+    if (!candidateDate || Number.isNaN(candidateDate.getTime())) {
+      return 'Choose a valid appointment time.'
+    }
+
+    const conflict = findConflict(booked, { when: candidateDate, durationMin }, accepting.id)
+    if (conflict) {
+      return `Overlaps ${conflict.who}'s appointment at ${timeLabel(conflict.when)}.`
+    }
+
+    const hours = checkBusinessHours(business, candidateDate, durationMin)
+    if (!hours.ok) {
+      const dayEntry = business.hours.find((h) => h.day === WEEKDAY_ABBR[candidateDate.getDay()])
+      return hours.reason === 'closed'
+        ? `You're closed on ${candidateDate.toLocaleDateString(undefined, { weekday: 'long' })}s.`
+        : `Outside your posted hours (${dayEntry?.hours}) for a ${durationLabel(durationMin)} appointment.`
+    }
+
+    return null
+  })()
+
   const confirmAccept = () => {
-    if (!accepting) return
+    if (!accepting || scheduleIssue) return
     respondToRequest(accepting.id, 'ACCEPTED', { proposedTime: new Date(proposedTime).toISOString() })
     setAccepting(null)
   }
@@ -143,22 +265,123 @@ export function IncomingRequestsPage() {
       )}
 
       <Modal open={accepting !== null} title="Propose a time" onClose={() => setAccepting(null)}>
-        <p className="is-size-7 has-text-grey mb-3">
+        <p className="is-size-7 has-text-grey mb-1">
           {accepting?.clientName} is available: {accepting?.preferredWindow}
         </p>
+        <p className="is-size-7 has-text-grey mb-3 is-flex is-align-items-center" style={{ gap: 6 }}>
+          <Clock size={14} className="is-flex-shrink-0" /> Estimated session length:{' '}
+          <strong>{durationLabel(durationMin)}</strong>
+        </p>
+
+        <p className="label is-small mb-1">Availability</p>
+        <div className="propose-day-strip mb-2">
+          {availabilityDays.map((day) => (
+            <button
+              type="button"
+              key={day.key}
+              className={`propose-day-chip is-${day.status}${day.key === selectedDayKey ? ' is-selected' : ''}`}
+              disabled={day.status === 'closed'}
+              onClick={() => setProposedTime((prev) => withDay(prev, day.key))}
+              aria-label={`${day.date.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}, ${day.status}${
+                day.count > 0 ? ` (${day.count} booked)` : ''
+              }`}
+            >
+              <span className="propose-day-chip-weekday">
+                {day.date.toLocaleDateString(undefined, { weekday: 'short' }).slice(0, 2)}
+              </span>
+              <span className="propose-day-chip-num">{day.date.getDate()}</span>
+              {day.status === 'booked' && <span className="propose-day-chip-count">{day.count}</span>}
+            </button>
+          ))}
+        </div>
+        <p className="is-size-7 has-text-grey mb-3 is-flex is-align-items-center" style={{ gap: '0.85rem' }}>
+          <span className="is-flex is-align-items-center" style={{ gap: 4 }}>
+            <span className="propose-legend-dot is-available" /> Available
+          </span>
+          <span className="is-flex is-align-items-center" style={{ gap: 4 }}>
+            <span className="propose-legend-dot is-booked" /> Booked
+          </span>
+          <span className="is-flex is-align-items-center" style={{ gap: 4 }}>
+            <span className="propose-legend-dot is-closed" /> Closed
+          </span>
+        </p>
+
         <div className="field">
-          <label className="label is-small" htmlFor="proposed-time">Appointment time</label>
+          <label className="label is-small" htmlFor="proposed-time">
+            Appointment time
+          </label>
           <div className="control">
             <input
               id="proposed-time"
+              ref={proposedTimeInputRef}
               className="input"
               type="datetime-local"
               value={proposedTime}
               onChange={(e) => setProposedTime(e.target.value)}
+              onClick={() => {
+                try {
+                  proposedTimeInputRef.current?.showPicker()
+                } catch {
+                  // showPicker() isn't supported everywhere — clicking still
+                  // focuses the field so the browser's default UI still works.
+                }
+              }}
             />
           </div>
         </div>
-        <button className="button is-primary is-fullwidth mt-3" onClick={confirmAccept}>
+
+        {selectedDayWindow && (
+          <div className="field">
+            <p className="label is-small mb-1">Available times</p>
+            {availableSlots.length > 0 ? (
+              <div className="propose-slot-strip mb-3">
+                {availableSlots.map((slot) => (
+                  <button
+                    type="button"
+                    key={slot.minutes}
+                    className={`propose-slot-chip${slot.minutes === selectedMinutes ? ' is-selected' : ''}`}
+                    onClick={() => setProposedTime((prev) => withTime(prev, slot.minutes))}
+                  >
+                    {slot.label}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <p className="is-size-7 has-text-grey mb-3">
+                No open slots that day for a {durationLabel(durationMin)} appointment.
+              </p>
+            )}
+          </div>
+        )}
+
+        {selectedDayBookings.length > 0 && (
+          <div className="notification is-light py-2 px-3 mb-3 is-size-7">
+            <p className="has-text-weight-semibold mb-1">Already booked that day</p>
+            {selectedDayBookings
+              .slice()
+              .sort((a, b) => new Date(a.when).getTime() - new Date(b.when).getTime())
+              .map((b) => (
+                <p key={b.id} className="is-flex is-justify-content-space-between">
+                  <span>{b.who}</span>
+                  <span>
+                    {timeLabel(b.when)}–{timeLabel(new Date(new Date(b.when).getTime() + b.durationMin * 60_000).toISOString())}
+                  </span>
+                </p>
+              ))}
+          </div>
+        )}
+
+        {scheduleIssue && (
+          <div className="notification is-danger is-light py-2 px-3 is-flex is-align-items-center is-size-7" style={{ gap: '0.5rem' }}>
+            <AlertTriangle size={16} className="is-flex-shrink-0" />
+            <span>{scheduleIssue}</span>
+          </div>
+        )}
+        <button
+          className="button is-primary is-fullwidth mt-3"
+          onClick={confirmAccept}
+          disabled={scheduleIssue !== null}
+        >
           Accept &amp; send time
         </button>
       </Modal>
