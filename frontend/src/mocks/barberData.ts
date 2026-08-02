@@ -24,9 +24,18 @@ export const MOCK_BARBER_USER: User = {
   businessId: BARBER_BUSINESS_ID,
 }
 
-// Dates are written relative to the mock "today" used across the app fixtures
-// (late July 2026) so the dashboard, expiry warnings, and month grouping all
-// have something meaningful to show.
+// Dates are generated relative to "now" so the dashboard stats, month grouping,
+// and expiry warnings always have meaningful data no matter when the demo runs.
+
+function at(daysFromNow: number, hour = 12, minute = 0): string {
+  const d = new Date()
+  d.setDate(d.getDate() + daysFromNow)
+  d.setHours(hour, minute, 0, 0)
+  return d.toISOString()
+}
+
+/** Date-only (YYYY-MM-DD) for license issue/expiry fields. */
+const onDay = (daysFromNow: number): string => at(daysFromNow).slice(0, 10)
 
 export const INCOMING_REQUESTS: IncomingRequest[] = [
   {
@@ -35,9 +44,9 @@ export const INCOMING_REQUESTS: IncomingRequest[] = [
     clientAvatarUrl: 'https://picsum.photos/seed/kurle-avatar/96/96',
     tagIds: ['knotless-braids', 'gentle-scalp'],
     note: 'Mid-back length please. Sensitive edges — low tension if possible.',
-    preferredWindow: 'Sat 2 Aug, morning',
+    preferredWindow: 'This Saturday, morning',
     distanceKm: 1.2,
-    createdAt: '2026-07-29T08:15:00',
+    createdAt: at(-1, 8, 15),
     status: 'PENDING',
   },
   {
@@ -48,7 +57,7 @@ export const INCOMING_REQUESTS: IncomingRequest[] = [
     note: 'Skin fade on the sides, keep the top. Reference photo to follow.',
     preferredWindow: 'Any weekday after 5 PM',
     distanceKm: 3.4,
-    createdAt: '2026-07-29T17:42:00',
+    createdAt: at(-1, 17, 42),
     status: 'PENDING',
   },
   {
@@ -56,10 +65,10 @@ export const INCOMING_REQUESTS: IncomingRequest[] = [
     clientName: 'Simone Baptiste',
     clientAvatarUrl: 'https://picsum.photos/seed/kurle-client-3/96/96',
     tagIds: ['silk-press', 'deep-conditioning'],
-    note: 'Event on the 9th — would love a trim check too.',
-    preferredWindow: 'Thu 6 Aug, afternoon',
+    note: 'Event next weekend — would love a trim check too.',
+    preferredWindow: 'Next Thursday, afternoon',
     distanceKm: 5.9,
-    createdAt: '2026-07-28T12:05:00',
+    createdAt: at(-2, 12, 5),
     status: 'PENDING',
   },
   {
@@ -68,11 +77,11 @@ export const INCOMING_REQUESTS: IncomingRequest[] = [
     clientAvatarUrl: 'https://picsum.photos/seed/kurle-client-4/96/96',
     tagIds: ['box-braids'],
     note: 'Bringing my own hair. Waist length, medium size.',
-    preferredWindow: 'Sun 3 Aug',
+    preferredWindow: 'This Sunday',
     distanceKm: 2.1,
-    createdAt: '2026-07-25T09:30:00',
+    createdAt: at(-5, 9, 30),
     status: 'ACCEPTED',
-    proposedTime: '2026-08-03T11:00:00',
+    proposedTime: at(3, 11, 0),
   },
   {
     id: 'req5',
@@ -80,9 +89,9 @@ export const INCOMING_REQUESTS: IncomingRequest[] = [
     clientAvatarUrl: 'https://picsum.photos/seed/kurle-client-5/96/96',
     tagIds: ['relaxer'],
     note: 'First relaxer in years.',
-    preferredWindow: 'Tue 28 Jul, morning',
+    preferredWindow: 'Last Tuesday, morning',
     distanceKm: 8.7,
-    createdAt: '2026-07-22T14:50:00',
+    createdAt: at(-8, 14, 50),
     status: 'DECLINED',
     declineReason: "We don't offer this service",
   },
@@ -94,19 +103,19 @@ export const LICENSES: License[] = [
     type: 'Cosmetology license',
     number: 'C-48812',
     issuingAuthority: 'State Board of Cosmetology',
-    issuedOn: '2023-03-14',
-    expiresOn: '2027-03-14',
+    issuedOn: onDay(-1230),
+    expiresOn: onDay(230),
     status: 'VERIFIED',
-    documentName: 'cosmetology-license-2023.pdf',
+    documentName: 'cosmetology-license.pdf',
   },
   {
     id: 'lic2',
     type: 'Establishment permit',
     number: 'EST-20194',
     issuingAuthority: 'City Health Department',
-    issuedOn: '2025-09-01',
-    // Within 60 days of the mock "today" — exercises the expiry warning.
-    expiresOn: '2026-09-01',
+    issuedOn: onDay(-333),
+    // Inside the 60-day window — exercises the expiry warning.
+    expiresOn: onDay(32),
     status: 'VERIFIED',
     documentName: 'establishment-permit.pdf',
   },
@@ -115,8 +124,8 @@ export const LICENSES: License[] = [
     type: 'Barber license',
     number: 'B-77310',
     issuingAuthority: 'State Board of Barbering',
-    issuedOn: '2026-07-10',
-    expiresOn: '2030-07-10',
+    issuedOn: onDay(-20),
+    expiresOn: onDay(1440),
     status: 'PENDING',
     documentName: 'barber-license-renewal.jpg',
   },
@@ -125,8 +134,8 @@ export const LICENSES: License[] = [
     type: 'Braiding specialty certificate',
     number: 'BR-1145',
     issuingAuthority: 'State Board of Cosmetology',
-    issuedOn: '2021-05-02',
-    expiresOn: '2025-05-02',
+    issuedOn: onDay(-1900),
+    expiresOn: onDay(-450),
     status: 'EXPIRED',
     documentName: 'braiding-certificate.pdf',
   },
@@ -136,35 +145,39 @@ interface TxnSeed {
   id: string
   clientName: string
   tagIds: string[]
-  occurredAt: string
+  daysAgo: number
   gross: number
   status: Transaction['status']
   method: Transaction['method']
-  sessionId?: string
 }
 
 const PLATFORM_FEE_RATE = 0.08
 
 const TXN_SEEDS: TxnSeed[] = [
-  { id: 'tx1', clientName: 'Amara Johnson', tagIds: ['knotless-braids'], occurredAt: '2026-07-28T13:20:00', gross: 195, status: 'PAID', method: 'CARD' },
-  { id: 'tx2', clientName: 'Dele Okafor', tagIds: ['taper-fade', 'beard-lineup'], occurredAt: '2026-07-27T18:05:00', gross: 55, status: 'PAID', method: 'APPLE_PAY' },
-  { id: 'tx3', clientName: 'Keisha Moore', tagIds: ['box-braids'], occurredAt: '2026-07-25T16:40:00', gross: 160, status: 'PENDING', method: 'CARD' },
-  { id: 'tx4', clientName: 'Simone Baptiste', tagIds: ['silk-press', 'deep-conditioning'], occurredAt: '2026-07-21T11:10:00', gross: 120, status: 'PAID', method: 'CARD' },
-  { id: 'tx5', clientName: 'Rae Whitfield', tagIds: ['loc-retwist'], occurredAt: '2026-07-18T09:45:00', gross: 65, status: 'PAID', method: 'CASH' },
-  { id: 'tx6', clientName: 'Imani Cole', tagIds: ['cornrows'], occurredAt: '2026-07-14T15:00:00', gross: 70, status: 'REFUNDED', method: 'CARD' },
-  { id: 'tx7', clientName: 'Jordan Blake', tagIds: ['two-strand-twists'], occurredAt: '2026-07-09T10:30:00', gross: 85, status: 'PAID', method: 'GOOGLE_PAY' },
-  { id: 'tx8', clientName: 'Aisha Bello', tagIds: ['wig-install'], occurredAt: '2026-07-03T14:15:00', gross: 110, status: 'PAID', method: 'CARD' },
-  { id: 'tx9', clientName: 'Marcus Reid', tagIds: ['haircut'], occurredAt: '2026-06-27T17:20:00', gross: 40, status: 'PAID', method: 'CASH' },
-  { id: 'tx10', clientName: 'Nadia Farrow', tagIds: ['bridal-hair'], occurredAt: '2026-06-20T08:00:00', gross: 240, status: 'PAID', method: 'CARD' },
-  { id: 'tx11', clientName: 'Chidi Nwosu', tagIds: ['starter-locs'], occurredAt: '2026-06-13T12:45:00', gross: 130, status: 'PAID', method: 'CARD' },
-  { id: 'tx12', clientName: 'Yara Mensah', tagIds: ['crochet-styles'], occurredAt: '2026-06-06T13:30:00', gross: 105, status: 'FAILED', method: 'CARD' },
-  { id: 'tx13', clientName: 'Priya Osei', tagIds: ['silk-press'], occurredAt: '2026-05-29T16:10:00', gross: 95, status: 'PAID', method: 'APPLE_PAY' },
-  { id: 'tx14', clientName: 'Layla Duarte', tagIds: ['sew-in'], occurredAt: '2026-05-16T11:00:00', gross: 175, status: 'PAID', method: 'CARD' },
+  { id: 'tx1', clientName: 'Amara Johnson', tagIds: ['knotless-braids'], daysAgo: 2, gross: 195, status: 'PAID', method: 'CARD' },
+  { id: 'tx2', clientName: 'Dele Okafor', tagIds: ['taper-fade', 'beard-lineup'], daysAgo: 3, gross: 55, status: 'PAID', method: 'APPLE_PAY' },
+  { id: 'tx3', clientName: 'Keisha Moore', tagIds: ['box-braids'], daysAgo: 5, gross: 160, status: 'PENDING', method: 'CARD' },
+  { id: 'tx4', clientName: 'Simone Baptiste', tagIds: ['silk-press', 'deep-conditioning'], daysAgo: 9, gross: 120, status: 'PAID', method: 'CARD' },
+  { id: 'tx5', clientName: 'Rae Whitfield', tagIds: ['loc-retwist'], daysAgo: 12, gross: 65, status: 'PAID', method: 'CASH' },
+  { id: 'tx6', clientName: 'Imani Cole', tagIds: ['cornrows'], daysAgo: 16, gross: 70, status: 'REFUNDED', method: 'CARD' },
+  { id: 'tx7', clientName: 'Jordan Blake', tagIds: ['two-strand-twists'], daysAgo: 21, gross: 85, status: 'PAID', method: 'GOOGLE_PAY' },
+  { id: 'tx8', clientName: 'Aisha Bello', tagIds: ['wig-install'], daysAgo: 27, gross: 110, status: 'PAID', method: 'CARD' },
+  { id: 'tx9', clientName: 'Marcus Reid', tagIds: ['haircut'], daysAgo: 34, gross: 40, status: 'PAID', method: 'CASH' },
+  { id: 'tx10', clientName: 'Nadia Farrow', tagIds: ['bridal-hair'], daysAgo: 41, gross: 240, status: 'PAID', method: 'CARD' },
+  { id: 'tx11', clientName: 'Chidi Nwosu', tagIds: ['starter-locs'], daysAgo: 48, gross: 130, status: 'PAID', method: 'CARD' },
+  { id: 'tx12', clientName: 'Yara Mensah', tagIds: ['crochet-styles'], daysAgo: 55, gross: 105, status: 'FAILED', method: 'CARD' },
+  { id: 'tx13', clientName: 'Priya Osei', tagIds: ['silk-press'], daysAgo: 63, gross: 95, status: 'PAID', method: 'APPLE_PAY' },
+  { id: 'tx14', clientName: 'Layla Duarte', tagIds: ['sew-in'], daysAgo: 76, gross: 175, status: 'PAID', method: 'CARD' },
 ]
 
-export const TRANSACTIONS: Transaction[] = TXN_SEEDS.map((seed) => {
+export const TRANSACTIONS: Transaction[] = TXN_SEEDS.map(({ daysAgo, ...seed }) => {
   const platformFee = Math.round(seed.gross * PLATFORM_FEE_RATE * 100) / 100
-  return { ...seed, platformFee, net: Math.round((seed.gross - platformFee) * 100) / 100 }
+  return {
+    ...seed,
+    occurredAt: at(-daysAgo, 14, 0),
+    platformFee,
+    net: Math.round((seed.gross - platformFee) * 100) / 100,
+  }
 })
 
 export const PAYOUT_METHODS: PayoutMethod[] = [
@@ -181,34 +194,34 @@ export const BARBER_THREADS: MessageThread[] = [
     id: 'bt1',
     businessId: BARBER_BUSINESS_ID,
     messages: [
-      { id: 'bm1', from: 'USER', text: 'Hi! Do you have any openings Saturday for knotless braids?', sentAt: '2026-07-26T09:12:00' },
-      { id: 'bm2', from: 'BUSINESS', text: 'Hey Amara! We have 10 AM or 2 PM open. Mid-back length?', sentAt: '2026-07-26T09:40:00' },
-      { id: 'bm3', from: 'USER', text: '10 AM works, and yes mid-back please 🙌', sentAt: '2026-07-26T10:02:00' },
-      { id: 'bm4', from: 'BUSINESS', text: "You're booked! Reminder: come washed & blow-dried, or add prep for $25.", sentAt: '2026-07-26T10:05:00' },
+      { id: 'bm1', from: 'USER', text: 'Hi! Do you have any openings Saturday for knotless braids?', sentAt: at(-4, 9, 12) },
+      { id: 'bm2', from: 'BUSINESS', text: 'Hey Amara! We have 10 AM or 2 PM open. Mid-back length?', sentAt: at(-4, 9, 40) },
+      { id: 'bm3', from: 'USER', text: '10 AM works, and yes mid-back please 🙌', sentAt: at(-4, 10, 2) },
+      { id: 'bm4', from: 'BUSINESS', text: "You're booked! Reminder: come washed & blow-dried, or add prep for $25.", sentAt: at(-4, 10, 5) },
     ],
   },
   {
     id: 'bt2',
     businessId: BARBER_BUSINESS_ID,
     messages: [
-      { id: 'bm5', from: 'USER', text: 'How much extra for waist-length box braids with my own hair?', sentAt: '2026-07-28T14:22:00' },
-      { id: 'bm6', from: 'BUSINESS', text: 'Waist length is +$30 on the base price, and there’s no charge if you bring your own hair.', sentAt: '2026-07-28T15:01:00' },
-      { id: 'bm7', from: 'USER', text: 'Perfect, let’s do Sunday then.', sentAt: '2026-07-28T15:12:00' },
+      { id: 'bm5', from: 'USER', text: 'How much extra for waist-length box braids with my own hair?', sentAt: at(-2, 14, 22) },
+      { id: 'bm6', from: 'BUSINESS', text: 'Waist length is +$30 on the base price, and there’s no charge if you bring your own hair.', sentAt: at(-2, 15, 1) },
+      { id: 'bm7', from: 'USER', text: 'Perfect, let’s do Sunday then.', sentAt: at(-2, 15, 12) },
     ],
   },
   {
     id: 'bt3',
     businessId: BARBER_BUSINESS_ID,
     messages: [
-      { id: 'bm8', from: 'USER', text: 'Do you take walk-ins for a beard line-up on Fridays?', sentAt: '2026-07-29T11:48:00' },
+      { id: 'bm8', from: 'USER', text: 'Do you take walk-ins for a beard line-up on Fridays?', sentAt: at(-1, 11, 48) },
     ],
   },
   {
     id: 'bt4',
     businessId: BARBER_BUSINESS_ID,
     messages: [
-      { id: 'bm9', from: 'USER', text: 'Thank you for the silk press — it lasted two whole weeks!', sentAt: '2026-07-24T19:30:00' },
-      { id: 'bm10', from: 'BUSINESS', text: 'That makes our day 💛 See you at the next one!', sentAt: '2026-07-24T20:02:00' },
+      { id: 'bm9', from: 'USER', text: 'Thank you for the silk press — it lasted two whole weeks!', sentAt: at(-6, 19, 30) },
+      { id: 'bm10', from: 'BUSINESS', text: 'That makes our day 💛 See you at the next one!', sentAt: at(-6, 20, 2) },
     ],
   },
 ]

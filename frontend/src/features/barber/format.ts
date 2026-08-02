@@ -24,6 +24,12 @@ export const monthLabel = (iso: string): string =>
 /** e.g. "2026-07" — used to group transactions by month. */
 export const monthKey = (iso: string): string => iso.slice(0, 7)
 
+/** True when `iso` falls inside the last `days` days. */
+export function isWithinLastDays(iso: string, days: number): boolean {
+  const age = Date.now() - new Date(iso).getTime()
+  return age >= 0 && age <= days * 86_400_000
+}
+
 export function relativeTime(iso: string): string {
   const diffMs = Date.now() - new Date(iso).getTime()
   const minutes = Math.round(diffMs / 60000)

@@ -15,7 +15,7 @@ import { Modal } from '../../components/Modal'
 import { tagsByIds } from '../../mocks/tags'
 import type { PaymentMethodKind, Transaction, TransactionStatus } from '../../types'
 import { useBarber } from './BarberContext'
-import { currency, longDateTime, monthKey, monthLabel, shortDate } from './format'
+import { currency, isWithinLastDays, longDateTime, monthKey, monthLabel, shortDate } from './format'
 
 type Filter = 'ALL' | TransactionStatus
 
@@ -56,10 +56,9 @@ export function PaymentsPage() {
 
   const summary = useMemo(() => {
     const paid = transactions.filter((t) => t.status === 'PAID')
-    const thisMonth = monthKey(new Date().toISOString())
     return {
       available: paid.reduce((s, t) => s + t.net, 0),
-      thisMonth: paid.filter((t) => monthKey(t.occurredAt) === thisMonth).reduce((s, t) => s + t.net, 0),
+      last30: paid.filter((t) => isWithinLastDays(t.occurredAt, 30)).reduce((s, t) => s + t.net, 0),
       pending: transactions.filter((t) => t.status === 'PENDING').reduce((s, t) => s + t.net, 0),
       fees: paid.reduce((s, t) => s + t.platformFee, 0),
     }
@@ -92,7 +91,7 @@ export function PaymentsPage() {
 
   const stats = [
     { label: 'Available balance', value: currency(summary.available), icon: Wallet },
-    { label: 'This month', value: currency(summary.thisMonth), icon: TrendingUp },
+    { label: 'Last 30 days', value: currency(summary.last30), icon: TrendingUp },
     { label: 'Pending payout', value: currency(summary.pending), icon: Clock },
     { label: 'Platform fees paid', value: currency(summary.fees), icon: Banknote },
   ]

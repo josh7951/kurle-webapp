@@ -16,7 +16,7 @@ import { StarRating } from '../../components/StarRating'
 import { SESSIONS } from '../../mocks/userData'
 import { tagsByIds } from '../../mocks/tags'
 import { useBarber } from './BarberContext'
-import { currency, daysUntil, longDateTime, monthKey } from './format'
+import { currency, daysUntil, isWithinLastDays, longDateTime } from './format'
 
 const QUICK_ACTIONS = [
   { to: '/barber/requests', icon: CalendarClock, label: 'Requests' },
@@ -35,12 +35,13 @@ export function BarberDashboardPage() {
   const pendingRequests = requests.filter((r) => r.status === 'PENDING')
   const unreadThreads = threads.filter((t) => t.messages[t.messages.length - 1]?.from === 'USER')
 
-  const monthNet = useMemo(() => {
-    const thisMonth = monthKey(new Date().toISOString())
-    return transactions
-      .filter((t) => t.status === 'PAID' && monthKey(t.occurredAt) === thisMonth)
-      .reduce((sum, t) => sum + t.net, 0)
-  }, [transactions])
+  const last30Net = useMemo(
+    () =>
+      transactions
+        .filter((t) => t.status === 'PAID' && isWithinLastDays(t.occurredAt, 30))
+        .reduce((sum, t) => sum + t.net, 0),
+    [transactions],
+  )
 
   const upcoming = useMemo(() => {
     const fromSessions = SESSIONS.filter(
@@ -63,9 +64,9 @@ export function BarberDashboardPage() {
         status: 'CONFIRMED',
       }))
 
-    return [...fromSessions, ...fromRequests].sort(
-      (a, b) => new Date(a.when).getTime() - new Date(b.when).getTime(),
-    )
+    return [...fromSessions, ...fromRequests]
+      .filter((a) => new Date(a.when).getTime() >= Date.now())
+      .sort((a, b) => new Date(a.when).getTime() - new Date(b.when).getTime())
   }, [business.id, requests])
 
   const expiringLicense = licenses.find(
@@ -77,7 +78,7 @@ export function BarberDashboardPage() {
     { label: 'Pending requests', value: String(pendingRequests.length), icon: CalendarClock, to: '/barber/requests' },
     { label: 'Upcoming appointments', value: String(upcoming.length), icon: CalendarDays, to: '/barber/requests' },
     { label: 'Unanswered messages', value: String(unreadThreads.length), icon: MessageCircle, to: '/barber/messages' },
-    { label: 'Earned this month', value: currency(monthNet), icon: Wallet, to: '/barber/payments' },
+    { label: 'Earned in 30 days', value: currency(last30Net), icon: Wallet, to: '/barber/payments' },
   ]
 
   return (
