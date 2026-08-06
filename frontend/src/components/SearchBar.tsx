@@ -1,31 +1,33 @@
-import { useState } from 'react'
-import { Search, SlidersHorizontal } from 'lucide-react'
-import { Modal } from './Modal'
-import { SPECIALTY_TAGS, CARE_TAGS } from '../mocks/tags'
-import { TagPill } from './TagPill'
-import type { SearchFilters } from '../types'
+import { useState } from 'react';
+import { Search, SlidersHorizontal } from 'lucide-react';
+
+import { SPECIALTY_TAGS, CARE_TAGS } from '../mocks/tags';
+import type { SearchFilters } from '../types';
+
+import { Modal } from './Modal';
+import { TagPill } from './TagPill';
 
 interface SearchBarProps {
-  initial?: Partial<SearchFilters>
-  onSearch: (filters: SearchFilters) => void
+  initial?: Partial<SearchFilters>;
+  onSearch: (filters: SearchFilters) => void;
 }
 
 export function SearchBar({ initial, onSearch }: SearchBarProps) {
-  const [query, setQuery] = useState(initial?.query ?? '')
-  const [tagIds, setTagIds] = useState<string[]>(initial?.tagIds ?? [])
-  const [minRating, setMinRating] = useState<number | undefined>(initial?.minRating)
-  const [maxDistanceKm, setMaxDistanceKm] = useState<number | undefined>(initial?.maxDistanceKm)
-  const [filtersOpen, setFiltersOpen] = useState(false)
+  const [query, setQuery] = useState(initial?.query ?? '');
+  const [tagIds, setTagIds] = useState<string[]>(initial?.tagIds ?? []);
+  const [minRating, setMinRating] = useState<number | undefined>(initial?.minRating);
+  const [maxDistanceKm, setMaxDistanceKm] = useState<number | undefined>(initial?.maxDistanceKm);
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const toggleTag = (id: string) =>
-    setTagIds((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]))
+    setTagIds((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]));
 
   const submit = () => {
-    setFiltersOpen(false)
-    onSearch({ query: query || undefined, tagIds, minRating, maxDistanceKm })
-  }
+    setFiltersOpen(false);
+    onSearch({ query: query || undefined, tagIds, minRating, maxDistanceKm });
+  };
 
-  const activeFilterCount = tagIds.length + (minRating ? 1 : 0) + (maxDistanceKm ? 1 : 0)
+  const activeFilterCount = tagIds.length + (minRating ? 1 : 0) + (maxDistanceKm ? 1 : 0);
 
   return (
     <>
@@ -33,8 +35,8 @@ export function SearchBar({ initial, onSearch }: SearchBarProps) {
         <form
           className="field has-addons mb-0"
           onSubmit={(e) => {
-            e.preventDefault()
-            submit()
+            e.preventDefault();
+            submit();
           }}
         >
           <div className="control is-expanded has-icons-left">
@@ -59,7 +61,9 @@ export function SearchBar({ initial, onSearch }: SearchBarProps) {
               <span className="icon">
                 <SlidersHorizontal size={16} />
               </span>
-              {activeFilterCount > 0 && <span className="tag is-primary is-rounded ml-1">{activeFilterCount}</span>}
+              {activeFilterCount > 0 && (
+                <span className="tag is-primary is-rounded ml-1">{activeFilterCount}</span>
+              )}
             </button>
           </div>
         </form>
@@ -69,14 +73,24 @@ export function SearchBar({ initial, onSearch }: SearchBarProps) {
         <p className="has-text-weight-semibold is-size-7 mb-2">Services</p>
         <div className="tags mb-4">
           {SPECIALTY_TAGS.map((t) => (
-            <TagPill key={t.id} tag={t} selected={tagIds.includes(t.id)} onClick={() => toggleTag(t.id)} />
+            <TagPill
+              key={t.id}
+              tag={t}
+              selected={tagIds.includes(t.id)}
+              onClick={() => toggleTag(t.id)}
+            />
           ))}
         </div>
 
         <p className="has-text-weight-semibold is-size-7 mb-2">Care needs</p>
         <div className="tags mb-4">
           {CARE_TAGS.map((t) => (
-            <TagPill key={t.id} tag={t} selected={tagIds.includes(t.id)} onClick={() => toggleTag(t.id)} />
+            <TagPill
+              key={t.id}
+              tag={t}
+              selected={tagIds.includes(t.id)}
+              onClick={() => toggleTag(t.id)}
+            />
           ))}
         </div>
 
@@ -99,7 +113,9 @@ export function SearchBar({ initial, onSearch }: SearchBarProps) {
             <div className="select is-fullwidth is-small">
               <select
                 value={maxDistanceKm ?? ''}
-                onChange={(e) => setMaxDistanceKm(e.target.value ? Number(e.target.value) : undefined)}
+                onChange={(e) =>
+                  setMaxDistanceKm(e.target.value ? Number(e.target.value) : undefined)
+                }
               >
                 <option value="">Any</option>
                 <option value="2">Within 2 km</option>
@@ -115,5 +131,5 @@ export function SearchBar({ initial, onSearch }: SearchBarProps) {
         </button>
       </Modal>
     </>
-  )
+  );
 }

@@ -1,7 +1,16 @@
-import { Link, NavLink, useNavigate } from 'react-router'
-import { CalendarClock, LayoutDashboard, MessageCircle, Scissors, Store, Wallet } from 'lucide-react'
-import { useAuth } from '../auth/AuthContext'
-import { useBarber } from './BarberContext'
+import { Link, NavLink, useNavigate } from 'react-router';
+import {
+  CalendarClock,
+  LayoutDashboard,
+  MessageCircle,
+  Scissors,
+  Store,
+  Wallet,
+} from 'lucide-react';
+
+import { useAuth } from '../auth/AuthContext';
+
+import { useBarber } from './BarberContext';
 
 const ITEMS = [
   { to: '/barber', end: true, label: 'Dashboard', icon: LayoutDashboard },
@@ -9,18 +18,18 @@ const ITEMS = [
   { to: '/barber/messages', end: false, label: 'Messages', icon: MessageCircle },
   { to: '/barber/payments', end: false, label: 'Payments', icon: Wallet },
   { to: '/barber/shop', end: false, label: 'Shop', icon: Store },
-]
+];
 
 /** Top navbar for the business console — visible at 1024px and up. */
 export function BarberTopNav() {
-  const { switchRole } = useAuth()
-  const { business } = useBarber()
-  const navigate = useNavigate()
+  const { switchRole } = useAuth();
+  const { business } = useBarber();
+  const navigate = useNavigate();
 
   const backToClient = () => {
-    switchRole('CLIENT')
-    navigate('/home')
-  }
+    switchRole('CLIENT');
+    navigate('/home');
+  };
 
   return (
     <nav className="navbar top-nav-desktop has-shadow" role="navigation" aria-label="Business">
@@ -58,7 +67,7 @@ export function BarberTopNav() {
         </div>
       </div>
     </nav>
-  )
+  );
 }
 
 /** Fixed bottom tab bar for the business console — visible below 1024px. */
@@ -66,11 +75,16 @@ export function BarberBottomNav() {
   return (
     <nav className="bottom-nav" aria-label="Business">
       {ITEMS.map(({ to, end, label, icon: Icon }) => (
-        <NavLink key={to} to={to} end={end} className={({ isActive }) => (isActive ? 'is-active' : '')}>
+        <NavLink
+          key={to}
+          to={to}
+          end={end}
+          className={({ isActive }) => (isActive ? 'is-active' : '')}
+        >
           <Icon size={20} />
           <span>{label}</span>
         </NavLink>
       ))}
     </nav>
-  )
+  );
 }

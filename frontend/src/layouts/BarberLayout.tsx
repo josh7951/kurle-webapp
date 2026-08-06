@@ -1,18 +1,19 @@
-import { Navigate, Outlet } from 'react-router'
-import { Store } from 'lucide-react'
-import { useAuth } from '../features/auth/AuthContext'
-import { BarberProvider } from '../features/barber/BarberContext'
-import { BarberBottomNav, BarberTopNav } from '../features/barber/BarberNav'
+import { Navigate, Outlet } from 'react-router';
+import { Store } from 'lucide-react';
+
+import { useAuth } from '../features/auth/AuthContext';
+import { BarberProvider } from '../features/barber/BarberContext';
+import { BarberBottomNav, BarberTopNav } from '../features/barber/BarberNav';
 
 /**
  * Shell for the barber / business console. Mirrors AppLayout but swaps in the
  * business navigation, so the client tabs are never visible in business mode.
  */
 export function BarberLayout() {
-  const { isAuthenticated, user, switchRole } = useAuth()
+  const { isAuthenticated, user, switchRole } = useAuth();
 
   if (!isAuthenticated) {
-    return <Navigate to="/" replace />
+    return <Navigate to="/" replace />;
   }
 
   // Deep links land here as a CLIENT; ask before flipping the mock role rather
@@ -34,7 +35,7 @@ export function BarberLayout() {
           </div>
         </div>
       </div>
-    )
+    );
   }
 
   return (
@@ -45,5 +46,5 @@ export function BarberLayout() {
         <BarberBottomNav />
       </div>
     </BarberProvider>
-  )
+  );
 }

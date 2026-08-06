@@ -1,31 +1,33 @@
-import { useState } from 'react'
-import { Link } from 'react-router'
-import { AlertTriangle, ArrowLeft, BadgeCheck, FileText, Plus, Trash2, Upload } from 'lucide-react'
-import { EmptyState } from '../../components/EmptyState'
-import { Modal } from '../../components/Modal'
-import { LICENSE_TYPES } from '../../mocks/barberData'
-import type { License, LicenseStatus } from '../../types'
-import { useBarber } from './BarberContext'
-import { daysUntil } from './format'
+import { useState } from 'react';
+import { Link } from 'react-router';
+import { AlertTriangle, ArrowLeft, BadgeCheck, FileText, Plus, Trash2, Upload } from 'lucide-react';
 
-const EXPIRY_WARNING_DAYS = 60
+import { EmptyState } from '../../components/EmptyState';
+import { Modal } from '../../components/Modal';
+import { LICENSE_TYPES } from '../../mocks/barberData';
+import type { License, LicenseStatus } from '../../types';
+
+import { useBarber } from './BarberContext';
+import { daysUntil } from './format';
+
+const EXPIRY_WARNING_DAYS = 60;
 
 const STATUS_TAG: Record<LicenseStatus, string> = {
   VERIFIED: 'is-success',
   PENDING: 'is-warning',
   EXPIRED: 'is-danger',
   REJECTED: 'is-danger',
-}
+};
 
 const STATUS_LABEL: Record<LicenseStatus, string> = {
   VERIFIED: 'Verified',
   PENDING: 'Under review',
   EXPIRED: 'Expired',
   REJECTED: 'Rejected',
-}
+};
 
 const formatDate = (iso: string) =>
-  new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })
+  new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
 
 const emptyForm = {
   type: LICENSE_TYPES[0],
@@ -34,26 +36,27 @@ const emptyForm = {
   issuedOn: '',
   expiresOn: '',
   documentName: '',
-}
+};
 
 export function LicensesPage() {
-  const { licenses, addLicense, removeLicense, requestVerification, verificationRequestedAt } = useBarber()
+  const { licenses, addLicense, removeLicense, requestVerification, verificationRequestedAt } =
+    useBarber();
 
-  const [addOpen, setAddOpen] = useState(false)
-  const [form, setForm] = useState(emptyForm)
-  const [confirmDelete, setConfirmDelete] = useState<License | null>(null)
+  const [addOpen, setAddOpen] = useState(false);
+  const [form, setForm] = useState(emptyForm);
+  const [confirmDelete, setConfirmDelete] = useState<License | null>(null);
 
-  const hasVerified = licenses.some((l) => l.status === 'VERIFIED')
-  const hasPending = licenses.some((l) => l.status === 'PENDING')
+  const hasVerified = licenses.some((l) => l.status === 'VERIFIED');
+  const hasPending = licenses.some((l) => l.status === 'PENDING');
 
   const set = <K extends keyof typeof form>(key: K, value: (typeof form)[K]) =>
-    setForm((f) => ({ ...f, [key]: value }))
+    setForm((f) => ({ ...f, [key]: value }));
 
   const canSubmit =
-    form.number.trim() !== '' && form.issuingAuthority.trim() !== '' && form.expiresOn !== ''
+    form.number.trim() !== '' && form.issuingAuthority.trim() !== '' && form.expiresOn !== '';
 
   const submit = () => {
-    if (!canSubmit) return
+    if (!canSubmit) return;
     addLicense({
       id: `lic-${Date.now()}`,
       type: form.type,
@@ -63,10 +66,10 @@ export function LicensesPage() {
       expiresOn: form.expiresOn,
       status: 'PENDING',
       documentName: form.documentName || undefined,
-    })
-    setForm(emptyForm)
-    setAddOpen(false)
-  }
+    });
+    setForm(emptyForm);
+    setAddOpen(false);
+  };
 
   return (
     <div className="container px-4 py-4" style={{ maxWidth: '42rem' }}>
@@ -94,7 +97,11 @@ export function LicensesPage() {
         <BadgeCheck size={22} />
         <div className="is-size-7" style={{ flex: 1 }}>
           <p className="has-text-weight-semibold">
-            {hasVerified ? 'Verified business' : hasPending ? 'Verification under review' : 'Not verified'}
+            {hasVerified
+              ? 'Verified business'
+              : hasPending
+                ? 'Verification under review'
+                : 'Not verified'}
           </p>
           <p>
             {hasVerified
@@ -104,9 +111,7 @@ export function LicensesPage() {
                 : 'Add a valid license to request the badge.'}
           </p>
           {verificationRequestedAt && !hasVerified && (
-            <p className="has-text-grey mt-1">
-              Requested {formatDate(verificationRequestedAt)}
-            </p>
+            <p className="has-text-grey mt-1">Requested {formatDate(verificationRequestedAt)}</p>
           )}
         </div>
         {!hasVerified && (
@@ -125,15 +130,23 @@ export function LicensesPage() {
           icon={<FileText size={36} />}
           title="No licenses on file"
           subtitle="Add your cosmetology, barbering, or establishment credentials."
-          action={<button className="button is-primary" onClick={() => setAddOpen(true)}>Add a license</button>}
+          action={
+            <button className="button is-primary" onClick={() => setAddOpen(true)}>
+              Add a license
+            </button>
+          }
         />
       ) : (
         licenses.map((license) => {
-          const days = daysUntil(license.expiresOn)
-          const expiringSoon = license.status === 'VERIFIED' && days > 0 && days <= EXPIRY_WARNING_DAYS
+          const days = daysUntil(license.expiresOn);
+          const expiringSoon =
+            license.status === 'VERIFIED' && days > 0 && days <= EXPIRY_WARNING_DAYS;
           return (
             <div key={license.id} className="box">
-              <div className="is-flex is-justify-content-space-between is-align-items-flex-start" style={{ gap: '0.75rem' }}>
+              <div
+                className="is-flex is-justify-content-space-between is-align-items-flex-start"
+                style={{ gap: '0.75rem' }}
+              >
                 <div style={{ minWidth: 0 }}>
                   <p className="has-text-weight-semibold is-size-6">{license.type}</p>
                   <p className="is-size-7 has-text-grey">
@@ -143,7 +156,10 @@ export function LicensesPage() {
                     Issued {formatDate(license.issuedOn)} · Expires {formatDate(license.expiresOn)}
                   </p>
                   {license.documentName && (
-                    <p className="is-size-7 has-text-grey mt-1 is-flex is-align-items-center" style={{ gap: 4 }}>
+                    <p
+                      className="is-size-7 has-text-grey mt-1 is-flex is-align-items-center"
+                      style={{ gap: 4 }}
+                    >
                       <FileText size={13} /> {license.documentName}
                     </p>
                   )}
@@ -165,25 +181,34 @@ export function LicensesPage() {
               </div>
 
               {expiringSoon && (
-                <div className="notification is-warning is-light mt-3 mb-0 py-2 is-size-7 is-flex is-align-items-center" style={{ gap: '0.5rem' }}>
+                <div
+                  className="notification is-warning is-light mt-3 mb-0 py-2 is-size-7 is-flex is-align-items-center"
+                  style={{ gap: '0.5rem' }}
+                >
                   <AlertTriangle size={16} />
                   Expires in {days} days — upload a renewal to keep your badge.
                 </div>
               )}
               {license.status === 'EXPIRED' && (
-                <div className="notification is-danger is-light mt-3 mb-0 py-2 is-size-7 is-flex is-align-items-center" style={{ gap: '0.5rem' }}>
+                <div
+                  className="notification is-danger is-light mt-3 mb-0 py-2 is-size-7 is-flex is-align-items-center"
+                  style={{ gap: '0.5rem' }}
+                >
                   <AlertTriangle size={16} />
-                  This license expired {formatDate(license.expiresOn)}. It no longer counts toward verification.
+                  This license expired {formatDate(license.expiresOn)}. It no longer counts toward
+                  verification.
                 </div>
               )}
             </div>
-          )
+          );
         })
       )}
 
       <Modal open={addOpen} title="Add a license" onClose={() => setAddOpen(false)}>
         <div className="field">
-          <label className="label is-small" htmlFor="lic-type">License type</label>
+          <label className="label is-small" htmlFor="lic-type">
+            License type
+          </label>
           <div className="control">
             <div className="select is-fullwidth">
               <select id="lic-type" value={form.type} onChange={(e) => set('type', e.target.value)}>
@@ -195,13 +220,22 @@ export function LicensesPage() {
           </div>
         </div>
         <div className="field">
-          <label className="label is-small" htmlFor="lic-number">License number</label>
+          <label className="label is-small" htmlFor="lic-number">
+            License number
+          </label>
           <div className="control">
-            <input id="lic-number" className="input" value={form.number} onChange={(e) => set('number', e.target.value)} />
+            <input
+              id="lic-number"
+              className="input"
+              value={form.number}
+              onChange={(e) => set('number', e.target.value)}
+            />
           </div>
         </div>
         <div className="field">
-          <label className="label is-small" htmlFor="lic-authority">Issuing authority</label>
+          <label className="label is-small" htmlFor="lic-authority">
+            Issuing authority
+          </label>
           <div className="control">
             <input
               id="lic-authority"
@@ -213,15 +247,31 @@ export function LicensesPage() {
           </div>
         </div>
         <div className="field">
-          <label className="label is-small" htmlFor="lic-issued">Issued on</label>
+          <label className="label is-small" htmlFor="lic-issued">
+            Issued on
+          </label>
           <div className="control">
-            <input id="lic-issued" className="input" type="date" value={form.issuedOn} onChange={(e) => set('issuedOn', e.target.value)} />
+            <input
+              id="lic-issued"
+              className="input"
+              type="date"
+              value={form.issuedOn}
+              onChange={(e) => set('issuedOn', e.target.value)}
+            />
           </div>
         </div>
         <div className="field">
-          <label className="label is-small" htmlFor="lic-expires">Expires on</label>
+          <label className="label is-small" htmlFor="lic-expires">
+            Expires on
+          </label>
           <div className="control">
-            <input id="lic-expires" className="input" type="date" value={form.expiresOn} onChange={(e) => set('expiresOn', e.target.value)} />
+            <input
+              id="lic-expires"
+              className="input"
+              type="date"
+              value={form.expiresOn}
+              onChange={(e) => set('expiresOn', e.target.value)}
+            />
           </div>
         </div>
         <div className="field">
@@ -243,12 +293,20 @@ export function LicensesPage() {
           </div>
           <p className="help">Demo only — the file name is recorded, the file is never uploaded.</p>
         </div>
-        <button className="button is-primary is-fullwidth mt-2" disabled={!canSubmit} onClick={submit}>
+        <button
+          className="button is-primary is-fullwidth mt-2"
+          disabled={!canSubmit}
+          onClick={submit}
+        >
           Submit for review
         </button>
       </Modal>
 
-      <Modal open={confirmDelete !== null} title="Remove license" onClose={() => setConfirmDelete(null)}>
+      <Modal
+        open={confirmDelete !== null}
+        title="Remove license"
+        onClose={() => setConfirmDelete(null)}
+      >
         <p className="is-size-7 mb-4">
           Remove {confirmDelete?.type} #{confirmDelete?.number}? If it was your only verified
           credential, your badge will be removed too.
@@ -256,13 +314,13 @@ export function LicensesPage() {
         <button
           className="button is-danger is-light is-fullwidth"
           onClick={() => {
-            if (confirmDelete) removeLicense(confirmDelete.id)
-            setConfirmDelete(null)
+            if (confirmDelete) removeLicense(confirmDelete.id);
+            setConfirmDelete(null);
           }}
         >
           Remove license
         </button>
       </Modal>
     </div>
-  )
+  );
 }

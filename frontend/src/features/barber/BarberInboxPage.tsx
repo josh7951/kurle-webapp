@@ -1,9 +1,11 @@
-import { useState } from 'react'
-import { ArrowLeft, MessageCircle, SendHorizonal } from 'lucide-react'
-import { EmptyState } from '../../components/EmptyState'
-import type { MessageThread } from '../../types'
-import { useBarber } from './BarberContext'
-import { shortDate } from './format'
+import { useState } from 'react';
+import { ArrowLeft, MessageCircle, SendHorizonal } from 'lucide-react';
+
+import { EmptyState } from '../../components/EmptyState';
+import type { MessageThread } from '../../types';
+
+import { useBarber } from './BarberContext';
+import { shortDate } from './format';
 
 /** Best-effort client name for a thread — the mock threads have no author field. */
 const CLIENT_NAMES: Record<string, string> = {
@@ -11,20 +13,20 @@ const CLIENT_NAMES: Record<string, string> = {
   bt2: 'Keisha Moore',
   bt3: 'Dele Okafor',
   bt4: 'Simone Baptiste',
-}
+};
 
-const clientName = (threadId: string) => CLIENT_NAMES[threadId] ?? 'Client'
+const clientName = (threadId: string) => CLIENT_NAMES[threadId] ?? 'Client';
 
 function ThreadView({ thread, onBack }: { thread: MessageThread; onBack: () => void }) {
-  const { sendBusinessReply } = useBarber()
-  const [draft, setDraft] = useState('')
+  const { sendBusinessReply } = useBarber();
+  const [draft, setDraft] = useState('');
 
   const send = () => {
-    const text = draft.trim()
-    if (!text) return
-    sendBusinessReply(thread.id, text)
-    setDraft('')
-  }
+    const text = draft.trim();
+    if (!text) return;
+    sendBusinessReply(thread.id, text);
+    setDraft('');
+  };
 
   return (
     <div>
@@ -58,7 +60,7 @@ function ThreadView({ thread, onBack }: { thread: MessageThread; onBack: () => v
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === 'Enter') send()
+              if (e.key === 'Enter') send();
             }}
           />
         </div>
@@ -69,13 +71,13 @@ function ThreadView({ thread, onBack }: { thread: MessageThread; onBack: () => v
         </div>
       </div>
     </div>
-  )
+  );
 }
 
 export function BarberInboxPage() {
-  const { threads } = useBarber()
-  const [openThreadId, setOpenThreadId] = useState<string | null>(null)
-  const openThread = threads.find((t) => t.id === openThreadId)
+  const { threads } = useBarber();
+  const [openThreadId, setOpenThreadId] = useState<string | null>(null);
+  const openThread = threads.find((t) => t.id === openThreadId);
 
   return (
     <div className="container px-4 py-4" style={{ maxWidth: '48rem' }}>
@@ -94,8 +96,8 @@ export function BarberInboxPage() {
             />
           ) : (
             threads.map((t) => {
-              const last = t.messages[t.messages.length - 1]
-              const needsReply = last?.from === 'USER'
+              const last = t.messages[t.messages.length - 1];
+              const needsReply = last?.from === 'USER';
               return (
                 <div
                   key={t.id}
@@ -106,7 +108,10 @@ export function BarberInboxPage() {
                 >
                   <div className="card-content py-3">
                     <div className="is-flex is-justify-content-space-between is-align-items-baseline">
-                      <p className="has-text-weight-semibold is-size-6 is-flex is-align-items-center" style={{ gap: 6 }}>
+                      <p
+                        className="has-text-weight-semibold is-size-6 is-flex is-align-items-center"
+                        style={{ gap: 6 }}
+                      >
                         {clientName(t.id)}
                         {needsReply && <span className="tag is-small is-primary">Needs reply</span>}
                       </p>
@@ -121,11 +126,11 @@ export function BarberInboxPage() {
                     </p>
                   </div>
                 </div>
-              )
+              );
             })
           )}
         </>
       )}
     </div>
-  )
+  );
 }

@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { useState, type ElementType } from 'react';
+import { Link, useNavigate } from 'react-router';
 import {
   BadgeCheck,
   ChevronRight,
@@ -10,29 +10,47 @@ import {
   ShieldCheck,
   Store,
   UserRound,
-} from 'lucide-react'
-import { Modal } from '../../components/Modal'
-import { useAuth } from '../auth/AuthContext'
-import { useBarber } from './BarberContext'
+} from 'lucide-react';
+
+import { Modal } from '../../components/Modal';
+import { useAuth } from '../auth/AuthContext';
+
+import { useBarber } from './BarberContext';
 
 export function ShopHubPage() {
-  const { business, catalog, photos, licenses, resetBarberData } = useBarber()
-  const { switchRole } = useAuth()
-  const navigate = useNavigate()
-  const [resetOpen, setResetOpen] = useState(false)
+  const { business, catalog, photos, licenses, resetBarberData } = useBarber();
+  const { switchRole } = useAuth();
+  const navigate = useNavigate();
+  const [resetOpen, setResetOpen] = useState(false);
 
-  const verifiedCount = licenses.filter((l) => l.status === 'VERIFIED').length
+  const verifiedCount = licenses.filter((l) => l.status === 'VERIFIED').length;
 
   const groups: {
-    title: string
-    items: { icon: React.ElementType; label: string; note?: string; to?: string; onClick?: () => void }[]
+    title: string;
+    items: {
+      icon: ElementType;
+      label: string;
+      note?: string;
+      to?: string;
+      onClick?: () => void;
+    }[];
   }[] = [
     {
       title: 'Shop',
       items: [
         { icon: Store, label: 'Business profile', note: business.name, to: '/barber/shop/profile' },
-        { icon: ListChecks, label: 'Services catalog', note: `${catalog.length} tags`, to: '/barber/shop/catalog' },
-        { icon: Image, label: 'Work photos', note: `${photos.length} photos`, to: '/barber/shop/photos' },
+        {
+          icon: ListChecks,
+          label: 'Services catalog',
+          note: `${catalog.length} tags`,
+          to: '/barber/shop/catalog',
+        },
+        {
+          icon: Image,
+          label: 'Work photos',
+          note: `${photos.length} photos`,
+          to: '/barber/shop/photos',
+        },
       ],
     },
     {
@@ -54,14 +72,14 @@ export function ShopHubPage() {
           icon: UserRound,
           label: 'Switch to client view',
           onClick: () => {
-            switchRole('CLIENT')
-            navigate('/home')
+            switchRole('CLIENT');
+            navigate('/home');
           },
         },
         { icon: RotateCcw, label: 'Reset demo data', onClick: () => setResetOpen(true) },
       ],
     },
-  ]
+  ];
 
   return (
     <div className="container px-4 py-4" style={{ maxWidth: '36rem' }}>
@@ -94,22 +112,28 @@ export function ShopHubPage() {
                   className="is-flex is-align-items-center is-justify-content-space-between px-4 py-3"
                   style={{ borderTop: i > 0 ? '1px solid var(--bulma-border)' : undefined }}
                 >
-                  <span className="is-flex is-align-items-center is-size-7" style={{ gap: '0.6rem' }}>
+                  <span
+                    className="is-flex is-align-items-center is-size-7"
+                    style={{ gap: '0.6rem' }}
+                  >
                     <Icon size={16} className="has-text-grey" />
                     <span className="has-text-weight-medium">{label}</span>
                   </span>
-                  <span className="is-flex is-align-items-center is-size-7 has-text-grey" style={{ gap: 4 }}>
+                  <span
+                    className="is-flex is-align-items-center is-size-7 has-text-grey"
+                    style={{ gap: 4 }}
+                  >
                     {note}
                     <ChevronRight size={14} />
                   </span>
                 </div>
-              )
+              );
               if (to) {
                 return (
                   <Link key={label} to={to} className="is-block has-text-inherit">
                     {row}
                   </Link>
-                )
+                );
               }
               return (
                 <div
@@ -120,14 +144,14 @@ export function ShopHubPage() {
                   onClick={onClick}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault()
-                      onClick?.()
+                      e.preventDefault();
+                      onClick?.();
                     }
                   }}
                 >
                   {row}
                 </div>
-              )
+              );
             })}
           </div>
         </div>
@@ -135,19 +159,19 @@ export function ShopHubPage() {
 
       <Modal open={resetOpen} title="Reset demo data" onClose={() => setResetOpen(false)}>
         <p className="is-size-7 mb-4">
-          This clears every business-side edit you&apos;ve made — profile, catalog, photos,
-          request responses, licenses, and payment actions — and restores the sample data.
+          This clears every business-side edit you&apos;ve made — profile, catalog, photos, request
+          responses, licenses, and payment actions — and restores the sample data.
         </p>
         <button
           className="button is-danger is-light is-fullwidth"
           onClick={() => {
-            resetBarberData()
-            setResetOpen(false)
+            resetBarberData();
+            setResetOpen(false);
           }}
         >
           Reset everything
         </button>
       </Modal>
     </div>
-  )
+  );
 }

@@ -189,10 +189,55 @@ A simple local workflow is:
 
 The backend should be available at `http://localhost:5092` (or the HTTPS endpoint shown by `dotnet run`), and the Vite dev server proxies `/api/*` requests to it.
 
+### 6.1 Linting and formatting
+
+Before finishing work, run the relevant checks from the repository root:
+
+- Backend formatting check:
+
+```sh
+dotnet format backend/backend.csproj --verify-no-changes
+```
+
+To apply backend formatting fixes instead of only checking, run:
+
+```sh
+dotnet format backend/backend.csproj
+```
+
+- Frontend linting and formatting:
+
+```sh
+npm --prefix frontend run lint
+npm --prefix frontend run format
+```
+
+If you want to run the same commands from the `frontend` folder, use:
+
+```sh
+npm run lint
+npm run format
+```
+
 If you want to stop the database container later, run:
 
 ```sh
 docker compose down
+```
+
+### 6.2 Git line endings (LF/CRLF)
+
+This repository uses LF line endings for text files to avoid Git warnings on Windows. If you see a warning such as "LF will be replaced by CRLF", run:
+
+```sh
+git config core.autocrlf false
+git config core.eol lf
+```
+
+To apply the new line-ending policy to files already in your working tree, run:
+
+```sh
+git add --renormalize .
 ```
 
 ### 7. Troubleshooting

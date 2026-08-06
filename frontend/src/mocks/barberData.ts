@@ -5,14 +5,14 @@ import type {
   PayoutMethod,
   Transaction,
   User,
-} from '../types'
+} from '../types';
 
 /**
  * Barber-side fixtures. The demo barber account owns business `b1`
  * (Crown & Curl Studio) from `./businesses`.
  */
 
-export const BARBER_BUSINESS_ID = 'b1'
+export const BARBER_BUSINESS_ID = 'b1';
 
 export const MOCK_BARBER_USER: User = {
   id: 'u-barber-1',
@@ -22,20 +22,20 @@ export const MOCK_BARBER_USER: User = {
   role: 'BARBER',
   city: 'Midtown',
   businessId: BARBER_BUSINESS_ID,
-}
+};
 
 // Dates are generated relative to "now" so the dashboard stats, month grouping,
 // and expiry warnings always have meaningful data no matter when the demo runs.
 
 function at(daysFromNow: number, hour = 12, minute = 0): string {
-  const d = new Date()
-  d.setDate(d.getDate() + daysFromNow)
-  d.setHours(hour, minute, 0, 0)
-  return d.toISOString()
+  const d = new Date();
+  d.setDate(d.getDate() + daysFromNow);
+  d.setHours(hour, minute, 0, 0);
+  return d.toISOString();
 }
 
 /** Date-only (YYYY-MM-DD) for license issue/expiry fields. */
-const onDay = (daysFromNow: number): string => at(daysFromNow).slice(0, 10)
+const onDay = (daysFromNow: number): string => at(daysFromNow).slice(0, 10);
 
 export const INCOMING_REQUESTS: IncomingRequest[] = [
   {
@@ -203,7 +203,7 @@ export const INCOMING_REQUESTS: IncomingRequest[] = [
     status: 'ACCEPTED',
     proposedTime: at(10, 16, 0), // Aug 11, 4:00 PM — taper-fade 45min, after Andre's 10am-3pm slot
   },
-]
+];
 
 export const LICENSES: License[] = [
   {
@@ -247,51 +247,163 @@ export const LICENSES: License[] = [
     status: 'EXPIRED',
     documentName: 'braiding-certificate.pdf',
   },
-]
+];
 
 interface TxnSeed {
-  id: string
-  clientName: string
-  tagIds: string[]
-  daysAgo: number
-  gross: number
-  status: Transaction['status']
-  method: Transaction['method']
+  id: string;
+  clientName: string;
+  tagIds: string[];
+  daysAgo: number;
+  gross: number;
+  status: Transaction['status'];
+  method: Transaction['method'];
 }
 
-const PLATFORM_FEE_RATE = 0.08
+const PLATFORM_FEE_RATE = 0.08;
 
 const TXN_SEEDS: TxnSeed[] = [
-  { id: 'tx1', clientName: 'Amara Johnson', tagIds: ['knotless-braids'], daysAgo: 2, gross: 195, status: 'PAID', method: 'CARD' },
-  { id: 'tx2', clientName: 'Dele Okafor', tagIds: ['taper-fade', 'beard-lineup'], daysAgo: 3, gross: 55, status: 'PAID', method: 'APPLE_PAY' },
-  { id: 'tx3', clientName: 'Keisha Moore', tagIds: ['box-braids'], daysAgo: 5, gross: 160, status: 'PENDING', method: 'CARD' },
-  { id: 'tx4', clientName: 'Simone Baptiste', tagIds: ['silk-press', 'deep-conditioning'], daysAgo: 9, gross: 120, status: 'PAID', method: 'CARD' },
-  { id: 'tx5', clientName: 'Rae Whitfield', tagIds: ['loc-retwist'], daysAgo: 12, gross: 65, status: 'PAID', method: 'CASH' },
-  { id: 'tx6', clientName: 'Imani Cole', tagIds: ['cornrows'], daysAgo: 16, gross: 70, status: 'REFUNDED', method: 'CARD' },
-  { id: 'tx7', clientName: 'Jordan Blake', tagIds: ['two-strand-twists'], daysAgo: 21, gross: 85, status: 'PAID', method: 'GOOGLE_PAY' },
-  { id: 'tx8', clientName: 'Aisha Bello', tagIds: ['wig-install'], daysAgo: 27, gross: 110, status: 'PAID', method: 'CARD' },
-  { id: 'tx9', clientName: 'Marcus Reid', tagIds: ['haircut'], daysAgo: 34, gross: 40, status: 'PAID', method: 'CASH' },
-  { id: 'tx10', clientName: 'Nadia Farrow', tagIds: ['bridal-hair'], daysAgo: 41, gross: 240, status: 'PAID', method: 'CARD' },
-  { id: 'tx11', clientName: 'Chidi Nwosu', tagIds: ['starter-locs'], daysAgo: 48, gross: 130, status: 'PAID', method: 'CARD' },
-  { id: 'tx12', clientName: 'Yara Mensah', tagIds: ['crochet-styles'], daysAgo: 55, gross: 105, status: 'FAILED', method: 'CARD' },
-  { id: 'tx13', clientName: 'Priya Osei', tagIds: ['silk-press'], daysAgo: 63, gross: 95, status: 'PAID', method: 'APPLE_PAY' },
-  { id: 'tx14', clientName: 'Layla Duarte', tagIds: ['sew-in'], daysAgo: 76, gross: 175, status: 'PAID', method: 'CARD' },
-]
+  {
+    id: 'tx1',
+    clientName: 'Amara Johnson',
+    tagIds: ['knotless-braids'],
+    daysAgo: 2,
+    gross: 195,
+    status: 'PAID',
+    method: 'CARD',
+  },
+  {
+    id: 'tx2',
+    clientName: 'Dele Okafor',
+    tagIds: ['taper-fade', 'beard-lineup'],
+    daysAgo: 3,
+    gross: 55,
+    status: 'PAID',
+    method: 'APPLE_PAY',
+  },
+  {
+    id: 'tx3',
+    clientName: 'Keisha Moore',
+    tagIds: ['box-braids'],
+    daysAgo: 5,
+    gross: 160,
+    status: 'PENDING',
+    method: 'CARD',
+  },
+  {
+    id: 'tx4',
+    clientName: 'Simone Baptiste',
+    tagIds: ['silk-press', 'deep-conditioning'],
+    daysAgo: 9,
+    gross: 120,
+    status: 'PAID',
+    method: 'CARD',
+  },
+  {
+    id: 'tx5',
+    clientName: 'Rae Whitfield',
+    tagIds: ['loc-retwist'],
+    daysAgo: 12,
+    gross: 65,
+    status: 'PAID',
+    method: 'CASH',
+  },
+  {
+    id: 'tx6',
+    clientName: 'Imani Cole',
+    tagIds: ['cornrows'],
+    daysAgo: 16,
+    gross: 70,
+    status: 'REFUNDED',
+    method: 'CARD',
+  },
+  {
+    id: 'tx7',
+    clientName: 'Jordan Blake',
+    tagIds: ['two-strand-twists'],
+    daysAgo: 21,
+    gross: 85,
+    status: 'PAID',
+    method: 'GOOGLE_PAY',
+  },
+  {
+    id: 'tx8',
+    clientName: 'Aisha Bello',
+    tagIds: ['wig-install'],
+    daysAgo: 27,
+    gross: 110,
+    status: 'PAID',
+    method: 'CARD',
+  },
+  {
+    id: 'tx9',
+    clientName: 'Marcus Reid',
+    tagIds: ['haircut'],
+    daysAgo: 34,
+    gross: 40,
+    status: 'PAID',
+    method: 'CASH',
+  },
+  {
+    id: 'tx10',
+    clientName: 'Nadia Farrow',
+    tagIds: ['bridal-hair'],
+    daysAgo: 41,
+    gross: 240,
+    status: 'PAID',
+    method: 'CARD',
+  },
+  {
+    id: 'tx11',
+    clientName: 'Chidi Nwosu',
+    tagIds: ['starter-locs'],
+    daysAgo: 48,
+    gross: 130,
+    status: 'PAID',
+    method: 'CARD',
+  },
+  {
+    id: 'tx12',
+    clientName: 'Yara Mensah',
+    tagIds: ['crochet-styles'],
+    daysAgo: 55,
+    gross: 105,
+    status: 'FAILED',
+    method: 'CARD',
+  },
+  {
+    id: 'tx13',
+    clientName: 'Priya Osei',
+    tagIds: ['silk-press'],
+    daysAgo: 63,
+    gross: 95,
+    status: 'PAID',
+    method: 'APPLE_PAY',
+  },
+  {
+    id: 'tx14',
+    clientName: 'Layla Duarte',
+    tagIds: ['sew-in'],
+    daysAgo: 76,
+    gross: 175,
+    status: 'PAID',
+    method: 'CARD',
+  },
+];
 
 export const TRANSACTIONS: Transaction[] = TXN_SEEDS.map(({ daysAgo, ...seed }) => {
-  const platformFee = Math.round(seed.gross * PLATFORM_FEE_RATE * 100) / 100
+  const platformFee = Math.round(seed.gross * PLATFORM_FEE_RATE * 100) / 100;
   return {
     ...seed,
     occurredAt: at(-daysAgo, 14, 0),
     platformFee,
     net: Math.round((seed.gross - platformFee) * 100) / 100,
-  }
-})
+  };
+});
 
 export const PAYOUT_METHODS: PayoutMethod[] = [
   { id: 'po1', kind: 'BANK', label: 'Meridian Bank · Checking', last4: '4417', isDefault: true },
   { id: 'po2', kind: 'CARD', label: 'Visa Debit', last4: '9032', isDefault: false },
-]
+];
 
 /**
  * Threads from the business side: `USER` messages are the client, `BUSINESS`
@@ -302,18 +414,48 @@ export const BARBER_THREADS: MessageThread[] = [
     id: 'bt1',
     businessId: BARBER_BUSINESS_ID,
     messages: [
-      { id: 'bm1', from: 'USER', text: 'Hi! Do you have any openings Saturday for knotless braids?', sentAt: at(-4, 9, 12) },
-      { id: 'bm2', from: 'BUSINESS', text: 'Hey Amara! We have 10 AM or 2 PM open. Mid-back length?', sentAt: at(-4, 9, 40) },
-      { id: 'bm3', from: 'USER', text: '10 AM works, and yes mid-back please 🙌', sentAt: at(-4, 10, 2) },
-      { id: 'bm4', from: 'BUSINESS', text: "You're booked! Reminder: come washed & blow-dried, or add prep for $25.", sentAt: at(-4, 10, 5) },
+      {
+        id: 'bm1',
+        from: 'USER',
+        text: 'Hi! Do you have any openings Saturday for knotless braids?',
+        sentAt: at(-4, 9, 12),
+      },
+      {
+        id: 'bm2',
+        from: 'BUSINESS',
+        text: 'Hey Amara! We have 10 AM or 2 PM open. Mid-back length?',
+        sentAt: at(-4, 9, 40),
+      },
+      {
+        id: 'bm3',
+        from: 'USER',
+        text: '10 AM works, and yes mid-back please 🙌',
+        sentAt: at(-4, 10, 2),
+      },
+      {
+        id: 'bm4',
+        from: 'BUSINESS',
+        text: "You're booked! Reminder: come washed & blow-dried, or add prep for $25.",
+        sentAt: at(-4, 10, 5),
+      },
     ],
   },
   {
     id: 'bt2',
     businessId: BARBER_BUSINESS_ID,
     messages: [
-      { id: 'bm5', from: 'USER', text: 'How much extra for waist-length box braids with my own hair?', sentAt: at(-2, 14, 22) },
-      { id: 'bm6', from: 'BUSINESS', text: 'Waist length is +$30 on the base price, and there’s no charge if you bring your own hair.', sentAt: at(-2, 15, 1) },
+      {
+        id: 'bm5',
+        from: 'USER',
+        text: 'How much extra for waist-length box braids with my own hair?',
+        sentAt: at(-2, 14, 22),
+      },
+      {
+        id: 'bm6',
+        from: 'BUSINESS',
+        text: 'Waist length is +$30 on the base price, and there’s no charge if you bring your own hair.',
+        sentAt: at(-2, 15, 1),
+      },
       { id: 'bm7', from: 'USER', text: 'Perfect, let’s do Sunday then.', sentAt: at(-2, 15, 12) },
     ],
   },
@@ -321,18 +463,33 @@ export const BARBER_THREADS: MessageThread[] = [
     id: 'bt3',
     businessId: BARBER_BUSINESS_ID,
     messages: [
-      { id: 'bm8', from: 'USER', text: 'Do you take walk-ins for a beard line-up on Fridays?', sentAt: at(-1, 11, 48) },
+      {
+        id: 'bm8',
+        from: 'USER',
+        text: 'Do you take walk-ins for a beard line-up on Fridays?',
+        sentAt: at(-1, 11, 48),
+      },
     ],
   },
   {
     id: 'bt4',
     businessId: BARBER_BUSINESS_ID,
     messages: [
-      { id: 'bm9', from: 'USER', text: 'Thank you for the silk press — it lasted two whole weeks!', sentAt: at(-6, 19, 30) },
-      { id: 'bm10', from: 'BUSINESS', text: 'That makes our day 💛 See you at the next one!', sentAt: at(-6, 20, 2) },
+      {
+        id: 'bm9',
+        from: 'USER',
+        text: 'Thank you for the silk press — it lasted two whole weeks!',
+        sentAt: at(-6, 19, 30),
+      },
+      {
+        id: 'bm10',
+        from: 'BUSINESS',
+        text: 'That makes our day 💛 See you at the next one!',
+        sentAt: at(-6, 20, 2),
+      },
     ],
   },
-]
+];
 
 export const DECLINE_REASONS = [
   'Fully booked for that window',
@@ -340,7 +497,7 @@ export const DECLINE_REASONS = [
   'Outside our service area',
   'Needs an in-person consultation first',
   'Other',
-]
+];
 
 export const LICENSE_TYPES = [
   'Cosmetology license',
@@ -349,4 +506,4 @@ export const LICENSE_TYPES = [
   'Braiding specialty certificate',
   'Health & sanitation certificate',
   'Business license',
-]
+];

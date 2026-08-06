@@ -1,49 +1,61 @@
-import { useState } from 'react'
-import { Link } from 'react-router'
-import { ArrowLeft, Pencil } from 'lucide-react'
-import { Modal } from '../../components/Modal'
-import { TagPill } from '../../components/TagPill'
-import { AMENITY_TAGS, CARE_TAGS, SPECIALTY_TAGS, tagById } from '../../mocks/tags'
-import type { CatalogEntry, ServiceTag } from '../../types'
-import { useBarber } from './BarberContext'
-import { currency, durationLabel } from './format'
+import { useState } from 'react';
+import { Link } from 'react-router';
+import { ArrowLeft, Pencil } from 'lucide-react';
 
-const SECTIONS: { kind: ServiceTag['kind']; title: string; subtitle: string; tags: ServiceTag[] }[] = [
-  { kind: 'SPECIALTY', title: 'Specialties', subtitle: 'Hair services & stylings you offer', tags: SPECIALTY_TAGS },
+import { Modal } from '../../components/Modal';
+import { TagPill } from '../../components/TagPill';
+import { AMENITY_TAGS, CARE_TAGS, SPECIALTY_TAGS, tagById } from '../../mocks/tags';
+import type { CatalogEntry, ServiceTag } from '../../types';
+
+import { useBarber } from './BarberContext';
+import { currency, durationLabel } from './format';
+
+const SECTIONS: {
+  kind: ServiceTag['kind'];
+  title: string;
+  subtitle: string;
+  tags: ServiceTag[];
+}[] = [
+  {
+    kind: 'SPECIALTY',
+    title: 'Specialties',
+    subtitle: 'Hair services & stylings you offer',
+    tags: SPECIALTY_TAGS,
+  },
   { kind: 'AMENITY', title: 'Amenities', subtitle: 'What your shop provides', tags: AMENITY_TAGS },
   { kind: 'CARE', title: 'Care offerings', subtitle: 'Comfort & accessibility', tags: CARE_TAGS },
-]
+];
 
 export function ServicesCatalogPage() {
-  const { catalog, toggleCatalogTag, setCatalogEntry, isInCatalog } = useBarber()
+  const { catalog, toggleCatalogTag, setCatalogEntry, isInCatalog } = useBarber();
 
-  const [editing, setEditing] = useState<CatalogEntry | null>(null)
-  const [priceFrom, setPriceFrom] = useState('')
-  const [durationMin, setDurationMin] = useState('')
-  const [note, setNote] = useState('')
+  const [editing, setEditing] = useState<CatalogEntry | null>(null);
+  const [priceFrom, setPriceFrom] = useState('');
+  const [durationMin, setDurationMin] = useState('');
+  const [note, setNote] = useState('');
 
   const openEditor = (entry: CatalogEntry) => {
-    setPriceFrom(entry.priceFrom !== undefined ? String(entry.priceFrom) : '')
-    setDurationMin(entry.durationMin !== undefined ? String(entry.durationMin) : '')
-    setNote(entry.note ?? '')
-    setEditing(entry)
-  }
+    setPriceFrom(entry.priceFrom !== undefined ? String(entry.priceFrom) : '');
+    setDurationMin(entry.durationMin !== undefined ? String(entry.durationMin) : '');
+    setNote(entry.note ?? '');
+    setEditing(entry);
+  };
 
   const saveEntry = () => {
-    if (!editing) return
-    const price = Number.parseFloat(priceFrom)
-    const duration = Number.parseInt(durationMin, 10)
+    if (!editing) return;
+    const price = Number.parseFloat(priceFrom);
+    const duration = Number.parseInt(durationMin, 10);
     setCatalogEntry({
       tagId: editing.tagId,
       priceFrom: Number.isFinite(price) ? price : undefined,
       durationMin: Number.isFinite(duration) ? duration : undefined,
       note: note.trim() || undefined,
-    })
-    setEditing(null)
-  }
+    });
+    setEditing(null);
+  };
 
-  const editingTag = editing ? tagById(editing.tagId) : undefined
-  const selectedSpecialties = catalog.filter((e) => tagById(e.tagId)?.kind === 'SPECIALTY')
+  const editingTag = editing ? tagById(editing.tagId) : undefined;
+  const selectedSpecialties = catalog.filter((e) => tagById(e.tagId)?.kind === 'SPECIALTY');
 
   return (
     <div className="container px-4 py-4" style={{ maxWidth: '48rem' }}>
@@ -83,7 +95,7 @@ export function ServicesCatalogPage() {
       ) : (
         <div className="box p-0">
           {selectedSpecialties.map((entry, i) => {
-            const tag = tagById(entry.tagId)
+            const tag = tagById(entry.tagId);
             return (
               <div
                 key={entry.tagId}
@@ -93,7 +105,9 @@ export function ServicesCatalogPage() {
                 <div style={{ minWidth: 0 }}>
                   <p className="is-size-7 has-text-weight-semibold">{tag?.label ?? entry.tagId}</p>
                   <p className="is-size-7 has-text-grey">
-                    {entry.priceFrom !== undefined ? `from ${currency(entry.priceFrom)}` : 'No price set'}
+                    {entry.priceFrom !== undefined
+                      ? `from ${currency(entry.priceFrom)}`
+                      : 'No price set'}
                     {entry.durationMin !== undefined && ` · ${durationLabel(entry.durationMin)}`}
                   </p>
                 </div>
@@ -101,14 +115,20 @@ export function ServicesCatalogPage() {
                   <Pencil size={14} className="mr-1" /> Edit
                 </button>
               </div>
-            )
+            );
           })}
         </div>
       )}
 
-      <Modal open={editing !== null} title={editingTag?.label ?? 'Edit service'} onClose={() => setEditing(null)}>
+      <Modal
+        open={editing !== null}
+        title={editingTag?.label ?? 'Edit service'}
+        onClose={() => setEditing(null)}
+      >
         <div className="field">
-          <label className="label is-small" htmlFor="catalog-price">Starting price (USD)</label>
+          <label className="label is-small" htmlFor="catalog-price">
+            Starting price (USD)
+          </label>
           <div className="control">
             <input
               id="catalog-price"
@@ -122,7 +142,9 @@ export function ServicesCatalogPage() {
           </div>
         </div>
         <div className="field">
-          <label className="label is-small" htmlFor="catalog-duration">Duration (minutes)</label>
+          <label className="label is-small" htmlFor="catalog-duration">
+            Duration (minutes)
+          </label>
           <div className="control">
             <input
               id="catalog-duration"
@@ -136,7 +158,9 @@ export function ServicesCatalogPage() {
           </div>
         </div>
         <div className="field">
-          <label className="label is-small" htmlFor="catalog-note">Client notes</label>
+          <label className="label is-small" htmlFor="catalog-note">
+            Client notes
+          </label>
           <div className="control">
             <textarea
               id="catalog-note"
@@ -153,5 +177,5 @@ export function ServicesCatalogPage() {
         </button>
       </Modal>
     </div>
-  )
+  );
 }

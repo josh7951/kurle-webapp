@@ -1,4 +1,4 @@
-import type { ServiceTag } from '../types'
+import type { ServiceTag } from '../types';
 
 export const TAGS: ServiceTag[] = [
   // --- Specialties (hair services & stylings) --------------------------------
@@ -268,28 +268,58 @@ export const TAGS: ServiceTag[] = [
   },
 
   // --- Amenities ---------------------------------------------------------------
-  { id: 'walk-ins', label: 'Walk-Ins Welcome', kind: 'AMENITY', info: 'No appointment needed — first come, first served.' },
+  {
+    id: 'walk-ins',
+    label: 'Walk-Ins Welcome',
+    kind: 'AMENITY',
+    info: 'No appointment needed — first come, first served.',
+  },
   { id: 'online-booking', label: 'Online Booking', kind: 'AMENITY' },
-  { id: 'product-recs', label: 'Product Recs', kind: 'AMENITY', info: 'Stylists recommend and sell curl-care products in-store.' },
+  {
+    id: 'product-recs',
+    label: 'Product Recs',
+    kind: 'AMENITY',
+    info: 'Stylists recommend and sell curl-care products in-store.',
+  },
   { id: 'wifi', label: 'Free WiFi', kind: 'AMENITY' },
   { id: 'card-payments', label: 'Card Payments', kind: 'AMENITY' },
   { id: 'parking', label: 'Free Parking', kind: 'AMENITY' },
   { id: 'refreshments', label: 'Refreshments', kind: 'AMENITY' },
 
   // --- Care offerings -------------------------------------------------------------
-  { id: 'lgbtq-friendly', label: 'LGBTQ+ Friendly', kind: 'CARE', info: 'A welcoming space for everyone, no exceptions.' },
-  { id: 'gentle-scalp', label: 'Gentle Scalp', kind: 'CARE', info: 'Low-tension techniques for sensitive scalps and edges.' },
-  { id: 'low-sensory', label: 'Low Sensory', kind: 'CARE', info: 'Quiet appointments available — no music, minimal chatter, dimmed lights on request.' },
+  {
+    id: 'lgbtq-friendly',
+    label: 'LGBTQ+ Friendly',
+    kind: 'CARE',
+    info: 'A welcoming space for everyone, no exceptions.',
+  },
+  {
+    id: 'gentle-scalp',
+    label: 'Gentle Scalp',
+    kind: 'CARE',
+    info: 'Low-tension techniques for sensitive scalps and edges.',
+  },
+  {
+    id: 'low-sensory',
+    label: 'Low Sensory',
+    kind: 'CARE',
+    info: 'Quiet appointments available — no music, minimal chatter, dimmed lights on request.',
+  },
   { id: 'kid-friendly', label: 'Kid Friendly', kind: 'CARE' },
   { id: 'wheelchair-accessible', label: 'Wheelchair Accessible', kind: 'CARE' },
-  { id: 'multilingual', label: 'Multilingual', kind: 'CARE', info: 'English, French, and Yoruba spoken.' },
-]
+  {
+    id: 'multilingual',
+    label: 'Multilingual',
+    kind: 'CARE',
+    info: 'English, French, and Yoruba spoken.',
+  },
+];
 
-export const tagById = (id: string): ServiceTag | undefined => TAGS.find((t) => t.id === id)
+export const tagById = (id: string): ServiceTag | undefined => TAGS.find((t) => t.id === id);
 
 export const tagsByIds = (ids: string[]): ServiceTag[] =>
-  ids.map(tagById).filter((t): t is ServiceTag => t !== undefined)
+  ids.map(tagById).filter((t): t is ServiceTag => t !== undefined);
 
-export const SPECIALTY_TAGS = TAGS.filter((t) => t.kind === 'SPECIALTY')
-export const AMENITY_TAGS = TAGS.filter((t) => t.kind === 'AMENITY')
-export const CARE_TAGS = TAGS.filter((t) => t.kind === 'CARE')
+export const SPECIALTY_TAGS = TAGS.filter((t) => t.kind === 'SPECIALTY');
+export const AMENITY_TAGS = TAGS.filter((t) => t.kind === 'AMENITY');
+export const CARE_TAGS = TAGS.filter((t) => t.kind === 'CARE');

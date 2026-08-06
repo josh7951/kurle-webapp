@@ -1,16 +1,17 @@
-import { useMemo } from 'react'
-import { Link, useSearchParams } from 'react-router'
-import { CheckCircle2 } from 'lucide-react'
-import { matchBusinesses } from '../../mocks/businesses'
-import { tagsByIds } from '../../mocks/tags'
-import { TagPill } from '../../components/TagPill'
-import { ListingCard } from '../search/ListingCard'
+import { useMemo } from 'react';
+import { Link, useSearchParams } from 'react-router';
+import { CheckCircle2 } from 'lucide-react';
+
+import { matchBusinesses } from '../../mocks/businesses';
+import { tagsByIds } from '../../mocks/tags';
+import { TagPill } from '../../components/TagPill';
+import { ListingCard } from '../search/ListingCard';
 
 export function RequestSentPage() {
-  const [params] = useSearchParams()
-  const tagIds = useMemo(() => params.get('tags')?.split(',').filter(Boolean) ?? [], [params])
-  const requestedTags = tagsByIds(tagIds)
-  const matched = useMemo(() => matchBusinesses(tagIds), [tagIds])
+  const [params] = useSearchParams();
+  const tagIds = useMemo(() => params.get('tags')?.split(',').filter(Boolean) ?? [], [params]);
+  const requestedTags = tagsByIds(tagIds);
+  const matched = useMemo(() => matchBusinesses(tagIds), [tagIds]);
 
   return (
     <div className="container px-4 py-4" style={{ maxWidth: '48rem' }}>
@@ -20,8 +21,8 @@ export function RequestSentPage() {
           <div>
             <p className="has-text-weight-semibold">Request sent!</p>
             <p className="is-size-7">
-              Nearby barbers &amp; shops that offer your services have been notified.
-              You'll hear back in your <Link to="/inbox">Inbox</Link> — usually within a few hours.
+              Nearby barbers &amp; shops that offer your services have been notified. You'll hear
+              back in your <Link to="/inbox">Inbox</Link> — usually within a few hours.
             </p>
             <div className="tags mt-2 mb-0">
               {requestedTags.map((t) => (
@@ -39,5 +40,5 @@ export function RequestSentPage() {
         <ListingCard key={b.id} business={b} searchedTagIds={tagIds} />
       ))}
     </div>
-  )
+  );
 }

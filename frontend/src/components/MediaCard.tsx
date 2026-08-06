@@ -1,9 +1,10 @@
-import { Heart, Play } from 'lucide-react'
-import type { Style } from '../types'
+import { Heart, Play } from 'lucide-react';
+
+import type { Style } from '../types';
 
 interface MediaCardProps {
-  style: Style
-  onClick?: () => void
+  style: Style;
+  onClick?: () => void;
 }
 
 /** Image card for the popular-styles grid; design is ready for video thumbnails. */
@@ -24,5 +25,5 @@ export function MediaCard({ style, onClick }: MediaCardProps) {
         </span>
       </div>
     </div>
-  )
+  );
 }

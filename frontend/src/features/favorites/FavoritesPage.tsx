@@ -1,19 +1,21 @@
-import { Heart } from 'lucide-react'
-import { Link } from 'react-router'
-import { EmptyState } from '../../components/EmptyState'
-import { MediaCard } from '../../components/MediaCard'
-import { BUSINESSES } from '../../mocks/businesses'
-import { STYLES } from '../../mocks/styles'
-import { ListingCard } from '../search/ListingCard'
-import { useFavorites } from './FavoritesContext'
+import { Heart } from 'lucide-react';
+import { Link } from 'react-router';
+
+import { EmptyState } from '../../components/EmptyState';
+import { MediaCard } from '../../components/MediaCard';
+import { BUSINESSES } from '../../mocks/businesses';
+import { STYLES } from '../../mocks/styles';
+import { ListingCard } from '../search/ListingCard';
+
+import { useFavorites } from './FavoritesContext';
 
 export function FavoritesPage() {
-  const { businessIds, styleIds } = useFavorites()
+  const { businessIds, styleIds } = useFavorites();
 
-  const savedBusinesses = BUSINESSES.filter((b) => businessIds.includes(b.id))
-  const savedStyles = STYLES.filter((s) => styleIds.includes(s.id))
+  const savedBusinesses = BUSINESSES.filter((b) => businessIds.includes(b.id));
+  const savedStyles = STYLES.filter((s) => styleIds.includes(s.id));
 
-  const isEmpty = savedBusinesses.length === 0 && savedStyles.length === 0
+  const isEmpty = savedBusinesses.length === 0 && savedStyles.length === 0;
 
   return (
     <div className="container px-4 py-4" style={{ maxWidth: '48rem' }}>
@@ -24,7 +26,11 @@ export function FavoritesPage() {
           icon={<Heart size={36} />}
           title="Nothing saved yet"
           subtitle="Save shops and styles you love to find them here."
-          action={<Link className="button is-primary" to="/home">Browse styles</Link>}
+          action={
+            <Link className="button is-primary" to="/home">
+              Browse styles
+            </Link>
+          }
         />
       )}
 
@@ -48,5 +54,5 @@ export function FavoritesPage() {
         </>
       )}
     </div>
-  )
+  );
 }

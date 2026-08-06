@@ -1,22 +1,32 @@
-import { CalendarCheck, Coffee, CreditCard, DoorOpen, ShoppingBag, SquareParking, Wifi, type LucideIcon } from 'lucide-react'
-import { useLongPress } from '../hooks/useLongPress'
-import type { ServiceTag } from '../types'
+import {
+  CalendarCheck,
+  Coffee,
+  CreditCard,
+  DoorOpen,
+  ShoppingBag,
+  SquareParking,
+  Wifi,
+  type LucideIcon,
+} from 'lucide-react';
+
+import { useLongPress } from '../hooks/useLongPress';
+import type { ServiceTag } from '../types';
 
 interface TagPillProps {
-  tag: ServiceTag
+  tag: ServiceTag;
   /** Highlight as matching the user's search. */
-  matched?: boolean
-  selected?: boolean
-  onClick?: (tag: ServiceTag) => void
+  matched?: boolean;
+  selected?: boolean;
+  onClick?: (tag: ServiceTag) => void;
   /** Press-and-hold opens more info (used on the business detail page). */
-  onLongPress?: (tag: ServiceTag) => void
+  onLongPress?: (tag: ServiceTag) => void;
 }
 
 const KIND_CLASS: Record<ServiceTag['kind'], string> = {
   SPECIALTY: 'tag-kind-specialty',
   AMENITY: 'tag-kind-amenity',
   CARE: 'tag-kind-care',
-}
+};
 
 // Specialties get a rotating palette of distinct, high-contrast colors instead
 // of a single hue, so the (often long) services list reads with real color
@@ -29,19 +39,19 @@ const SPECIALTY_PALETTE = [
   'tag-color-amber',
   'tag-color-indigo',
   'tag-color-slate',
-]
+];
 
 function hashId(id: string): number {
-  let hash = 0
-  for (let i = 0; i < id.length; i++) hash = (hash * 31 + id.charCodeAt(i)) >>> 0
-  return hash
+  let hash = 0;
+  for (let i = 0; i < id.length; i++) hash = (hash * 31 + id.charCodeAt(i)) >>> 0;
+  return hash;
 }
 
 function colorClassFor(tag: ServiceTag): string {
   if (tag.kind === 'SPECIALTY') {
-    return SPECIALTY_PALETTE[hashId(tag.id) % SPECIALTY_PALETTE.length]
+    return SPECIALTY_PALETTE[hashId(tag.id) % SPECIALTY_PALETTE.length];
   }
-  return KIND_CLASS[tag.kind]
+  return KIND_CLASS[tag.kind];
 }
 
 // Amenities get a small icon so they're recognizable at a glance.
@@ -53,13 +63,17 @@ const AMENITY_ICON: Record<string, LucideIcon> = {
   'card-payments': CreditCard,
   parking: SquareParking,
   refreshments: Coffee,
-}
+};
 
 export function TagPill({ tag, matched, selected, onClick, onLongPress }: TagPillProps) {
-  const longPress = useLongPress(() => onLongPress?.(tag))
+  const longPress = useLongPress(() => onLongPress?.(tag));
 
-  const stateClass = selected ? 'tag-pill-selected' : matched ? 'tag-pill-matched' : 'tag-pill-default'
-  const AmenityIcon = tag.kind === 'AMENITY' ? AMENITY_ICON[tag.id] : undefined
+  const stateClass = selected
+    ? 'tag-pill-selected'
+    : matched
+      ? 'tag-pill-matched'
+      : 'tag-pill-default';
+  const AmenityIcon = tag.kind === 'AMENITY' ? AMENITY_ICON[tag.id] : undefined;
 
   const handlers = onLongPress
     ? {
@@ -69,7 +83,7 @@ export function TagPill({ tag, matched, selected, onClick, onLongPress }: TagPil
         onPointerCancel: longPress.onPointerCancel,
         onContextMenu: longPress.onContextMenu,
       }
-    : {}
+    : {};
 
   return (
     <span
@@ -77,13 +91,13 @@ export function TagPill({ tag, matched, selected, onClick, onLongPress }: TagPil
       role={onClick || onLongPress ? 'button' : undefined}
       tabIndex={onClick || onLongPress ? 0 : undefined}
       onClick={() => {
-        if (longPress.didLongPress()) return
-        onClick?.(tag)
+        if (longPress.didLongPress()) return;
+        onClick?.(tag);
       }}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault()
-          onClick?.(tag)
+          e.preventDefault();
+          onClick?.(tag);
         }
       }}
       {...handlers}
@@ -92,5 +106,5 @@ export function TagPill({ tag, matched, selected, onClick, onLongPress }: TagPil
       {AmenityIcon && <AmenityIcon size={12} className="mr-1" style={{ verticalAlign: '-1px' }} />}
       {tag.label}
     </span>
-  )
+  );
 }

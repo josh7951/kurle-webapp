@@ -1,59 +1,61 @@
-import { useRef, useState } from 'react'
-import { Link } from 'react-router'
-import { ArrowLeft, ImagePlus, Pencil, Trash2, Upload } from 'lucide-react'
-import { EmptyState } from '../../components/EmptyState'
-import { Modal } from '../../components/Modal'
-import { TagPill } from '../../components/TagPill'
-import { tagById, tagsByIds } from '../../mocks/tags'
-import { tagImage } from '../../mocks/tagImages'
-import type { BusinessPhoto } from '../../types'
-import { useBarber } from './BarberContext'
+import { useRef, useState } from 'react';
+import { Link } from 'react-router';
+import { ArrowLeft, ImagePlus, Pencil, Trash2, Upload } from 'lucide-react';
+
+import { EmptyState } from '../../components/EmptyState';
+import { Modal } from '../../components/Modal';
+import { TagPill } from '../../components/TagPill';
+import { tagById, tagsByIds } from '../../mocks/tags';
+import { tagImage } from '../../mocks/tagImages';
+import type { BusinessPhoto } from '../../types';
+
+import { useBarber } from './BarberContext';
 
 export function PhotoManagerPage() {
-  const { business, catalog, photos, addPhoto, setPhotoTags, removePhoto } = useBarber()
-  const fileInputRef = useRef<HTMLInputElement>(null)
+  const { business, catalog, photos, addPhoto, setPhotoTags, removePhoto } = useBarber();
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const [uploadOpen, setUploadOpen] = useState(false)
-  const [editing, setEditing] = useState<BusinessPhoto | null>(null)
-  const [draftTagIds, setDraftTagIds] = useState<string[]>([])
-  const [fileName, setFileName] = useState<string | null>(null)
+  const [uploadOpen, setUploadOpen] = useState(false);
+  const [editing, setEditing] = useState<BusinessPhoto | null>(null);
+  const [draftTagIds, setDraftTagIds] = useState<string[]>([]);
+  const [fileName, setFileName] = useState<string | null>(null);
 
   const specialties = catalog
     .map((e) => tagById(e.tagId))
     .filter((t) => t?.kind === 'SPECIALTY')
-    .filter((t): t is NonNullable<typeof t> => t !== undefined)
+    .filter((t): t is NonNullable<typeof t> => t !== undefined);
 
   const toggleDraftTag = (id: string) =>
-    setDraftTagIds((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]))
+    setDraftTagIds((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]));
 
   const openUpload = () => {
-    setDraftTagIds([])
-    setFileName(null)
-    setUploadOpen(true)
-  }
+    setDraftTagIds([]);
+    setFileName(null);
+    setUploadOpen(true);
+  };
 
   const confirmUpload = () => {
     // Mock upload: the picked file is never read or stored — the preview image
     // is generated from the primary service tag instead.
-    const primary = draftTagIds[0] ?? specialties[0]?.id ?? 'haircut'
+    const primary = draftTagIds[0] ?? specialties[0]?.id ?? 'haircut';
     addPhoto({
       id: `photo-${Date.now()}`,
       url: tagImage(primary, Math.floor(Math.random() * 1000)),
       tagIds: draftTagIds,
-    })
-    setUploadOpen(false)
-  }
+    });
+    setUploadOpen(false);
+  };
 
   const openEditor = (photo: BusinessPhoto) => {
-    setDraftTagIds(photo.tagIds)
-    setEditing(photo)
-  }
+    setDraftTagIds(photo.tagIds);
+    setEditing(photo);
+  };
 
   const saveTags = () => {
-    if (!editing) return
-    setPhotoTags(editing.id, draftTagIds)
-    setEditing(null)
-  }
+    if (!editing) return;
+    setPhotoTags(editing.id, draftTagIds);
+    setEditing(null);
+  };
 
   const tagPicker = (
     <div className="tags">
@@ -66,7 +68,7 @@ export function PhotoManagerPage() {
         />
       ))}
     </div>
-  )
+  );
 
   return (
     <div className="container px-4 py-4" style={{ maxWidth: '48rem' }}>
@@ -82,7 +84,8 @@ export function PhotoManagerPage() {
       </div>
       <p className="is-size-7 has-text-grey mb-4">
         Tag each photo with the services it shows so it appears in matching searches.
-        {photos.length > 0 && ` ${photos.length} photo${photos.length === 1 ? '' : 's'} on ${business.name}.`}
+        {photos.length > 0 &&
+          ` ${photos.length} photo${photos.length === 1 ? '' : 's'} on ${business.name}.`}
       </p>
 
       {photos.length === 0 ? (
@@ -90,7 +93,11 @@ export function PhotoManagerPage() {
           icon={<ImagePlus size={36} />}
           title="No photos yet"
           subtitle="Your best work is what convinces clients to book."
-          action={<button className="button is-primary" onClick={openUpload}>Upload a photo</button>}
+          action={
+            <button className="button is-primary" onClick={openUpload}>
+              Upload a photo
+            </button>
+          }
         />
       ) : (
         <div className="gallery-grid">
@@ -100,11 +107,18 @@ export function PhotoManagerPage() {
                 src={photo.url}
                 alt=""
                 loading="lazy"
-                style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', borderRadius: 10 }}
+                style={{
+                  width: '100%',
+                  aspectRatio: '4 / 3',
+                  objectFit: 'cover',
+                  borderRadius: 10,
+                }}
               />
               <div className="tags mt-1 mb-1" style={{ gap: 2 }}>
                 {tagsByIds(photo.tagIds).map((t) => (
-                  <span key={t.id} className="tag is-small">{t.label}</span>
+                  <span key={t.id} className="tag is-small">
+                    {t.label}
+                  </span>
                 ))}
                 {photo.tagIds.length === 0 && (
                   <span className="tag is-small is-warning">Untagged</span>
@@ -166,5 +180,5 @@ export function PhotoManagerPage() {
         </button>
       </Modal>
     </div>
-  )
+  );
 }

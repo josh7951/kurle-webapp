@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState } from 'react';
 import {
   Banknote,
   Clock,
@@ -9,108 +9,120 @@ import {
   RotateCcw,
   TrendingUp,
   Wallet,
-} from 'lucide-react'
-import { EmptyState } from '../../components/EmptyState'
-import { Modal } from '../../components/Modal'
-import { tagsByIds } from '../../mocks/tags'
-import type { PaymentMethodKind, Transaction, TransactionStatus } from '../../types'
-import { useBarber } from './BarberContext'
-import { currency, isWithinLastDays, longDateTime, monthKey, monthLabel, shortDate } from './format'
+} from 'lucide-react';
 
-type Filter = 'ALL' | TransactionStatus
+import { EmptyState } from '../../components/EmptyState';
+import { Modal } from '../../components/Modal';
+import { tagsByIds } from '../../mocks/tags';
+import type { PaymentMethodKind, Transaction, TransactionStatus } from '../../types';
+
+import { useBarber } from './BarberContext';
+import {
+  currency,
+  isWithinLastDays,
+  longDateTime,
+  monthKey,
+  monthLabel,
+  shortDate,
+} from './format';
+
+type Filter = 'ALL' | TransactionStatus;
 
 const FILTERS: { key: Filter; label: string }[] = [
   { key: 'ALL', label: 'All' },
   { key: 'PAID', label: 'Paid' },
   { key: 'PENDING', label: 'Pending' },
   { key: 'REFUNDED', label: 'Refunded' },
-]
+];
 
 const STATUS_TAG: Record<TransactionStatus, string> = {
   PAID: 'is-success',
   PENDING: 'is-warning',
   REFUNDED: 'is-light',
   FAILED: 'is-danger',
-}
+};
 
 const METHOD_LABEL: Record<PaymentMethodKind, string> = {
   CARD: 'Card',
   CASH: 'Cash',
   APPLE_PAY: 'Apple Pay',
   GOOGLE_PAY: 'Google Pay',
-}
+};
 
 export function PaymentsPage() {
-  const { transactions, payoutMethods, refundTransaction, addPayoutMethod, setDefaultPayoutMethod } =
-    useBarber()
+  const {
+    transactions,
+    payoutMethods,
+    refundTransaction,
+    addPayoutMethod,
+    setDefaultPayoutMethod,
+  } = useBarber();
 
-  const [filter, setFilter] = useState<Filter>('ALL')
-  const [detail, setDetail] = useState<Transaction | null>(null)
-  const [addOpen, setAddOpen] = useState(false)
-  const [toast, setToast] = useState<string | null>(null)
+  const [filter, setFilter] = useState<Filter>('ALL');
+  const [detail, setDetail] = useState<Transaction | null>(null);
+  const [addOpen, setAddOpen] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
   const [form, setForm] = useState<{ kind: 'BANK' | 'CARD'; label: string; last4: string }>({
     kind: 'BANK',
     label: '',
     last4: '',
-  })
+  });
 
   const summary = useMemo(() => {
-    const paid = transactions.filter((t) => t.status === 'PAID')
+    const paid = transactions.filter((t) => t.status === 'PAID');
     return {
       available: paid.reduce((s, t) => s + t.net, 0),
       last30: paid.filter((t) => isWithinLastDays(t.occurredAt, 30)).reduce((s, t) => s + t.net, 0),
       pending: transactions.filter((t) => t.status === 'PENDING').reduce((s, t) => s + t.net, 0),
       fees: paid.reduce((s, t) => s + t.platformFee, 0),
-    }
-  }, [transactions])
+    };
+  }, [transactions]);
 
   const groups = useMemo(() => {
     const visible = transactions
       .filter((t) => filter === 'ALL' || t.status === filter)
-      .sort((a, b) => new Date(b.occurredAt).getTime() - new Date(a.occurredAt).getTime())
+      .sort((a, b) => new Date(b.occurredAt).getTime() - new Date(a.occurredAt).getTime());
 
-    const byMonth = new Map<string, Transaction[]>()
+    const byMonth = new Map<string, Transaction[]>();
     for (const t of visible) {
-      const key = monthKey(t.occurredAt)
-      byMonth.set(key, [...(byMonth.get(key) ?? []), t])
+      const key = monthKey(t.occurredAt);
+      byMonth.set(key, [...(byMonth.get(key) ?? []), t]);
     }
     return [...byMonth.entries()].map(([key, items]) => ({
       key,
       label: monthLabel(items[0].occurredAt),
       items,
-      subtotal: items
-        .filter((t) => t.status === 'PAID')
-        .reduce((s, t) => s + t.net, 0),
-    }))
-  }, [transactions, filter])
+      subtotal: items.filter((t) => t.status === 'PAID').reduce((s, t) => s + t.net, 0),
+    }));
+  }, [transactions, filter]);
 
   const flash = (message: string) => {
-    setToast(message)
-    window.setTimeout(() => setToast(null), 1800)
-  }
+    setToast(message);
+    window.setTimeout(() => setToast(null), 1800);
+  };
 
   const stats = [
     { label: 'Available balance', value: currency(summary.available), icon: Wallet },
     { label: 'Last 30 days', value: currency(summary.last30), icon: TrendingUp },
     { label: 'Pending payout', value: currency(summary.pending), icon: Clock },
     { label: 'Platform fees paid', value: currency(summary.fees), icon: Banknote },
-  ]
+  ];
 
-  const canAddPayout = form.label.trim() !== '' && /^\d{4}$/.test(form.last4)
+  const canAddPayout = form.label.trim() !== '' && /^\d{4}$/.test(form.last4);
 
   const submitPayout = () => {
-    if (!canAddPayout) return
+    if (!canAddPayout) return;
     addPayoutMethod({
       id: `po-${Date.now()}`,
       kind: form.kind,
       label: form.label.trim(),
       last4: form.last4,
       isDefault: payoutMethods.length === 0,
-    })
-    setForm({ kind: 'BANK', label: '', last4: '' })
-    setAddOpen(false)
-    flash('Payout method added')
-  }
+    });
+    setForm({ kind: 'BANK', label: '', last4: '' });
+    setAddOpen(false);
+    flash('Payout method added');
+  };
 
   return (
     <div className="container px-4 py-4" style={{ maxWidth: '48rem' }}>
@@ -168,8 +180,8 @@ export function PaymentsPage() {
                   onClick={() => setDetail(t)}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault()
-                      setDetail(t)
+                      e.preventDefault();
+                      setDetail(t);
                     }
                   }}
                 >
@@ -179,12 +191,17 @@ export function PaymentsPage() {
                       className="is-size-7 has-text-grey"
                       style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
                     >
-                      {tagsByIds(t.tagIds).map((tag) => tag.label).join(' · ')} · {shortDate(t.occurredAt)}
+                      {tagsByIds(t.tagIds)
+                        .map((tag) => tag.label)
+                        .join(' · ')}{' '}
+                      · {shortDate(t.occurredAt)}
                     </p>
                   </div>
                   <div className="has-text-right is-flex-shrink-0 ml-3">
                     <p className="is-size-6 has-text-weight-semibold">{currency(t.net)}</p>
-                    <span className={`tag is-small ${STATUS_TAG[t.status]}`}>{t.status.toLowerCase()}</span>
+                    <span className={`tag is-small ${STATUS_TAG[t.status]}`}>
+                      {t.status.toLowerCase()}
+                    </span>
                   </div>
                 </div>
               ))}
@@ -207,7 +224,11 @@ export function PaymentsPage() {
             style={{ borderTop: i > 0 ? '1px solid var(--bulma-border)' : undefined }}
           >
             <span className="is-flex is-align-items-center is-size-7" style={{ gap: '0.6rem' }}>
-              {m.kind === 'BANK' ? <Landmark size={16} className="has-text-grey" /> : <CreditCard size={16} className="has-text-grey" />}
+              {m.kind === 'BANK' ? (
+                <Landmark size={16} className="has-text-grey" />
+              ) : (
+                <CreditCard size={16} className="has-text-grey" />
+              )}
               <span>
                 <span className="has-text-weight-medium">{m.label}</span>
                 <span className="has-text-grey"> ···· {m.last4}</span>
@@ -216,7 +237,10 @@ export function PaymentsPage() {
             {m.isDefault ? (
               <span className="tag is-small is-primary">Default</span>
             ) : (
-              <button className="button is-small is-rounded" onClick={() => setDefaultPayoutMethod(m.id)}>
+              <button
+                className="button is-small is-rounded"
+                onClick={() => setDefaultPayoutMethod(m.id)}
+              >
                 Make default
               </button>
             )}
@@ -233,7 +257,9 @@ export function PaymentsPage() {
         {detail && (
           <>
             <p className="title is-4 mb-1">{currency(detail.net)}</p>
-            <span className={`tag is-small ${STATUS_TAG[detail.status]}`}>{detail.status.toLowerCase()}</span>
+            <span className={`tag is-small ${STATUS_TAG[detail.status]}`}>
+              {detail.status.toLowerCase()}
+            </span>
 
             <table className="table is-fullwidth is-narrow mt-4 is-size-7">
               <tbody>
@@ -244,7 +270,9 @@ export function PaymentsPage() {
                 <tr>
                   <td className="has-text-grey">Services</td>
                   <td className="has-text-right">
-                    {tagsByIds(detail.tagIds).map((t) => t.label).join(', ')}
+                    {tagsByIds(detail.tagIds)
+                      .map((t) => t.label)
+                      .join(', ')}
                   </td>
                 </tr>
                 <tr>
@@ -265,7 +293,9 @@ export function PaymentsPage() {
                 </tr>
                 <tr>
                   <td className="has-text-weight-semibold">You receive</td>
-                  <td className="has-text-right has-text-weight-semibold">{currency(detail.net)}</td>
+                  <td className="has-text-right has-text-weight-semibold">
+                    {currency(detail.net)}
+                  </td>
                 </tr>
               </tbody>
             </table>
@@ -281,9 +311,9 @@ export function PaymentsPage() {
                 className="button is-small is-fullwidth is-danger is-light"
                 disabled={detail.status !== 'PAID'}
                 onClick={() => {
-                  refundTransaction(detail.id)
-                  setDetail(null)
-                  flash('Refund issued')
+                  refundTransaction(detail.id);
+                  setDetail(null);
+                  flash('Refund issued');
                 }}
               >
                 <RotateCcw size={14} className="mr-1" /> Refund
@@ -298,13 +328,17 @@ export function PaymentsPage() {
           Demo only — no real account details are collected or stored.
         </p>
         <div className="field">
-          <label className="label is-small" htmlFor="payout-kind">Type</label>
+          <label className="label is-small" htmlFor="payout-kind">
+            Type
+          </label>
           <div className="control">
             <div className="select is-fullwidth">
               <select
                 id="payout-kind"
                 value={form.kind}
-                onChange={(e) => setForm((f) => ({ ...f, kind: e.target.value as 'BANK' | 'CARD' }))}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, kind: e.target.value as 'BANK' | 'CARD' }))
+                }
               >
                 <option value="BANK">Bank account</option>
                 <option value="CARD">Debit card</option>
@@ -313,7 +347,9 @@ export function PaymentsPage() {
           </div>
         </div>
         <div className="field">
-          <label className="label is-small" htmlFor="payout-label">Label</label>
+          <label className="label is-small" htmlFor="payout-label">
+            Label
+          </label>
           <div className="control">
             <input
               id="payout-label"
@@ -325,7 +361,9 @@ export function PaymentsPage() {
           </div>
         </div>
         <div className="field">
-          <label className="label is-small" htmlFor="payout-last4">Last 4 digits</label>
+          <label className="label is-small" htmlFor="payout-last4">
+            Last 4 digits
+          </label>
           <div className="control">
             <input
               id="payout-last4"
@@ -338,10 +376,14 @@ export function PaymentsPage() {
             />
           </div>
         </div>
-        <button className="button is-primary is-fullwidth mt-2" disabled={!canAddPayout} onClick={submitPayout}>
+        <button
+          className="button is-primary is-fullwidth mt-2"
+          disabled={!canAddPayout}
+          onClick={submitPayout}
+        >
           Add method
         </button>
       </Modal>
     </div>
-  )
+  );
 }

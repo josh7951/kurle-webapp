@@ -1,5 +1,6 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
-import type { ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import type { ReactNode } from 'react';
+
 import {
   BARBER_BUSINESS_ID,
   BARBER_THREADS,
@@ -7,8 +8,8 @@ import {
   LICENSES,
   PAYOUT_METHODS,
   TRANSACTIONS,
-} from '../../mocks/barberData'
-import { businessById } from '../../mocks/businesses'
+} from '../../mocks/barberData';
+import { businessById } from '../../mocks/businesses';
 import type {
   Business,
   BusinessPhoto,
@@ -19,32 +20,41 @@ import type {
   MessageThread,
   PayoutMethod,
   Transaction,
-} from '../../types'
-import { tagById } from '../../mocks/tags'
+} from '../../types';
+import { tagById } from '../../mocks/tags';
 
-const STORAGE_KEY = 'kurle.barber'
+const STORAGE_KEY = 'kurle.barber';
 
 /** The editable slice of a Business the barber owns. */
 type ProfileDraft = Pick<
   Business,
-  'name' | 'coverPhotoUrl' | 'address' | 'phone' | 'email' | 'website' | 'socials' | 'notes' | 'hours' | 'priceLevel'
->
+  | 'name'
+  | 'coverPhotoUrl'
+  | 'address'
+  | 'phone'
+  | 'email'
+  | 'website'
+  | 'socials'
+  | 'notes'
+  | 'hours'
+  | 'priceLevel'
+>;
 
 interface BarberState {
-  profile: ProfileDraft
-  catalog: CatalogEntry[]
-  photos: BusinessPhoto[]
-  requests: IncomingRequest[]
-  licenses: License[]
-  transactions: Transaction[]
-  payoutMethods: PayoutMethod[]
-  threads: MessageThread[]
-  verificationRequestedAt?: string
+  profile: ProfileDraft;
+  catalog: CatalogEntry[];
+  photos: BusinessPhoto[];
+  requests: IncomingRequest[];
+  licenses: License[];
+  transactions: Transaction[];
+  payoutMethods: PayoutMethod[];
+  threads: MessageThread[];
+  verificationRequestedAt?: string;
 }
 
 function seedState(): BarberState {
-  const business = businessById(BARBER_BUSINESS_ID)
-  if (!business) throw new Error(`Missing seed business ${BARBER_BUSINESS_ID}`)
+  const business = businessById(BARBER_BUSINESS_ID);
+  if (!business) throw new Error(`Missing seed business ${BARBER_BUSINESS_ID}`);
 
   return {
     profile: {
@@ -60,8 +70,8 @@ function seedState(): BarberState {
       priceLevel: business.priceLevel,
     },
     catalog: business.tagIds.map((tagId) => {
-      const tag = tagById(tagId)
-      return { tagId, priceFrom: tag?.priceFrom, durationMin: tag?.durationMin, note: tag?.info }
+      const tag = tagById(tagId);
+      return { tagId, priceFrom: tag?.priceFrom, durationMin: tag?.durationMin, note: tag?.info };
     }),
     photos: business.photos,
     requests: INCOMING_REQUESTS,
@@ -69,80 +79,80 @@ function seedState(): BarberState {
     transactions: TRANSACTIONS,
     payoutMethods: PAYOUT_METHODS,
     threads: BARBER_THREADS,
-  }
+  };
 }
 
 function loadState(): BarberState {
-  const seed = seedState()
-  const raw = localStorage.getItem(STORAGE_KEY)
-  if (!raw) return seed
+  const seed = seedState();
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (!raw) return seed;
   try {
-    const parsed = JSON.parse(raw) as Partial<BarberState>
+    const parsed = JSON.parse(raw) as Partial<BarberState>;
     // Shallow-merge so fixtures added in later versions still show up.
-    return { ...seed, ...parsed, profile: { ...seed.profile, ...parsed.profile } }
+    return { ...seed, ...parsed, profile: { ...seed.profile, ...parsed.profile } };
   } catch {
-    return seed
+    return seed;
   }
 }
 
 interface RespondPayload {
-  proposedTime?: string
-  declineReason?: string
+  proposedTime?: string;
+  declineReason?: string;
 }
 
 interface BarberContextValue extends BarberState {
   /** Seed business merged with the barber's edits — same shape as any Business. */
-  business: Business
-  updateProfile: (patch: Partial<ProfileDraft>) => void
-  toggleCatalogTag: (tagId: string) => void
-  setCatalogEntry: (entry: CatalogEntry) => void
-  isInCatalog: (tagId: string) => boolean
-  addPhoto: (photo: BusinessPhoto) => void
-  setPhotoTags: (photoId: string, tagIds: string[]) => void
-  removePhoto: (photoId: string) => void
-  respondToRequest: (id: string, status: IncomingRequestStatus, payload?: RespondPayload) => void
-  addLicense: (license: License) => void
-  removeLicense: (id: string) => void
-  requestVerification: () => void
-  refundTransaction: (id: string) => void
-  addPayoutMethod: (method: PayoutMethod) => void
-  setDefaultPayoutMethod: (id: string) => void
-  sendBusinessReply: (threadId: string, text: string) => void
-  resetBarberData: () => void
+  business: Business;
+  updateProfile: (patch: Partial<ProfileDraft>) => void;
+  toggleCatalogTag: (tagId: string) => void;
+  setCatalogEntry: (entry: CatalogEntry) => void;
+  isInCatalog: (tagId: string) => boolean;
+  addPhoto: (photo: BusinessPhoto) => void;
+  setPhotoTags: (photoId: string, tagIds: string[]) => void;
+  removePhoto: (photoId: string) => void;
+  respondToRequest: (id: string, status: IncomingRequestStatus, payload?: RespondPayload) => void;
+  addLicense: (license: License) => void;
+  removeLicense: (id: string) => void;
+  requestVerification: () => void;
+  refundTransaction: (id: string) => void;
+  addPayoutMethod: (method: PayoutMethod) => void;
+  setDefaultPayoutMethod: (id: string) => void;
+  sendBusinessReply: (threadId: string, text: string) => void;
+  resetBarberData: () => void;
 }
 
-const BarberContext = createContext<BarberContextValue | null>(null)
+const BarberContext = createContext<BarberContextValue | null>(null);
 
 export function BarberProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<BarberState>(loadState)
+  const [state, setState] = useState<BarberState>(loadState);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
-  }, [state])
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }, [state]);
 
-  const patch = useCallback((updater: (prev: BarberState) => BarberState) => setState(updater), [])
+  const patch = useCallback((updater: (prev: BarberState) => BarberState) => setState(updater), []);
 
   const updateProfile = useCallback(
     (p: Partial<ProfileDraft>) => patch((s) => ({ ...s, profile: { ...s.profile, ...p } })),
     [patch],
-  )
+  );
 
   const toggleCatalogTag = useCallback(
     (tagId: string) =>
       patch((s) => {
-        const exists = s.catalog.some((e) => e.tagId === tagId)
-        if (exists) return { ...s, catalog: s.catalog.filter((e) => e.tagId !== tagId) }
-        const tag = tagById(tagId)
+        const exists = s.catalog.some((e) => e.tagId === tagId);
+        if (exists) return { ...s, catalog: s.catalog.filter((e) => e.tagId !== tagId) };
+        const tag = tagById(tagId);
         return {
           ...s,
           catalog: [
             ...s.catalog,
             { tagId, priceFrom: tag?.priceFrom, durationMin: tag?.durationMin, note: tag?.info },
           ],
-        }
+        };
       }),
     [patch],
-  )
+  );
 
   const setCatalogEntry = useCallback(
     (entry: CatalogEntry) =>
@@ -153,12 +163,12 @@ export function BarberProvider({ children }: { children: ReactNode }) {
           : [...s.catalog, entry],
       })),
     [patch],
-  )
+  );
 
   const addPhoto = useCallback(
     (photo: BusinessPhoto) => patch((s) => ({ ...s, photos: [photo, ...s.photos] })),
     [patch],
-  )
+  );
 
   const setPhotoTags = useCallback(
     (photoId: string, tagIds: string[]) =>
@@ -167,12 +177,12 @@ export function BarberProvider({ children }: { children: ReactNode }) {
         photos: s.photos.map((p) => (p.id === photoId ? { ...p, tagIds } : p)),
       })),
     [patch],
-  )
+  );
 
   const removePhoto = useCallback(
     (photoId: string) => patch((s) => ({ ...s, photos: s.photos.filter((p) => p.id !== photoId) })),
     [patch],
-  )
+  );
 
   const respondToRequest = useCallback(
     (id: string, status: IncomingRequestStatus, payload: RespondPayload = {}) =>
@@ -181,22 +191,22 @@ export function BarberProvider({ children }: { children: ReactNode }) {
         requests: s.requests.map((r) => (r.id === id ? { ...r, status, ...payload } : r)),
       })),
     [patch],
-  )
+  );
 
   const addLicense = useCallback(
     (license: License) => patch((s) => ({ ...s, licenses: [license, ...s.licenses] })),
     [patch],
-  )
+  );
 
   const removeLicense = useCallback(
     (id: string) => patch((s) => ({ ...s, licenses: s.licenses.filter((l) => l.id !== id) })),
     [patch],
-  )
+  );
 
   const requestVerification = useCallback(
     () => patch((s) => ({ ...s, verificationRequestedAt: new Date().toISOString() })),
     [patch],
-  )
+  );
 
   const refundTransaction = useCallback(
     (id: string) =>
@@ -207,7 +217,7 @@ export function BarberProvider({ children }: { children: ReactNode }) {
         ),
       })),
     [patch],
-  )
+  );
 
   const addPayoutMethod = useCallback(
     (method: PayoutMethod) =>
@@ -219,7 +229,7 @@ export function BarberProvider({ children }: { children: ReactNode }) {
         ],
       })),
     [patch],
-  )
+  );
 
   const setDefaultPayoutMethod = useCallback(
     (id: string) =>
@@ -228,7 +238,7 @@ export function BarberProvider({ children }: { children: ReactNode }) {
         payoutMethods: s.payoutMethods.map((m) => ({ ...m, isDefault: m.id === id })),
       })),
     [patch],
-  )
+  );
 
   const sendBusinessReply = useCallback(
     (threadId: string, text: string) =>
@@ -252,22 +262,22 @@ export function BarberProvider({ children }: { children: ReactNode }) {
         ),
       })),
     [patch],
-  )
+  );
 
   const resetBarberData = useCallback(() => {
-    localStorage.removeItem(STORAGE_KEY)
-    setState(seedState())
-  }, [])
+    localStorage.removeItem(STORAGE_KEY);
+    setState(seedState());
+  }, []);
 
   const value = useMemo<BarberContextValue>(() => {
-    const seed = businessById(BARBER_BUSINESS_ID)!
+    const seed = businessById(BARBER_BUSINESS_ID)!;
     const business: Business = {
       ...seed,
       ...state.profile,
       photos: state.photos,
       tagIds: state.catalog.map((e) => e.tagId),
       verified: state.licenses.some((l) => l.status === 'VERIFIED'),
-    }
+    };
 
     return {
       ...state,
@@ -288,7 +298,7 @@ export function BarberProvider({ children }: { children: ReactNode }) {
       setDefaultPayoutMethod,
       sendBusinessReply,
       resetBarberData,
-    }
+    };
   }, [
     state,
     updateProfile,
@@ -306,13 +316,13 @@ export function BarberProvider({ children }: { children: ReactNode }) {
     setDefaultPayoutMethod,
     sendBusinessReply,
     resetBarberData,
-  ])
+  ]);
 
-  return <BarberContext.Provider value={value}>{children}</BarberContext.Provider>
+  return <BarberContext.Provider value={value}>{children}</BarberContext.Provider>;
 }
 
 export function useBarber(): BarberContextValue {
-  const ctx = useContext(BarberContext)
-  if (!ctx) throw new Error('useBarber must be used within BarberProvider')
-  return ctx
+  const ctx = useContext(BarberContext);
+  if (!ctx) throw new Error('useBarber must be used within BarberProvider');
+  return ctx;
 }

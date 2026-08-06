@@ -1,5 +1,5 @@
-import { useMemo } from 'react'
-import { Link } from 'react-router'
+import { useMemo } from 'react';
+import { Link } from 'react-router';
 import {
   AlertTriangle,
   BadgeCheck,
@@ -11,12 +11,14 @@ import {
   ShieldCheck,
   Store,
   Wallet,
-} from 'lucide-react'
-import { StarRating } from '../../components/StarRating'
-import { AppointmentCalendar } from './AppointmentCalendar'
-import { useBarber } from './BarberContext'
-import { currency, daysUntil, isWithinLastDays } from './format'
-import { useBookedAppointments } from './schedule'
+} from 'lucide-react';
+
+import { StarRating } from '../../components/StarRating';
+
+import { AppointmentCalendar } from './AppointmentCalendar';
+import { useBarber } from './BarberContext';
+import { currency, daysUntil, isWithinLastDays } from './format';
+import { useBookedAppointments } from './schedule';
 
 const QUICK_ACTIONS = [
   { to: '/barber/requests', icon: CalendarClock, label: 'Requests' },
@@ -25,15 +27,16 @@ const QUICK_ACTIONS = [
   { to: '/barber/shop/photos', icon: Image, label: 'Photos' },
   { to: '/barber/shop/profile', icon: Store, label: 'Profile' },
   { to: '/barber/payments', icon: Wallet, label: 'Payments' },
-]
+];
 
-const EXPIRY_WARNING_DAYS = 60
+const EXPIRY_WARNING_DAYS = 60;
 
 export function BarberDashboardPage() {
-  const { business, requests, threads, transactions, licenses, verificationRequestedAt } = useBarber()
+  const { business, requests, threads, transactions, licenses, verificationRequestedAt } =
+    useBarber();
 
-  const pendingRequests = requests.filter((r) => r.status === 'PENDING')
-  const unreadThreads = threads.filter((t) => t.messages[t.messages.length - 1]?.from === 'USER')
+  const pendingRequests = requests.filter((r) => r.status === 'PENDING');
+  const unreadThreads = threads.filter((t) => t.messages[t.messages.length - 1]?.from === 'USER');
 
   const last30Net = useMemo(
     () =>
@@ -41,30 +44,53 @@ export function BarberDashboardPage() {
         .filter((t) => t.status === 'PAID' && isWithinLastDays(t.occurredAt, 30))
         .reduce((sum, t) => sum + t.net, 0),
     [transactions],
-  )
+  );
 
-  const upcoming = useBookedAppointments()
+  const upcoming = useBookedAppointments();
 
   const futureCount = useMemo(
     () => upcoming.filter((a) => new Date(a.when).getTime() >= Date.now()).length,
     [upcoming],
-  )
+  );
 
   const expiringLicense = licenses.find(
     (l) => l.status === 'VERIFIED' && daysUntil(l.expiresOn) <= EXPIRY_WARNING_DAYS,
-  )
-  const pendingLicense = licenses.find((l) => l.status === 'PENDING')
+  );
+  const pendingLicense = licenses.find((l) => l.status === 'PENDING');
 
   const stats = [
-    { label: 'Pending requests', value: String(pendingRequests.length), icon: CalendarClock, to: '/barber/requests' },
-    { label: 'Upcoming appointments', value: String(futureCount), icon: CalendarDays, to: '/barber/requests' },
-    { label: 'Unanswered messages', value: String(unreadThreads.length), icon: MessageCircle, to: '/barber/messages' },
-    { label: 'Earned in 30 days', value: currency(last30Net), icon: Wallet, to: '/barber/payments' },
-  ]
+    {
+      label: 'Pending requests',
+      value: String(pendingRequests.length),
+      icon: CalendarClock,
+      to: '/barber/requests',
+    },
+    {
+      label: 'Upcoming appointments',
+      value: String(futureCount),
+      icon: CalendarDays,
+      to: '/barber/requests',
+    },
+    {
+      label: 'Unanswered messages',
+      value: String(unreadThreads.length),
+      icon: MessageCircle,
+      to: '/barber/messages',
+    },
+    {
+      label: 'Earned in 30 days',
+      value: currency(last30Net),
+      icon: Wallet,
+      to: '/barber/payments',
+    },
+  ];
 
   return (
     <div className="pb-6">
-      <div className="business-cover" style={{ backgroundImage: `url("${business.coverPhotoUrl}")` }} />
+      <div
+        className="business-cover"
+        style={{ backgroundImage: `url("${business.coverPhotoUrl}")` }}
+      />
 
       <div className="container px-4" style={{ maxWidth: '52rem' }}>
         <div className="mt-4">
@@ -80,7 +106,10 @@ export function BarberDashboardPage() {
 
         {/* Compliance alerts */}
         {pendingLicense && (
-          <div className="notification is-info is-light mt-4 py-3 is-flex is-align-items-center" style={{ gap: '0.75rem' }}>
+          <div
+            className="notification is-info is-light mt-4 py-3 is-flex is-align-items-center"
+            style={{ gap: '0.75rem' }}
+          >
             <ShieldCheck size={20} />
             <div className="is-size-7">
               <p className="has-text-weight-semibold">{pendingLicense.type} is under review</p>
@@ -89,7 +118,10 @@ export function BarberDashboardPage() {
           </div>
         )}
         {expiringLicense && (
-          <div className="notification is-warning is-light mt-3 py-3 is-flex is-align-items-center" style={{ gap: '0.75rem' }}>
+          <div
+            className="notification is-warning is-light mt-3 py-3 is-flex is-align-items-center"
+            style={{ gap: '0.75rem' }}
+          >
             <AlertTriangle size={20} />
             <div className="is-size-7">
               <p className="has-text-weight-semibold">
@@ -100,7 +132,10 @@ export function BarberDashboardPage() {
           </div>
         )}
         {!business.verified && !pendingLicense && !verificationRequestedAt && (
-          <div className="notification is-light mt-4 py-3 is-flex is-align-items-center" style={{ gap: '0.75rem' }}>
+          <div
+            className="notification is-light mt-4 py-3 is-flex is-align-items-center"
+            style={{ gap: '0.75rem' }}
+          >
             <BadgeCheck size={20} />
             <div className="is-size-7">
               <p className="has-text-weight-semibold">You&apos;re not verified yet</p>
@@ -143,5 +178,5 @@ export function BarberDashboardPage() {
         </div>
       </div>
     </div>
-  )
+  );
 }
