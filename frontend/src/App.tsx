@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { AuthProvider } from './features/auth/AuthContext';
 import { FavoritesProvider } from './features/favorites/FavoritesContext';
 import { AppLayout } from './layouts/AppLayout';
+import { BarberLayout } from './layouts/BarberLayout';
 import { LandingPage } from './features/auth/LandingPage';
 import { HomePage } from './features/home/HomePage';
 import { QuizPage } from './features/quiz/QuizPage';
@@ -37,9 +38,21 @@ function App() {
               <Route path="/favorites" element={<FavoritesPage />} />
               <Route path="/me" element={<MePage />} />
 
-              {/* Stubs for later phases */}
-              <Route path="/barber" element={<BarberDashboardPage />} />
+              {/* Stub for a later phase */}
               <Route path="/admin" element={<AdminDashboardPage />} />
+            </Route>
+
+            {/* Barber / business console */}
+            <Route path="/barber" element={<BarberLayout />}>
+              <Route index element={<BarberDashboardPage />} />
+              {/*<Route path="requests" element={<IncomingRequestsPage />} />
+              <Route path="messages" element={<BarberInboxPage />} />
+              <Route path="payments" element={<PaymentsPage />} />
+              <Route path="shop" element={<ShopHubPage />} />
+              <Route path="shop/profile" element={<BusinessProfilePage />} />
+              <Route path="shop/catalog" element={<ServicesCatalogPage />} />
+              <Route path="shop/photos" element={<PhotoManagerPage />} />
+              <Route path="shop/licenses" element={<LicensesPage />} />*/}
             </Route>
 
             <Route path="*" element={<Navigate to="/" replace />} />

@@ -20,7 +20,7 @@ import { useAuth } from '../auth/AuthContext';
 
 const SETTINGS_GROUPS: {
   title: string;
-  items: { icon: ElementType; label: string; note?: string; to?: string }[];
+  items: { icon: ElementType; label: string; note?: string; to?: string; action?: string }[];
 }[] = [
   {
     title: 'Account',
@@ -42,7 +42,7 @@ const SETTINGS_GROUPS: {
   {
     title: 'More',
     items: [
-      { icon: Store, label: 'Become a Barber / list your shop', to: '/barber' },
+      { icon: Store, label: 'Become a Barber / list your shop', action: 'BARBER' },
       { icon: Scissors, label: 'Admin console (demo)', to: '/admin' },
       { icon: CircleHelp, label: 'Help & support' },
     ],
@@ -76,7 +76,7 @@ export function MePage() {
             {group.title.toUpperCase()}
           </p>
           <div className="box p-0">
-            {group.items.map(({ icon: Icon, label, note, to }, i) => {
+            {group.items.map(({ icon: Icon, label, note, to, action: _action }, i) => {
               const row = (
                 <div
                   className={`is-flex is-align-items-center is-justify-content-space-between px-4 py-3 ${i > 0 ? '' : ''}`}

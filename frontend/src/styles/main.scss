@@ -196,6 +196,269 @@ body {
   }
 }
 
+// --- Barber / business console -------------------------------------------------
+// Stat cards (dashboard + payments summary) and the quick-action grid. Both use
+// auto-fit so they collapse from four columns to two to one without extra
+// breakpoints, and the child .box margin is zeroed so the grid gap controls
+// spacing.
+.barber-stat-grid,
+.barber-action-grid {
+  display: grid;
+  gap: 0.75rem;
+
+  > .box {
+    margin-bottom: 0;
+  }
+}
+
+.barber-stat-grid {
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+}
+
+.barber-action-grid {
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+}
+
+// Dashboard requests/appointments calendar: a 7-col month grid of plain
+// buttons (so each day is keyboard/tap accessible) plus an agenda list for
+// whichever day is selected.
+.appt-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.2rem;
+}
+
+.appt-calendar-weekdays {
+  text-align: center;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: hsl(0, 0%, 55%);
+  margin-bottom: 0.25rem;
+}
+
+.appt-calendar-day {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 0.8rem;
+  cursor: pointer;
+  color: inherit;
+
+  &:hover {
+    background: var(--bulma-background);
+  }
+
+  &.is-outside {
+    color: var(--bulma-text-weak, hsl(0, 0%, 55%));
+    opacity: 0.5;
+  }
+
+  &.is-today {
+    font-weight: 700;
+    color: #c05621;
+  }
+
+  &.is-selected {
+    background: #c05621;
+    color: #fff;
+
+    &:hover {
+      background: #c05621;
+    }
+  }
+
+  .appt-calendar-dot {
+    position: absolute;
+    bottom: 4px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  // Shown instead of the dot once a day has 2+ bookings, so density is
+  // visible at a glance without opening the agenda.
+  .appt-calendar-count {
+    position: absolute;
+    bottom: 1px;
+    right: 3px;
+    font-size: 0.55rem;
+    font-weight: 700;
+    line-height: 1;
+    min-width: 1rem;
+    padding: 1px 3px;
+    border-radius: 999px;
+    background: #c05621;
+    color: #fff;
+  }
+
+  &.is-selected .appt-calendar-dot {
+    background: #fff;
+  }
+
+  &.is-selected .appt-calendar-count {
+    background: #fff;
+    color: #c05621;
+  }
+
+  &:not(.is-selected).has-appts {
+    color: #c05621;
+  }
+}
+
+// "Propose a time" modal availability strip: a horizontally-scrollable row of
+// day chips so a barber can see booked/available/closed status before typing
+// an exact time. Colors intentionally match `.appt-calendar-count` (booked)
+// and the "care" tag palette (available) for a consistent vocabulary.
+.propose-day-strip {
+  display: flex;
+  gap: 0.4rem;
+  overflow-x: auto;
+  padding-bottom: 0.35rem;
+  -webkit-overflow-scrolling: touch;
+}
+
+.propose-day-chip {
+  position: relative;
+  flex: 0 0 auto;
+  width: 2.6rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  padding: 0.35rem 0.1rem;
+  border-radius: 8px;
+  border: 1.5px solid transparent;
+  background: var(--bulma-background);
+  color: inherit;
+  cursor: pointer;
+  font-size: 0.7rem;
+
+  .propose-day-chip-weekday {
+    text-transform: uppercase;
+    font-size: 0.6rem;
+    color: var(--bulma-text-weak, hsl(0, 0%, 55%));
+  }
+
+  .propose-day-chip-num {
+    font-weight: 700;
+    font-size: 0.85rem;
+  }
+
+  .propose-day-chip-count {
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    min-width: 1rem;
+    padding: 0 3px;
+    border-radius: 999px;
+    font-size: 0.55rem;
+    font-weight: 700;
+    line-height: 1.2;
+    background: #c05621;
+    color: #fff;
+  }
+
+  &.is-available {
+    border-color: #256b29;
+  }
+
+  &.is-booked {
+    border-color: #c05621;
+  }
+
+  &.is-closed {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  &.is-selected {
+    background: #c05621;
+    color: #fff;
+    border-color: #c05621;
+
+    .propose-day-chip-weekday {
+      color: rgba(255, 255, 255, 0.8);
+    }
+  }
+}
+
+.propose-legend-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+
+  &.is-available {
+    background: #256b29;
+  }
+
+  &.is-booked {
+    background: #c05621;
+  }
+
+  &.is-closed {
+    background: var(--bulma-text-weak, hsl(0, 0%, 65%));
+  }
+}
+
+// Suggested open time slots shown above "Already booked that day" in the
+// "propose a time" modal — a scrollable row of small pill buttons, using the
+// same "available" green as `.propose-day-chip.is-available` for a
+// consistent vocabulary between the day strip and the time strip.
+.propose-slot-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.propose-slot-chip {
+  flex: 0 0 auto;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  border: 1.5px solid #256b29;
+  background: var(--bulma-background);
+  color: inherit;
+  cursor: pointer;
+  font-size: 0.75rem;
+  font-weight: 600;
+
+  &.is-selected {
+    background: #256b29;
+    color: #fff;
+  }
+}
+
+// Transaction rows are whole-row press targets, so give them an explicit
+// affordance instead of relying on the (invisible) default button styling.
+.txn-row {
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--bulma-background);
+  }
+}
+
+// Keeps the profile editor's save button reachable without scrolling to the
+// bottom of a long form.
+.barber-save-bar {
+  position: sticky;
+  bottom: calc(var(--kurle-bottom-nav-height) + env(safe-area-inset-bottom, 0px) + 0.75rem);
+  z-index: 10;
+
+  @media (min-width: 1024px) {
+    bottom: 0.75rem;
+  }
+}
+
 // --- Tag pills -----------------------------------------------------------------
 // Each tag "kind" gets its own vivid, high-contrast color pair (explicit hex
 // values, not Bulma's auto dark-mode light-variants, which rendered nearly

@@ -191,24 +191,32 @@ The backend should be available at `http://localhost:5092` (or the HTTPS endpoin
 
 ### 6.1 Linting and formatting
 
-Before finishing work, run the relevant checks:
+Before finishing work, run the relevant checks from the repository root:
 
-- Backend linting:
-
-```sh
-dotnet format backend --verify-no-changes
-```
-
-- Frontend linting:
+- Backend formatting check:
 
 ```sh
-npm run lint --prefix frontend
+dotnet format backend/backend.csproj --verify-no-changes
 ```
 
-If you want to run the frontend linter locally from the `frontend` folder, use:
+To apply backend formatting fixes instead of only checking, run:
+
+```sh
+dotnet format backend/backend.csproj
+```
+
+- Frontend linting and formatting:
+
+```sh
+npm --prefix frontend run lint
+npm --prefix frontend run format
+```
+
+If you want to run the same commands from the `frontend` folder, use:
 
 ```sh
 npm run lint
+npm run format
 ```
 
 If you want to stop the database container later, run:

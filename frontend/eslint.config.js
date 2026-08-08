@@ -9,51 +9,53 @@ import prettier from 'eslint-plugin-prettier';
 import prettierConfig from 'eslint-config-prettier';
 
 export default [
-    {
-        ignores: ['dist/**', 'node_modules/**'],
+  {
+    ignores: ['dist/**', 'node_modules/**'],
+  },
+  js.configs.recommended,
+  prettierConfig,
+  {
+    files: ['**/*.{ts,tsx}'],
+    languageOptions: {
+      parser: tsParser,
+      ecmaVersion: 'latest',
+      sourceType: 'module',
+      globals: {
+        document: 'readonly',
+        window: 'readonly',
+        localStorage: 'readonly',
+        URLSearchParams: 'readonly',
+        KeyboardEvent: 'readonly',
+        HTMLInputElement: 'readonly',
+        HTMLElement: 'readonly',
+      },
     },
-    js.configs.recommended,
-    prettierConfig,
-    {
-        files: ['**/*.{ts,tsx}'],
-        languageOptions: {
-            parser: tsParser,
-            ecmaVersion: 'latest',
-            sourceType: 'module',
-            globals: {
-                document: 'readonly',
-                window: 'readonly',
-                localStorage: 'readonly',
-                URLSearchParams: 'readonly',
-                KeyboardEvent: 'readonly',
-            },
-        },
-        plugins: {
-            '@typescript-eslint': ts,
-            react,
-            'react-hooks': reactHooks,
-            import: importPlugin,
-            prettier,
-        },
-        rules: {
-            'prettier/prettier': 'error',
-            'react/react-in-jsx-scope': 'off',
-            'react-hooks/rules-of-hooks': 'error',
-            'react-hooks/exhaustive-deps': 'warn',
-            'no-unused-vars': 'off',
-            '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
-            'import/order': [
-                'error',
-                {
-                    groups: ['builtin', 'external', 'internal', 'parent', 'sibling', 'index'],
-                    'newlines-between': 'always',
-                },
-            ],
-        },
-        settings: {
-            react: {
-                version: 'detect',
-            },
-        },
+    plugins: {
+      '@typescript-eslint': ts,
+      react,
+      'react-hooks': reactHooks,
+      import: importPlugin,
+      prettier,
     },
+    rules: {
+      'prettier/prettier': 'error',
+      'react/react-in-jsx-scope': 'off',
+      'react-hooks/rules-of-hooks': 'error',
+      'react-hooks/exhaustive-deps': 'warn',
+      'no-unused-vars': 'off',
+      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+      'import/order': [
+        'error',
+        {
+          groups: ['builtin', 'external', 'internal', 'parent', 'sibling', 'index'],
+          'newlines-between': 'always',
+        },
+      ],
+    },
+    settings: {
+      react: {
+        version: 'detect',
+      },
+    },
+  },
 ];
