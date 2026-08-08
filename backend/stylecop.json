@@ -1,6 +1,8 @@
 {
   "settings": {
     "documentationRules": {
+      "companyName": "Kurle University",
+      "copyrightText": "Copyright (c) Kurle University. All rights reserved.",
       "documentExposedElements": true,
       "documentInternalElements": false
     },

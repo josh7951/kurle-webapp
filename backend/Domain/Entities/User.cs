@@ -1,0 +1,55 @@
+//-----------------------------------------------------------------------
+// <copyright file="User.cs" company="Kurle University">
+// Copyright (c) Kurle University. All rights reserved.
+// </copyright>
+//-----------------------------------------------------------------------
+
+namespace Backend.Domain.Entities;
+
+using Backend.Domain.Enums;
+
+/// <summary>
+/// Represents an application user persisted in the database.
+/// </summary>
+public sealed class User
+{
+    /// <summary>
+    /// Gets or sets the unique identifier for the user.
+    /// </summary>
+    public Guid Id { get; set; } = Guid.NewGuid();
+
+    /// <summary>
+    /// Gets or sets the email address of the user.
+    /// </summary>
+    public string Email { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets the hashed password of the user.
+    /// </summary>
+    public string PasswordHash { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets the first name of the user.
+    /// </summary>
+    public string FirstName { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets the last name of the user.
+    /// </summary>
+    public string LastName { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets the role of the user in the application.
+    /// </summary>
+    public UserRole Role { get; set; } = UserRole.Customer;
+
+    /// <summary>
+    /// Gets or sets the date and time when the user was created.
+    /// </summary>
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+    /// <summary>
+    /// Gets or sets the date and time when the user was last updated.
+    /// </summary>
+    public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+}

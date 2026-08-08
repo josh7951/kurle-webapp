@@ -32,3 +32,16 @@ dotnet_naming_style.camel_case_style.capitalization = camel_case
 
 # Treat analyzer issues as errors so the codebase starts with a strict baseline.
 dotnet_analyzer_diagnostic.severity = error
+
+# EF Core entities/configurations are discovered through conventions/reflection and can remain public.
+dotnet_diagnostic.CA1515.severity = none
+
+# Keep StyleCop namespace/using style and avoid conflicting IDE enforcement.
+dotnet_diagnostic.IDE0065.severity = none
+dotnet_diagnostic.IDE0160.severity = none
+dotnet_diagnostic.IDE0003.severity = none
+dotnet_diagnostic.IDE0090.severity = none
+dotnet_diagnostic.IDE0290.severity = none
+
+# Temporary workaround: SA1516 is currently emitted without a source location and blocks builds.
+dotnet_diagnostic.SA1516.severity = none

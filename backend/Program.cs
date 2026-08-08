@@ -1,12 +1,16 @@
-// <copyright file="Program.cs" company="PlaceholderCompany">
-// Copyright (c) PlaceholderCompany. All rights reserved.
+//-----------------------------------------------------------------------
+// <copyright file="Program.cs" company="Kurle University">
+// Copyright (c) Kurle University. All rights reserved.
 // </copyright>
+//-----------------------------------------------------------------------
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+builder.Services.AddControllers();
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowLocalhostFrontend", policy =>
@@ -17,6 +21,13 @@ builder.Services.AddCors(options =>
     });
 });
 
+builder.Services.AddDbContextPool<Backend.Infrastructure.Persistence.AppDbContext>(options =>
+    Microsoft.EntityFrameworkCore.NpgsqlDbContextOptionsBuilderExtensions.UseNpgsql(
+        options,
+        builder.Configuration.GetConnectionString("DefaultConnection")));
+
+builder.Services.AddScoped<Backend.Application.Services.UserService>();
+
 WebApplication app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -26,36 +37,9 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
 app.UseCors("AllowLocalhostFrontend");
 
-string[] summaries =
-[
-    "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching",
-];
-
-app.MapGet("/weatherforecast", () =>
-{
-    var forecast = Enumerable.Range(1, 5)
-        .Select(index => new
-        {
-            Date = DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-            TemperatureC = RandomNumberGenerator.GetInt32(-20, 55),
-            Summary = summaries[RandomNumberGenerator.GetInt32(summaries.Length)],
-        })
-        .ToArray();
-
-    return forecast;
-})
-.WithName("GetWeatherForecast");
-
-app.MapGet("/api/hello", () =>
-{
-    return Results.Json(new HelloResponse(
-        "Hello from the backend!",
-        DateTime.UtcNow));
-})
-.WithName("GetHello");
+app.MapControllers();
 
 app.Run();
-
-internal sealed record HelloResponse(string message, DateTime timestamp);
