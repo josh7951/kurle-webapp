@@ -29,6 +29,21 @@ namespace Backend.Infrastructure.Persistence
         public DbSet<User> Users { get; set; }
 
         /// <summary>
+        /// Gets or sets the client profiles table.
+        /// </summary>
+        public DbSet<ClientProfile> ClientProfiles { get; set; }
+
+        /// <summary>
+        /// Gets or sets the client preferred services join table.
+        /// </summary>
+        public DbSet<ClientPreferredServices> ClientPreferredServices { get; set; }
+
+        /// <summary>
+        /// Gets or sets the client favorite stylists join table.
+        /// </summary>
+        public DbSet<ClientFavoriteStylists> ClientFavoriteStylists { get; set; }
+
+        /// <summary>
         /// Configures the EF Core model.
         /// </summary>
         /// <param name="modelBuilder">The model builder used to configure entities.</param>

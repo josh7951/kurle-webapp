@@ -44,6 +44,11 @@ public sealed class User
     public UserRole Role { get; set; } = UserRole.Customer;
 
     /// <summary>
+    /// Gets the list of client favorites that reference this user as a stylist.
+    /// </summary>
+    public ICollection<ClientFavoriteStylists> FavoritedByClients { get; } = new List<ClientFavoriteStylists>();
+
+    /// <summary>
     /// Gets or sets the date and time when the user was created.
     /// </summary>
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
