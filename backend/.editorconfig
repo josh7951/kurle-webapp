@@ -46,3 +46,8 @@ dotnet_diagnostic.IDE0290.severity = none
 
 # Temporary workaround: SA1516 is currently emitted without a source location and blocks builds.
 dotnet_diagnostic.SA1516.severity = none
+
+# EF Core migrations are tool-generated; don't apply StyleCop/CA analysis to them.
+[**/Migrations/*.cs]
+generated_code = true
+dotnet_analyzer_diagnostic.severity = none

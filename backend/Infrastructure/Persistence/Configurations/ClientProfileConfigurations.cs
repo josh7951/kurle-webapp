@@ -27,6 +27,7 @@ namespace Backend.Infrastructure.Persistence.Configurations
             _ = builder.HasKey(profile => profile.Id);
             _ = builder.HasIndex(profile => profile.UserId).IsUnique();
 
+            _ = builder.Property(profile => profile.DisplayName).IsRequired().HasMaxLength(64);
             _ = builder.Property(profile => profile.PhoneNumber).HasMaxLength(32);
             _ = builder.Property(profile => profile.ZipCode).IsRequired().HasMaxLength(16);
             _ = builder.Property(profile => profile.CreatedAt).IsRequired();

@@ -27,6 +27,11 @@ public sealed class ClientProfile
     public User? User { get; set; }
 
     /// <summary>
+    /// Gets or sets the display name for the client profile.
+    /// </summary>
+    public string DisplayName { get; set; } = string.Empty;
+
+    /// <summary>
     /// Gets or sets the client profile's phone number.
     /// </summary>
     public string PhoneNumber { get; set; } = string.Empty;
@@ -45,6 +50,11 @@ public sealed class ClientProfile
     /// Gets the collection of favorite stylists for the client profile.
     /// </summary>
     public ICollection<ClientFavoriteStylists> FavoriteStylists { get; } = new List<ClientFavoriteStylists>();
+
+    /// <summary>
+    /// Gets the collection of stylist reviews written by the client profile.
+    /// </summary>
+    public ICollection<StylistReviews> WrittenReviews { get; } = new List<StylistReviews>();
 
     /// <summary>
     /// Gets or sets the date and time when the client profile was created.

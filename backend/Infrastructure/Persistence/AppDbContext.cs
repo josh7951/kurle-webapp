@@ -44,6 +44,36 @@ namespace Backend.Infrastructure.Persistence
         public DbSet<ClientFavoriteStylists> ClientFavoriteStylists { get; set; }
 
         /// <summary>
+        /// Gets or sets the stylist profiles table.
+        /// </summary>
+        public DbSet<StylistProfile> StylistProfiles { get; set; }
+
+        /// <summary>
+        /// Gets or sets the standardized service/tag catalog table.
+        /// </summary>
+        public DbSet<ServiceCatalog> ServiceCatalog { get; set; }
+
+        /// <summary>
+        /// Gets or sets the stylist services table.
+        /// </summary>
+        public DbSet<StylistServices> StylistServices { get; set; }
+
+        /// <summary>
+        /// Gets or sets the service addons table.
+        /// </summary>
+        public DbSet<ServiceAddons> ServiceAddons { get; set; }
+
+        /// <summary>
+        /// Gets or sets the stylist portfolios table.
+        /// </summary>
+        public DbSet<StylistPortfolio> StylistPortfolios { get; set; }
+
+        /// <summary>
+        /// Gets or sets the stylist reviews table.
+        /// </summary>
+        public DbSet<StylistReviews> StylistReviews { get; set; }
+
+        /// <summary>
         /// Configures the EF Core model.
         /// </summary>
         /// <param name="modelBuilder">The model builder used to configure entities.</param>
