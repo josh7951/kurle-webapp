@@ -16,6 +16,10 @@
 
 This quickstart guide explains how to set up the development environment and run the backend and frontend for the **Kurle University Web Application**.
 
+## Project Documents
+
+- Database flow and schema reference: [docs/backend-database-flow.md](docs/backend-database-flow.md)
+
 ## One-command setup (recommended)
 
 If you're on Windows with PowerShell 7+, run the bootstrap script instead of the manual
