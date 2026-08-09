@@ -7,7 +7,7 @@
 namespace Backend.Domain.Enums
 {
     /// <summary>
-    /// Represents the category of a <see cref="Backend.Domain.Entities.ServiceCatalog"/> entry.
+    /// Represents the category of a <see cref="Entities.ServiceCatalog"/> entry.
     /// </summary>
     public enum TagKind
     {
