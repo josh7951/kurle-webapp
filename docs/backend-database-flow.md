@@ -4,7 +4,6 @@ This document explains the current backend database design and how data flows be
 
 ## 1) High-level purpose
 
-The schema is designed to:
 - Keep account identity separate from role-specific profile data.
 - Standardize service naming through a shared catalog (`ServiceCatalog`) so search/matching is consistent.
 - Allow per-stylist pricing and duration overrides for the same standardized service.
@@ -75,13 +74,30 @@ Because stylists reference catalog IDs (not custom text names), clients can reli
 - `ServiceCatalog.Name` unique.
 - `StylistServices (StylistProfileId, ServiceCatalogId)` unique (no duplicate same-service row per stylist).
 
-## 6) Delete behavior (important)
+## 6) Schema reference (review-oriented)
+
+| Table                     | Purpose                                         | PK   | FKs                                                                                                                | Delete behavior (intent)                                                              | Uniques / Important indexes                            |
+|---------------------------|-------------------------------------------------|------|--------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------|--------------------------------------------------------|
+| `Users`                   | Account identity/auth root                      | `Id` | —                                                                                                                  | Parent/root entity                                                                    | `Email` unique                                         |
+| `ClientProfiles`          | Client role profile                             | `Id` | `UserId -> Users`                                                                                                  | Profile removed when owner account is removed                                         | `UserId` unique                                        |
+| `StylistProfiles`         | Stylist role profile                            | `Id` | `UserId -> Users`                                                                                                  | Profile removed when owner account is removed                                         | `UserId` unique                                        |
+| `ServiceCatalog`          | Canonical service dictionary                    | `Id` | —                                                                                                                  | Referenced rows are protected (restrict)                                              | `Name` unique                                          |
+| `StylistServices`         | Stylist offer mapped to canonical service       | `Id` | `StylistProfileId -> StylistProfiles`, `ServiceCatalogId -> ServiceCatalog`                                        | Owned by stylist profile (cascade); catalog references protected (restrict)           | Unique (`StylistProfileId`, `ServiceCatalogId`)        |
+| `ServiceAddons`           | Optional stylist add-ons tied to a base service | `Id` | `StylistProfileId -> StylistProfiles`, `StylistServiceId -> StylistServices`, `ServiceCatalogId -> ServiceCatalog` | Owned path cascades; catalog references protected (restrict)                          | Indexes on FK columns (via EF defaults)                |
+| `StylistPortfolios`       | Stylist work samples/images                     | `Id` | `StylistProfileId -> StylistProfiles`                                                                              | Cascade from stylist profile                                                          | Index on `StylistProfileId`                            |
+| `StylistReviews`          | Client-written reviews for stylists             | `Id` | `StylistProfileId -> StylistProfiles`, `ClientProfileId -> ClientProfiles`                                         | Cascade on strict ownership; non-owner links configured to avoid broad cascades       | Indexes on FK columns                                  |
+| `ClientPreferredServices` | Client preferences by canonical service         | `Id` | `ClientProfileId -> ClientProfiles`, `ServiceCatalogId -> ServiceCatalog`                                          | Client-owned rows cascade; catalog references protected (restrict)                    | Indexes on FK columns (consider unique pair if needed) |
+| `ClientFavoriteStylists`  | Client saved/favorited stylists                 | `Id` | `ClientProfileId -> ClientProfiles`, `StylistUserId -> Users`                                                      | Client-owned rows cascade; favorited user reference constrained to preserve integrity | Indexes on FK columns (consider unique pair if needed) |
+
+> Note: Exact FK actions are defined in EF configurations and generated migration; this table documents the intended behavior for architecture review.
+
+## 7) Delete behavior (important)
 
 - Profile-owned records use cascade where ownership is strict (for example, stylist profile to stylist services/portfolio/reviews).
 - Catalog references use restrict delete from `ServiceCatalog` to avoid deleting canonical services that are already referenced.
 - For favorites/reviews that reference other principals, delete behaviors are configured to preserve integrity and avoid accidental broad cascades.
 
-## 7) Notes for reviewers
+## 8) Notes for reviewers
 
 - This is persistence/schema-focused work; business API behavior should be reviewed separately.
 - Initial schema is represented by migration:
@@ -89,7 +105,7 @@ Because stylists reference catalog IDs (not custom text names), clients can reli
 - EF configuration discovery is done through:
   - `ApplyConfigurationsFromAssembly` in `AppDbContext`.
 
-## 8) Quick validation commands
+## 9) Quick validation commands
 
 From `backend/`:
 
