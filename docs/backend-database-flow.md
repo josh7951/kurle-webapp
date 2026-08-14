@@ -13,8 +13,8 @@ This document explains the current backend database design and how data flows be
 
 1. A row is created in `Users` for each account.
 2. The account gets one profile based on role, and only the profile matching the role is allowed:
-   - `ClientProfiles` (1:1 with `Users`, requires `Role = Customer`), or
-   - `StylistProfiles` (1:1 with `Users`, requires `Role = Provider`).
+   - `ClientProfiles` (1:1 with `Users`, requires `Role = Client`), or
+   - `StylistProfiles` (1:1 with `Users`, requires `Role = Stylist`).
    - A user can never have both profiles at once; this exclusivity is enforced in `AppDbContext.SaveChanges`/`SaveChangesAsync`, not by a database constraint.
 3. Admin-managed standardized services live in `ServiceCatalog`.
 4. Stylists attach catalog services through `StylistServices`:
@@ -77,7 +77,7 @@ Because stylists reference catalog IDs (not custom text names), clients can reli
 - `Users.Email` unique.
 - `ClientProfiles.UserId` unique (one client profile per user).
 - `StylistProfiles.UserId` unique (one stylist profile per user).
-- A `User` may have at most one profile total: `ClientProfile` only if `Role = Customer`, `StylistProfile` only if `Role = Provider`, none if `Role = Admin`. Enforced in `AppDbContext` (`SaveChanges`/`SaveChangesAsync`), not by a database constraint.
+- A `User` may have at most one profile total: `ClientProfile` only if `Role = Client`, `StylistProfile` only if `Role = Stylist`, none if `Role = Admin`. Enforced in `AppDbContext` (`SaveChanges`/`SaveChangesAsync`), not by a database constraint.
 - `ServiceCatalog.Name` unique.
 - `StylistServices (StylistProfileId, ServiceCatalogId)` unique (no duplicate same-service row per stylist).
 
