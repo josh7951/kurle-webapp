@@ -42,6 +42,11 @@ public sealed class ClientProfile
     public string ZipCode { get; set; } = string.Empty;
 
     /// <summary>
+    /// Gets or sets a value indicating whether the profile is active; disabled profiles are hidden without deleting their history.
+    /// </summary>
+    public bool IsActive { get; set; } = true;
+
+    /// <summary>
     /// Gets the collection of preferred services for the client profile.
     /// </summary>
     public ICollection<ClientPreferredServices> PreferredServices { get; } = new List<ClientPreferredServices>();
@@ -65,4 +70,14 @@ public sealed class ClientProfile
     /// Gets or sets the date and time when the client profile was last updated.
     /// </summary>
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+
+    /// <summary>
+    /// Gets or sets the foreign key to the <see cref="User"/> who last updated this record (self or admin).
+    /// </summary>
+    public Guid? UpdatedByUserId { get; set; }
+
+    /// <summary>
+    /// Gets or sets the user who last updated this record.
+    /// </summary>
+    public User? UpdatedByUser { get; set; }
 }

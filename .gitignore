@@ -29,3 +29,5 @@ backend/*-report.json
 # ASP.NET Core build output
 /backend/bin/
 /backend/obj/
+/backend.Tests/bin/
+/backend.Tests/obj/

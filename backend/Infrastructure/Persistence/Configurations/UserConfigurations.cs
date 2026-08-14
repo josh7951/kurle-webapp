@@ -33,6 +33,12 @@ namespace Backend.Infrastructure.Persistence.Configurations
             _ = builder.Property(u => u.Role).HasConversion<string>().IsRequired();
             _ = builder.Property(u => u.CreatedAt).IsRequired();
             _ = builder.Property(u => u.UpdatedAt).IsRequired();
+            _ = builder.Property(u => u.IsActive).IsRequired().HasDefaultValue(true);
+
+            _ = builder.HasOne(u => u.UpdatedByUser)
+                .WithMany()
+                .HasForeignKey(u => u.UpdatedByUserId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

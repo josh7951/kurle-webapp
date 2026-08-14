@@ -44,6 +44,11 @@ public sealed class User
     public UserRole Role { get; set; } = UserRole.Customer;
 
     /// <summary>
+    /// Gets or sets a value indicating whether the account is active; disabled accounts are suspended without deleting their history.
+    /// </summary>
+    public bool IsActive { get; set; } = true;
+
+    /// <summary>
     /// Gets the list of client favorites that reference this user as a stylist.
     /// </summary>
     public ICollection<ClientFavoriteStylists> FavoritedByClients { get; } = new List<ClientFavoriteStylists>();
@@ -57,4 +62,14 @@ public sealed class User
     /// Gets or sets the date and time when the user was last updated.
     /// </summary>
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+
+    /// <summary>
+    /// Gets or sets the foreign key to the admin <see cref="User"/> who last updated this record.
+    /// </summary>
+    public Guid? UpdatedByUserId { get; set; }
+
+    /// <summary>
+    /// Gets or sets the admin user who last updated this record.
+    /// </summary>
+    public User? UpdatedByUser { get; set; }
 }

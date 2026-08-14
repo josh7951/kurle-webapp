@@ -52,6 +52,11 @@ public sealed class StylistServices
     public int DurationMinutes { get; set; }
 
     /// <summary>
+    /// Gets or sets a value indicating whether the service is active; disabled services are hidden without deleting pricing history or addons.
+    /// </summary>
+    public bool IsActive { get; set; } = true;
+
+    /// <summary>
     /// Gets the collection of addons available for this service.
     /// </summary>
     public ICollection<ServiceAddons> Addons { get; } = new List<ServiceAddons>();
@@ -65,4 +70,14 @@ public sealed class StylistServices
     /// Gets or sets the date and time when the service was last updated.
     /// </summary>
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+
+    /// <summary>
+    /// Gets or sets the foreign key to the <see cref="User"/> who last updated this record (owning stylist or admin).
+    /// </summary>
+    public Guid? UpdatedByUserId { get; set; }
+
+    /// <summary>
+    /// Gets or sets the user who last updated this record.
+    /// </summary>
+    public User? UpdatedByUser { get; set; }
 }

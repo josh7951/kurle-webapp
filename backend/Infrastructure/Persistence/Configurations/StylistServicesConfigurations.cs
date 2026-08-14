@@ -30,6 +30,7 @@ namespace Backend.Infrastructure.Persistence.Configurations
             _ = builder.Property(service => service.Notes).HasMaxLength(512);
             _ = builder.Property(service => service.Price).HasColumnType("decimal(10,2)").IsRequired();
             _ = builder.Property(service => service.DurationMinutes).IsRequired();
+            _ = builder.Property(service => service.IsActive).IsRequired().HasDefaultValue(true);
             _ = builder.Property(service => service.CreatedAt).IsRequired();
             _ = builder.Property(service => service.UpdatedAt).IsRequired();
 
@@ -41,6 +42,11 @@ namespace Backend.Infrastructure.Persistence.Configurations
             _ = builder.HasOne(service => service.ServiceCatalog)
                 .WithMany(catalog => catalog.StylistServices)
                 .HasForeignKey(service => service.ServiceCatalogId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            _ = builder.HasOne(service => service.UpdatedByUser)
+                .WithMany()
+                .HasForeignKey(service => service.UpdatedByUserId)
                 .OnDelete(DeleteBehavior.Restrict);
         }
     }

@@ -77,6 +77,11 @@ public sealed class StylistProfile
     public double? Longitude { get; set; }
 
     /// <summary>
+    /// Gets or sets a value indicating whether the profile is active; disabled profiles are hidden from search without deleting their history.
+    /// </summary>
+    public bool IsActive { get; set; } = true;
+
+    /// <summary>
     /// Gets the collection of services offered by the stylist.
     /// </summary>
     public ICollection<StylistServices> Services { get; } = new List<StylistServices>();
@@ -105,4 +110,14 @@ public sealed class StylistProfile
     /// Gets or sets the date and time when the stylist profile was last updated.
     /// </summary>
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+
+    /// <summary>
+    /// Gets or sets the foreign key to the <see cref="User"/> who last updated this record (self or admin).
+    /// </summary>
+    public Guid? UpdatedByUserId { get; set; }
+
+    /// <summary>
+    /// Gets or sets the user who last updated this record.
+    /// </summary>
+    public User? UpdatedByUser { get; set; }
 }

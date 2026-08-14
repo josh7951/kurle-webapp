@@ -60,4 +60,14 @@ public sealed class ServiceCatalog
     /// Gets or sets the date and time when the catalog entry was last updated.
     /// </summary>
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+
+    /// <summary>
+    /// Gets or sets the foreign key to the admin <see cref="User"/> who last updated this record.
+    /// </summary>
+    public Guid? UpdatedByUserId { get; set; }
+
+    /// <summary>
+    /// Gets or sets the admin user who last updated this record.
+    /// </summary>
+    public User? UpdatedByUser { get; set; }
 }

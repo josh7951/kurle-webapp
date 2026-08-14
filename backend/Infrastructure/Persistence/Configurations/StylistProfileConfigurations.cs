@@ -35,6 +35,7 @@ namespace Backend.Infrastructure.Persistence.Configurations
             _ = builder.Property(profile => profile.City).HasMaxLength(64);
             _ = builder.Property(profile => profile.State).HasMaxLength(32);
             _ = builder.Property(profile => profile.ZipCode).HasMaxLength(16);
+            _ = builder.Property(profile => profile.IsActive).IsRequired().HasDefaultValue(true);
             _ = builder.Property(profile => profile.CreatedAt).IsRequired();
             _ = builder.Property(profile => profile.UpdatedAt).IsRequired();
 
@@ -42,6 +43,11 @@ namespace Backend.Infrastructure.Persistence.Configurations
                 .WithMany()
                 .HasForeignKey(profile => profile.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            _ = builder.HasOne(profile => profile.UpdatedByUser)
+                .WithMany()
+                .HasForeignKey(profile => profile.UpdatedByUserId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }
