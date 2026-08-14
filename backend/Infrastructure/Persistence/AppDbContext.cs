@@ -103,13 +103,13 @@ namespace Backend.Infrastructure.Persistence
 
         private void ValidateProfileRoleConsistency()
         {
-            HashSet<Guid> relevantUserIds = new ();
+            HashSet<Guid> relevantUserIds = new();
 
             foreach (EntityEntry<User> userEntry in this.ChangeTracker.Entries<User>())
             {
                 if (userEntry.State is EntityState.Added or EntityState.Modified)
                 {
-                    relevantUserIds.Add(userEntry.Entity.Id);
+                    _ = relevantUserIds.Add(userEntry.Entity.Id);
                 }
             }
 
@@ -117,7 +117,7 @@ namespace Backend.Infrastructure.Persistence
             {
                 if (clientEntry.State is not EntityState.Deleted)
                 {
-                    relevantUserIds.Add(clientEntry.Entity.UserId);
+                    _ = relevantUserIds.Add(clientEntry.Entity.UserId);
                 }
             }
 
@@ -125,7 +125,7 @@ namespace Backend.Infrastructure.Persistence
             {
                 if (stylistEntry.State is not EntityState.Deleted)
                 {
-                    relevantUserIds.Add(stylistEntry.Entity.UserId);
+                    _ = relevantUserIds.Add(stylistEntry.Entity.UserId);
                 }
             }
 
@@ -147,19 +147,17 @@ namespace Backend.Infrastructure.Persistence
                 }
             }
 
-            HashSet<Guid> clientProfileUsers = this.ClientProfiles
+            HashSet<Guid> clientProfileUsers = new(this.ClientProfiles
                 .AsNoTracking()
                 .Where(profile => relevantUserIds.Contains(profile.UserId))
                 .Select(profile => profile.UserId)
-                .Distinct()
-                .ToHashSet();
+                .Distinct());
 
-            HashSet<Guid> stylistProfileUsers = this.StylistProfiles
+            HashSet<Guid> stylistProfileUsers = new(this.StylistProfiles
                 .AsNoTracking()
                 .Where(profile => relevantUserIds.Contains(profile.UserId))
                 .Select(profile => profile.UserId)
-                .Distinct()
-                .ToHashSet();
+                .Distinct());
 
             foreach (EntityEntry<ClientProfile> clientEntry in this.ChangeTracker.Entries<ClientProfile>())
             {

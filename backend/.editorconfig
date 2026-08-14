@@ -43,9 +43,14 @@ dotnet_diagnostic.IDE0003.severity = none
 dotnet_diagnostic.IDE0028.severity = none
 dotnet_diagnostic.IDE0090.severity = none
 dotnet_diagnostic.IDE0290.severity = none
+dotnet_diagnostic.IDE0306.severity = none
 
 # Temporary workaround: SA1516 is currently emitted without a source location and blocks builds.
 dotnet_diagnostic.SA1516.severity = none
+
+# dotnet format's whitespace engine always removes the space after 'new' in target-typed
+# new expressions, which permanently conflicts with SA1000's requirement of a space there.
+dotnet_diagnostic.SA1000.severity = none
 
 # EF Core migrations are tool-generated; don't apply StyleCop/CA analysis to them.
 [**/Migrations/*.cs]
