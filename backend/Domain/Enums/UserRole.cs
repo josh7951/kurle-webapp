@@ -12,17 +12,17 @@ namespace Backend.Domain.Enums
     public enum UserRole
     {
         /// <summary>
-        /// Represents a customer role in the application.
-        /// i.e. a user who books appointments with providers.
+        /// Represents a client role in the application.
+        /// i.e., a user who books appointments with stylists.
         /// </summary>
-        Customer,
+        Client,
 
         /// <summary>
-        /// Represents a provider role in the application.
+        /// Represents a stylist role in the application.
         /// e.g. Barber, Hair Stylist, etc.
-        /// This role is for users who provide services to customers.
+        /// This role is for users who provide services to clients.
         /// </summary>
-        Provider,
+        Stylist,
 
         /// <summary>
         /// Represents an admin role in the application.

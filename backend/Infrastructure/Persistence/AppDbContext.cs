@@ -166,9 +166,9 @@ namespace Backend.Infrastructure.Persistence
                     continue;
                 }
 
-                if (rolesByUserId.TryGetValue(clientEntry.Entity.UserId, out UserRole role) && role != UserRole.Customer)
+                if (rolesByUserId.TryGetValue(clientEntry.Entity.UserId, out UserRole role) && role != UserRole.Client)
                 {
-                    throw new DbUpdateException($"ClientProfile {clientEntry.Entity.Id} requires a User with Role = Customer.");
+                    throw new DbUpdateException($"ClientProfile {clientEntry.Entity.Id} requires a User with Role = Client.");
                 }
             }
 
@@ -179,9 +179,9 @@ namespace Backend.Infrastructure.Persistence
                     continue;
                 }
 
-                if (rolesByUserId.TryGetValue(stylistEntry.Entity.UserId, out UserRole role) && role != UserRole.Provider)
+                if (rolesByUserId.TryGetValue(stylistEntry.Entity.UserId, out UserRole role) && role != UserRole.Stylist)
                 {
-                    throw new DbUpdateException($"StylistProfile {stylistEntry.Entity.Id} requires a User with Role = Provider.");
+                    throw new DbUpdateException($"StylistProfile {stylistEntry.Entity.Id} requires a User with Role = Stylist.");
                 }
             }
 
@@ -190,14 +190,14 @@ namespace Backend.Infrastructure.Persistence
                 bool hasClientProfile = clientProfileUsers.Contains(userRole.Key) || this.ChangeTracker.Entries<ClientProfile>().Any(entry => entry.Entity.UserId == userRole.Key && entry.State is not EntityState.Deleted);
                 bool hasStylistProfile = stylistProfileUsers.Contains(userRole.Key) || this.ChangeTracker.Entries<StylistProfile>().Any(entry => entry.Entity.UserId == userRole.Key && entry.State is not EntityState.Deleted);
 
-                if (userRole.Value == UserRole.Customer && hasStylistProfile)
+                if (userRole.Value == UserRole.Client && hasStylistProfile)
                 {
-                    throw new DbUpdateException($"User {userRole.Key} cannot be Customer and also have a StylistProfile.");
+                    throw new DbUpdateException($"User {userRole.Key} cannot be Client and also have a StylistProfile.");
                 }
 
-                if (userRole.Value == UserRole.Provider && hasClientProfile)
+                if (userRole.Value == UserRole.Stylist && hasClientProfile)
                 {
-                    throw new DbUpdateException($"User {userRole.Key} cannot be Provider and also have a ClientProfile.");
+                    throw new DbUpdateException($"User {userRole.Key} cannot be Stylist and also have a ClientProfile.");
                 }
 
                 if (userRole.Value == UserRole.Admin && (hasClientProfile || hasStylistProfile))

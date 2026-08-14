@@ -41,7 +41,7 @@ public sealed class User
     /// <summary>
     /// Gets or sets the role of the user in the application.
     /// </summary>
-    public UserRole Role { get; set; } = UserRole.Customer;
+    public UserRole Role { get; set; } = UserRole.Client;
 
     /// <summary>
     /// Gets or sets a value indicating whether the account is active; disabled accounts are suspended without deleting their history.

@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 public class RoleProfileValidationTests
 {
     [Fact]
-    public void CustomerUser_ShouldAllowClientProfile_AndRejectStylistProfile_WhenSaved()
+    public void ClientUser_ShouldAllowClientProfile_AndRejectStylistProfile_WhenSaved()
     {
         DbContextOptions<AppDbContext> options = new DbContextOptionsBuilder<AppDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString())
@@ -18,9 +18,9 @@ public class RoleProfileValidationTests
 
         User user = new()
         {
-            Email = "customer@example.com",
+            Email = "client@example.com",
             PasswordHash = "hash",
-            Role = UserRole.Customer,
+            Role = UserRole.Client,
         };
 
         _ = db.Users.Add(user);
@@ -29,7 +29,7 @@ public class RoleProfileValidationTests
         ClientProfile clientProfile = new()
         {
             UserId = user.Id,
-            DisplayName = "Customer Profile",
+            DisplayName = "Client Profile",
             PhoneNumber = "1234567890",
             ZipCode = "12345",
         };
@@ -55,7 +55,7 @@ public class RoleProfileValidationTests
     }
 
     [Fact]
-    public void ProviderUser_ShouldAllowStylistProfile_AndRejectClientProfile_WhenSaved()
+    public void StylistUser_ShouldAllowStylistProfile_AndRejectClientProfile_WhenSaved()
     {
         DbContextOptions<AppDbContext> options = new DbContextOptionsBuilder<AppDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString())
@@ -65,9 +65,9 @@ public class RoleProfileValidationTests
 
         User user = new()
         {
-            Email = "provider@example.com",
+            Email = "stylist@example.com",
             PasswordHash = "hash",
-            Role = UserRole.Provider,
+            Role = UserRole.Stylist,
         };
 
         _ = db.Users.Add(user);
@@ -76,7 +76,7 @@ public class RoleProfileValidationTests
         StylistProfile stylistProfile = new()
         {
             UserId = user.Id,
-            DisplayName = "Provider Profile",
+            DisplayName = "Stylist Profile",
             BusinessName = "Good Cuts",
             PhoneNumber = "1234567890",
             StreetAddress = "1 Main St",

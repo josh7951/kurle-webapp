@@ -36,10 +36,10 @@ This document explains the current backend database design and how data flows be
 
 ```mermaid
 erDiagram
-    %% Users.Role determines which profile is allowed: Customer -> ClientProfiles,
-    %% Provider -> StylistProfiles. A user may never have both at once (app-enforced).
-    Users ||--o| ClientProfiles : has_if_customer
-    Users ||--o| StylistProfiles : has_if_provider
+    %% Users.Role determines which profile is allowed: Client -> ClientProfiles,
+    %% Stylist -> StylistProfiles. A user may never have both at once (app-enforced).
+    Users ||--o| ClientProfiles : has_if_client
+    Users ||--o| StylistProfiles : has_if_stylist
 
     ClientProfiles ||--o{ ClientPreferredServices : has
     ClientProfiles ||--o{ ClientFavoriteStylists : saves
