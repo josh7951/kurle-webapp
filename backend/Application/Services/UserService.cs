@@ -9,6 +9,7 @@ namespace Backend.Application.Services
     using Backend.Domain.Entities;
     using Backend.Domain.Enums;
     using Backend.Infrastructure.Persistence;
+    using Microsoft.EntityFrameworkCore;
 
     /// <summary>
     /// Provides user lifecycle operations.
@@ -32,18 +33,32 @@ namespace Backend.Application.Services
         /// <param name="email">The user email address.</param>
         /// <param name="password">The plain-text password.</param>
         /// <returns>The newly created user record.</returns>
+        /// <exception cref="InvalidOperationException">Thrown when the email is already registered.</exception>
         public async Task<User> CreateUserAsync(string email, string password)
         {
+            ArgumentException.ThrowIfNullOrWhiteSpace(email);
+            ArgumentException.ThrowIfNullOrWhiteSpace(password);
+
+            string trimmedEmail = email.Trim();
+            string normalizedEmail = trimmedEmail.ToUpperInvariant();
+
+            bool exists = await this.db.Users.AnyAsync(u => u.NormalizedEmail == normalizedEmail).ConfigureAwait(false);
+            if (exists)
+            {
+                throw new InvalidOperationException("Email is already registered.");
+            }
+
             string hash = BCrypt.Net.BCrypt.HashPassword(password);
 
             User user = new User
             {
-                Email = email,
+                Email = trimmedEmail,
+                NormalizedEmail = normalizedEmail,
                 PasswordHash = hash,
-                Role = UserRole.Customer,
+                Role = UserRole.Client,
             };
 
-            _ = this.db.Users.Add(user);
+            _ = await this.db.Users.AddAsync(user).ConfigureAwait(false);
             _ = await this.db.SaveChangesAsync().ConfigureAwait(false);
 
             return user;
