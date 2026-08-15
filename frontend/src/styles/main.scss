@@ -196,13 +196,13 @@ body {
   }
 }
 
-// --- Barber / business console -------------------------------------------------
+// --- Stylist / business console -------------------------------------------------
 // Stat cards (dashboard + payments summary) and the quick-action grid. Both use
 // auto-fit so they collapse from four columns to two to one without extra
 // breakpoints, and the child .box margin is zeroed so the grid gap controls
 // spacing.
-.barber-stat-grid,
-.barber-action-grid {
+.stylist-stat-grid,
+.stylist-action-grid {
   display: grid;
   gap: 0.75rem;
 
@@ -211,11 +211,11 @@ body {
   }
 }
 
-.barber-stat-grid {
+.stylist-stat-grid {
   grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
 }
 
-.barber-action-grid {
+.stylist-action-grid {
   grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
 }
 
@@ -312,7 +312,7 @@ body {
 }
 
 // "Propose a time" modal availability strip: a horizontally-scrollable row of
-// day chips so a barber can see booked/available/closed status before typing
+// day chips so a stylist can see booked/available/closed status before typing
 // an exact time. Colors intentionally match `.appt-calendar-count` (booked)
 // and the "care" tag palette (available) for a consistent vocabulary.
 .propose-day-strip {
@@ -449,7 +449,7 @@ body {
 
 // Keeps the profile editor's save button reachable without scrolling to the
 // bottom of a long form.
-.barber-save-bar {
+.stylist-save-bar {
   position: sticky;
   bottom: calc(var(--kurle-bottom-nav-height) + env(safe-area-inset-bottom, 0px) + 0.75rem);
   z-index: 10;
