@@ -26,6 +26,7 @@ builder.Services.AddDbContextPool<Backend.Infrastructure.Persistence.AppDbContex
         options,
         builder.Configuration.GetConnectionString("DefaultConnection")));
 
+builder.Services.AddSingleton<Backend.Application.Interfaces.IPasswordHasher, Backend.Infrastructure.Security.BCryptPasswordHasher>();
 builder.Services.AddScoped<Backend.Application.Services.UserService>();
 
 WebApplication app = builder.Build();

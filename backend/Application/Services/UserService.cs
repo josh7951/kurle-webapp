@@ -6,6 +6,7 @@
 
 namespace Backend.Application.Services
 {
+    using Backend.Application.Interfaces;
     using Backend.Domain.Entities;
     using Backend.Domain.Enums;
     using Backend.Infrastructure.Persistence;
@@ -17,14 +18,17 @@ namespace Backend.Application.Services
     public sealed class UserService
     {
         private readonly AppDbContext db;
+        private readonly IPasswordHasher passwordHasher;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="UserService"/> class.
         /// </summary>
         /// <param name="db">The database context.</param>
-        public UserService(AppDbContext db)
+        /// <param name="passwordHasher">The password hasher.</param>
+        public UserService(AppDbContext db, IPasswordHasher passwordHasher)
         {
             this.db = db;
+            this.passwordHasher = passwordHasher;
         }
 
         /// <summary>
@@ -48,7 +52,7 @@ namespace Backend.Application.Services
                 throw new InvalidOperationException("Email is already registered.");
             }
 
-            string hash = BCrypt.Net.BCrypt.HashPassword(password);
+            string hash = this.passwordHasher.Hash(password);
 
             User user = new User
             {

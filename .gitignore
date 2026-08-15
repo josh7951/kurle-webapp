@@ -29,5 +29,8 @@ backend/*-report.json
 # ASP.NET Core build output
 /backend/bin/
 /backend/obj/
+
+# Ignore Unit Test output
 /backend.Tests/bin/
 /backend.Tests/obj/
+.tmp-bcrypt
