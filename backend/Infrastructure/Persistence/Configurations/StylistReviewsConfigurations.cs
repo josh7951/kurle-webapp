@@ -23,7 +23,7 @@ namespace Backend.Infrastructure.Persistence.Configurations
         {
             ArgumentNullException.ThrowIfNull(builder);
 
-            _ = builder.ToTable("StylistReviews");
+            _ = builder.ToTable("StylistReviews", t => t.HasCheckConstraint("CK_StylistReviews_Rating_Range", "\"Rating\" BETWEEN 1 AND 5"));
             _ = builder.HasKey(review => review.Id);
 
             _ = builder.Property(review => review.Rating).IsRequired();

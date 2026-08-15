@@ -316,7 +316,10 @@ namespace Backend.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("StylistProfileId");
 
-                    b.ToTable("StylistReviews", (string)null);
+                    b.ToTable("StylistReviews", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_StylistReviews_Rating_Range", "\"Rating\" BETWEEN 1 AND 5");
+                        });
                 });
 
             modelBuilder.Entity("Backend.Domain.Entities.StylistServices", b =>
