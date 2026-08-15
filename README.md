@@ -16,6 +16,10 @@
 
 This quickstart guide explains how to set up the development environment and run the backend and frontend for the **Kurle University Web Application**.
 
+## Project Documents
+
+- Database flow and schema reference: [docs/backend-database-flow.md](docs/backend-database-flow.md)
+
 ## One-command setup (recommended)
 
 If you're on Windows with PowerShell 7+, run the bootstrap script instead of the manual
@@ -189,7 +193,17 @@ A simple local workflow is:
 
 The backend should be available at `http://localhost:5092` (or the HTTPS endpoint shown by `dotnet run`), and the Vite dev server proxies `/api/*` requests to it.
 
-### 6.1 Linting and formatting
+### 6.1 Running backend unit tests
+
+The backend unit tests live in the `backend.Tests` project. From the repository root:
+
+```sh
+dotnet test backend.Tests/backend.Tests.csproj
+```
+
+This does not require Docker or the PostgreSQL container to be running; the tests use EF Core's in-memory provider.
+
+### 6.2 Linting and formatting
 
 Before finishing work, run the relevant checks from the repository root:
 
@@ -225,7 +239,7 @@ If you want to stop the database container later, run:
 docker compose down
 ```
 
-### 6.2 Git line endings (LF/CRLF)
+### 6.3 Git line endings (LF/CRLF)
 
 This repository uses LF line endings for text files to avoid Git warnings on Windows. If you see a warning such as "LF will be replaced by CRLF", run:
 

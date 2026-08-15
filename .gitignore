@@ -12,6 +12,8 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
+backend/*.sarif
+backend/*-report.json
 
 # Editor directories and files
 .vscode/*
@@ -27,3 +29,5 @@ lerna-debug.log*
 # ASP.NET Core build output
 /backend/bin/
 /backend/obj/
+/backend.Tests/bin/
+/backend.Tests/obj/
