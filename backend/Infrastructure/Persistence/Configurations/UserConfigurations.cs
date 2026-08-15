@@ -24,9 +24,10 @@ namespace Backend.Infrastructure.Persistence.Configurations
             ArgumentNullException.ThrowIfNull(builder);
             _ = builder.ToTable("Users");
             _ = builder.HasKey(u => u.Id);
-            _ = builder.HasIndex(u => u.Email).IsUnique();
+            _ = builder.HasIndex(u => u.NormalizedEmail).IsUnique();
 
             _ = builder.Property(u => u.Email).IsRequired().HasMaxLength(255);
+            _ = builder.Property(u => u.NormalizedEmail).IsRequired().HasMaxLength(255);
             _ = builder.Property(u => u.PasswordHash).IsRequired();
             _ = builder.Property(u => u.FirstName).IsRequired().HasMaxLength(100);
             _ = builder.Property(u => u.LastName).IsRequired().HasMaxLength(100);

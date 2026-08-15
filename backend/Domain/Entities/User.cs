@@ -19,9 +19,14 @@ public sealed class User
     public Guid Id { get; set; } = Guid.NewGuid();
 
     /// <summary>
-    /// Gets or sets the email address of the user.
+    /// Gets or sets the email address of the user, in the casing originally supplied.
     /// </summary>
     public string Email { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets the uppercase-invariant form of <see cref="Email"/> used to enforce case-insensitive uniqueness and lookups.
+    /// </summary>
+    public string NormalizedEmail { get; set; } = string.Empty;
 
     /// <summary>
     /// Gets or sets the hashed password of the user.

@@ -316,7 +316,10 @@ namespace Backend.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("StylistProfileId");
 
-                    b.ToTable("StylistReviews", (string)null);
+                    b.ToTable("StylistReviews", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_StylistReviews_Rating_Range", "\"Rating\" BETWEEN 1 AND 5");
+                        });
                 });
 
             modelBuilder.Entity("Backend.Domain.Entities.StylistServices", b =>
@@ -397,6 +400,11 @@ namespace Backend.Infrastructure.Persistence.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<string>("NormalizedEmail")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
                     b.Property<string>("PasswordHash")
                         .IsRequired()
                         .HasColumnType("text");
@@ -413,7 +421,7 @@ namespace Backend.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Email")
+                    b.HasIndex("NormalizedEmail")
                         .IsUnique();
 
                     b.HasIndex("UpdatedByUserId");

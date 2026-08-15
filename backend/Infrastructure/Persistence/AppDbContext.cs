@@ -83,10 +83,10 @@ namespace Backend.Infrastructure.Persistence
         }
 
         /// <inheritdoc/>
-        public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+        public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
         {
-            this.ValidateProfileRoleConsistency();
-            return base.SaveChangesAsync(cancellationToken);
+            await this.ValidateProfileRoleConsistencyAsync(cancellationToken).ConfigureAwait(false);
+            return await base.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         }
 
         /// <summary>
@@ -102,6 +102,67 @@ namespace Backend.Infrastructure.Persistence
         }
 
         private void ValidateProfileRoleConsistency()
+        {
+            HashSet<Guid> relevantUserIds = this.GetRelevantProfileRoleUserIds();
+            if (relevantUserIds.Count == 0)
+            {
+                return;
+            }
+
+            Dictionary<Guid, UserRole> rolesByUserId = this.Users
+                .AsNoTracking()
+                .Where(user => relevantUserIds.Contains(user.Id))
+                .ToDictionary(user => user.Id, user => user.Role);
+
+            HashSet<Guid> clientProfileUsers = new(this.ClientProfiles
+                .AsNoTracking()
+                .Where(profile => relevantUserIds.Contains(profile.UserId))
+                .Select(profile => profile.UserId)
+                .Distinct());
+
+            HashSet<Guid> stylistProfileUsers = new(this.StylistProfiles
+                .AsNoTracking()
+                .Where(profile => relevantUserIds.Contains(profile.UserId))
+                .Select(profile => profile.UserId)
+                .Distinct());
+
+            this.ApplyProfileRoleConsistencyRules(rolesByUserId, clientProfileUsers, stylistProfileUsers);
+        }
+
+        private async Task ValidateProfileRoleConsistencyAsync(CancellationToken cancellationToken)
+        {
+            HashSet<Guid> relevantUserIds = this.GetRelevantProfileRoleUserIds();
+            if (relevantUserIds.Count == 0)
+            {
+                return;
+            }
+
+            Dictionary<Guid, UserRole> rolesByUserId = await this.Users
+                .AsNoTracking()
+                .Where(user => relevantUserIds.Contains(user.Id))
+                .ToDictionaryAsync(user => user.Id, user => user.Role, cancellationToken)
+                .ConfigureAwait(false);
+
+            HashSet<Guid> clientProfileUsers = new(await this.ClientProfiles
+                .AsNoTracking()
+                .Where(profile => relevantUserIds.Contains(profile.UserId))
+                .Select(profile => profile.UserId)
+                .Distinct()
+                .ToListAsync(cancellationToken)
+                .ConfigureAwait(false));
+
+            HashSet<Guid> stylistProfileUsers = new(await this.StylistProfiles
+                .AsNoTracking()
+                .Where(profile => relevantUserIds.Contains(profile.UserId))
+                .Select(profile => profile.UserId)
+                .Distinct()
+                .ToListAsync(cancellationToken)
+                .ConfigureAwait(false));
+
+            this.ApplyProfileRoleConsistencyRules(rolesByUserId, clientProfileUsers, stylistProfileUsers);
+        }
+
+        private HashSet<Guid> GetRelevantProfileRoleUserIds()
         {
             HashSet<Guid> relevantUserIds = new();
 
@@ -129,16 +190,14 @@ namespace Backend.Infrastructure.Persistence
                 }
             }
 
-            if (relevantUserIds.Count == 0)
-            {
-                return;
-            }
+            return relevantUserIds;
+        }
 
-            Dictionary<Guid, UserRole> rolesByUserId = this.Users
-                .AsNoTracking()
-                .Where(user => relevantUserIds.Contains(user.Id))
-                .ToDictionary(user => user.Id, user => user.Role);
-
+        private void ApplyProfileRoleConsistencyRules(
+            Dictionary<Guid, UserRole> rolesByUserId,
+            HashSet<Guid> clientProfileUsers,
+            HashSet<Guid> stylistProfileUsers)
+        {
             foreach (EntityEntry<User> userEntry in this.ChangeTracker.Entries<User>())
             {
                 if (userEntry.State is EntityState.Added or EntityState.Modified)
@@ -146,18 +205,6 @@ namespace Backend.Infrastructure.Persistence
                     rolesByUserId[userEntry.Entity.Id] = userEntry.Entity.Role;
                 }
             }
-
-            HashSet<Guid> clientProfileUsers = new(this.ClientProfiles
-                .AsNoTracking()
-                .Where(profile => relevantUserIds.Contains(profile.UserId))
-                .Select(profile => profile.UserId)
-                .Distinct());
-
-            HashSet<Guid> stylistProfileUsers = new(this.StylistProfiles
-                .AsNoTracking()
-                .Where(profile => relevantUserIds.Contains(profile.UserId))
-                .Select(profile => profile.UserId)
-                .Distinct());
 
             foreach (EntityEntry<ClientProfile> clientEntry in this.ChangeTracker.Entries<ClientProfile>())
             {
