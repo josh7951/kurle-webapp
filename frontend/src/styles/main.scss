@@ -254,7 +254,9 @@ body {
   font-family: 'Avenir Next', Avenir, Montserrat, system-ui, sans-serif;
   font-size: clamp(1.5rem, 4vw, 2.25rem);
   font-weight: 400;
-  transition: transform 150ms ease, box-shadow 150ms ease;
+  transition:
+    transform 150ms ease,
+    box-shadow 150ms ease;
 
   &:first-child {
     background-color: var(--landing-orange);
@@ -375,7 +377,9 @@ body {
   background: #fffdf2;
   color: #29221c;
   text-decoration: none;
-  transition: transform 150ms ease, box-shadow 150ms ease;
+  transition:
+    transform 150ms ease,
+    box-shadow 150ms ease;
 
   h2 {
     margin: 0 0 1rem;

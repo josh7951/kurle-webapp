@@ -46,7 +46,9 @@ export function SignupPage() {
                   <li key={benefit}>{benefit}</li>
                 ))}
               </ul>
-              <span className="signup-role-cta">Continue <span aria-hidden="true">&rarr;</span></span>
+              <span className="signup-role-cta">
+                Continue <span aria-hidden="true">&rarr;</span>
+              </span>
             </Link>
           ))}
         </div>
