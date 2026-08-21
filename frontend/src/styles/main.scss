@@ -102,6 +102,10 @@ body {
 
 // --- Landing hero ------------------------------------------------------------
 .landing-hero {
+  --landing-blue: #748ec8;
+  --landing-orange: #e45735;
+  --landing-yellow: #fff7a6;
+
   background-color: #f3f1e2;
 }
 
@@ -132,11 +136,6 @@ body {
     width: 100%;
     margin-top: 1.5rem;
 
-    .landing-marketing-image {
-      width: 100%;
-      max-width: 42rem;
-    }
-
     h1 {
       width: 100%;
       text-align: center;
@@ -145,7 +144,7 @@ body {
 }
 
 .landing-content h1 {
-  color: #748ec8;
+  color: var(--landing-blue);
   font-size: 3rem;
   line-height: 1.05;
 
@@ -186,11 +185,12 @@ body {
 }
 
 .landing-marketing-text {
-  color: #748ec8;
+  color: var(--landing-blue);
   font-size: 1.1rem;
   line-height: 1.5;
   max-width: 42rem;
   margin-inline: auto;
+
   @media (min-width: 769px) {
     text-align: center;
   }
@@ -208,9 +208,6 @@ body {
     grid-template-columns: minmax(0, 14rem);
     justify-content: center;
     margin-inline: auto;
-  }
-
-  @media (max-width: 1023px) {
     margin-top: 2rem;
   }
 }
@@ -223,6 +220,12 @@ body {
   .landing-content {
     align-items: center;
     gap: 1rem;
+
+    .landing-marketing-image,
+    .landing-copy {
+      flex: 1 1 0;
+      min-width: 0;
+    }
   }
 
   .landing-content h1 {
@@ -244,28 +247,247 @@ body {
   box-sizing: border-box;
   min-height: 4rem;
   padding-inline: 1.5rem;
-  border: 3px solid #e45735;
+  border: 3px solid var(--landing-orange);
   border-radius: 999px;
-  box-shadow: 8px 8px 0 #fff7a6;
-  color: #fff7a6;
+  box-shadow: 8px 8px 0 var(--landing-yellow);
+  color: var(--landing-yellow);
   font-family: 'Avenir Next', Avenir, Montserrat, system-ui, sans-serif;
   font-size: clamp(1.5rem, 4vw, 2.25rem);
   font-weight: 400;
+  transition: transform 150ms ease, box-shadow 150ms ease;
 
   &:first-child {
-    background-color: #e45735;
+    background-color: var(--landing-orange);
   }
 
   &:last-child {
-    background-color: #fff7a6;
-    color: #e45735;
-    box-shadow: 8px 8px 0 #e45735;
+    background-color: var(--landing-yellow);
+    color: var(--landing-orange);
+    box-shadow: 8px 8px 0 var(--landing-orange);
   }
 
   &:hover,
   &:focus-visible {
     color: inherit;
     transform: translate(2px, 2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-btn {
+    transition: none;
+  }
+}
+
+// --- Signup role selection ---------------------------------------------------
+.signup-page,
+.signup-flow-page {
+  min-height: 100svh;
+  padding: clamp(1rem, 3vw, 2.5rem);
+  background: #fffda3;
+  color: #29221c;
+}
+
+.signup-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 76rem;
+  margin: 0 auto clamp(1.5rem, 4vw, 3rem);
+}
+
+.signup-kicker {
+  margin: 0;
+  color: #e45735;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.signup-back-link {
+  color: #29221c;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    color: #e45735;
+    text-decoration: underline;
+  }
+}
+
+.signup-board {
+  position: relative;
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: clamp(1.5rem, 5vw, 3.5rem);
+  border-radius: 1.5rem;
+  background: #b9a27f;
+  box-shadow: 0.45rem 0.55rem 0 rgba(70, 51, 32, 0.28);
+}
+
+.signup-board-clip {
+  position: absolute;
+  top: -0.55rem;
+  left: 50%;
+  width: clamp(5rem, 16vw, 10rem);
+  height: 1.6rem;
+  transform: translateX(-50%);
+  border: 0.25rem solid #69635b;
+  border-radius: 0.45rem 0.45rem 0.2rem 0.2rem;
+  background: #c8c3ba;
+  box-shadow: inset 0 -0.25rem 0 #8a847a;
+}
+
+.signup-intro {
+  max-width: 42rem;
+  margin: 0 auto clamp(1.5rem, 4vw, 2.75rem);
+}
+
+.signup-greeting {
+  margin: 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(3rem, 8vw, 6.5rem);
+  font-weight: 700;
+  line-height: 0.9;
+}
+
+.signup-intro h1 {
+  max-width: 34rem;
+  margin: 1rem 0 0;
+  font-size: clamp(1.4rem, 3vw, 2.5rem);
+  line-height: 1.05;
+}
+
+.signup-role-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1rem, 3vw, 2rem);
+}
+
+.signup-role-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: clamp(1rem, 2vw, 1.5rem);
+  border-radius: 1.1rem;
+  background: #fffdf2;
+  color: #29221c;
+  text-decoration: none;
+  transition: transform 150ms ease, box-shadow 150ms ease;
+
+  h2 {
+    margin: 0 0 1rem;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(1.8rem, 4vw, 3.2rem);
+    line-height: 1;
+    text-align: center;
+  }
+
+  img {
+    width: 100%;
+    aspect-ratio: 1.35;
+    border-radius: 1.4rem;
+    object-fit: cover;
+  }
+
+  ul {
+    display: grid;
+    gap: 0.65rem;
+    margin: 1rem 0 1.25rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    font-size: clamp(0.9rem, 1.8vw, 1.25rem);
+    line-height: 1.2;
+
+    &::before {
+      display: inline-block;
+      width: 0.55rem;
+      height: 0.55rem;
+      margin-right: 0.45rem;
+      border-radius: 50%;
+      background: #e45735;
+      content: '';
+    }
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: #29221c;
+    transform: translateY(-0.3rem);
+    box-shadow: 0 0.7rem 0 rgba(70, 51, 32, 0.2);
+  }
+}
+
+.signup-role-cta {
+  margin-top: auto;
+  color: #e45735;
+  font-weight: 800;
+  text-align: right;
+}
+
+.signup-flow-page {
+  display: grid;
+  place-items: center;
+}
+
+.signup-flow-panel {
+  width: min(100%, 38rem);
+  padding: clamp(1.5rem, 6vw, 4rem);
+  border-radius: 1.5rem;
+  background: #fffdf2;
+  box-shadow: 0.45rem 0.55rem 0 rgba(70, 51, 32, 0.28);
+
+  .signup-kicker {
+    margin: 2.5rem 0 1.5rem;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(2rem, 6vw, 4rem);
+    line-height: 1;
+  }
+
+  > p:not(.signup-kicker):not(.signup-flow-eyebrow) {
+    font-size: 1.1rem;
+    line-height: 1.5;
+  }
+}
+
+.signup-flow-eyebrow {
+  margin-bottom: 0.75rem;
+  color: #e45735;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.signup-flow-button {
+  width: 100%;
+  margin-top: 1.5rem;
+  padding: 0.9rem 1.2rem;
+  border: 0;
+  border-radius: 999px;
+  background: #e45735;
+  color: #fffdf2;
+  font: inherit;
+  font-weight: 700;
+}
+
+@media (max-width: 600px) {
+  .signup-role-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .signup-role-card {
+    transition: none;
   }
 }
 

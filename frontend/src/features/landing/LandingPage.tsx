@@ -1,3 +1,5 @@
+import { Link } from 'react-router';
+
 import kurleMarketingPhoto from '../../assets/marketing/kurle-assets-11.png';
 import kurleBlueTextFull from '../../assets/logos/brand-name-blue-text-full.png';
 import kurleNetworkText from '../../assets/logos/kurle-network-text-orange.png';
@@ -23,13 +25,13 @@ export function LandingPage() {
               <h1 id="landing-heading" className="has-text-weight-semibold">
                 For curls, coils, and care you can actually trust.
               </h1>
-              <div className="landing-actions is-flex is-flex-direction-column is-align-items-center">
+              <div className="landing-actions">
                 <button type="button" className="button is-medium is-rounded landing-btn">
                   Login
                 </button>
-                <button type="button" className="button is-medium is-rounded landing-btn">
+                <Link className="button is-medium is-rounded landing-btn" to="/signup">
                   Sign Up
-                </button>
+                </Link>
               </div>
             </div>
           </div>
