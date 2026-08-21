@@ -10,7 +10,7 @@ const roles = [
     benefits: ['Find Stylists', 'Book Services', 'Save Favorites', 'Read Reviews'],
   },
   {
-    title: 'Business',
+    title: 'Stylist',
     href: '/signup/stylist',
     image:
       'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=720&q=85',

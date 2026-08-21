@@ -26,6 +26,8 @@ export default [
         localStorage: 'readonly',
         URLSearchParams: 'readonly',
         KeyboardEvent: 'readonly',
+        PointerEvent: 'readonly',
+        Node: 'readonly',
         HTMLInputElement: 'readonly',
         HTMLElement: 'readonly',
       },

@@ -4,39 +4,44 @@ import kurleMarketingPhoto from '../../assets/marketing/kurle-assets-11.png';
 import kurleBlueTextFull from '../../assets/logos/brand-name-blue-text-full.png';
 import kurleNetworkText from '../../assets/logos/kurle-network-text-orange.png';
 
+import { GuestNav } from './GuestNav';
+
 export function LandingPage() {
   return (
-    <section className="hero landing-hero is-fullheight" aria-labelledby="landing-heading">
-      <div className="hero-body">
-        <div className="container landing-shell is-flex is-flex-direction-column is-align-items-center">
-          <img
-            className="landing-network"
-            src={kurleNetworkText}
-            alt="The Beauty Network Built for Textured Hair"
-          />
-          <img className="landing-brandname" src={kurleBlueTextFull} alt="Kurle University" />
-          <div className="landing-content is-flex">
+    <>
+      <GuestNav />
+      <section className="hero landing-hero is-fullheight" aria-labelledby="landing-heading">
+        <div className="hero-body">
+          <div className="container landing-shell is-flex is-flex-direction-column is-align-items-center">
             <img
-              className="landing-marketing-image"
-              src={kurleMarketingPhoto}
-              alt="Four people representing the Kurle University community"
+              className="landing-network"
+              src={kurleNetworkText}
+              alt="The Beauty Network Built for Textured Hair"
             />
-            <div className="landing-copy is-flex is-flex-direction-column">
-              <h1 id="landing-heading" className="has-text-weight-semibold">
-                For curls, coils, and care you can actually trust.
-              </h1>
-              <div className="landing-actions">
-                <button type="button" className="button is-medium is-rounded landing-btn">
-                  Login
-                </button>
-                <Link className="button is-medium is-rounded landing-btn" to="/signup">
-                  Sign Up
-                </Link>
+            <img className="landing-brandname" src={kurleBlueTextFull} alt="Kurle University" />
+            <div className="landing-content is-flex">
+              <img
+                className="landing-marketing-image"
+                src={kurleMarketingPhoto}
+                alt="Four people representing the Kurle University community"
+              />
+              <div className="landing-copy is-flex is-flex-direction-column">
+                <h1 id="landing-heading" className="has-text-weight-semibold">
+                  For curls, coils, and care you can actually trust.
+                </h1>
+                <div className="landing-actions">
+                  <button type="button" className="button is-medium is-rounded landing-btn">
+                    Login
+                  </button>
+                  <Link className="button is-medium is-rounded landing-btn" to="/signup">
+                    Sign Up
+                  </Link>
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </>
   );
 }
