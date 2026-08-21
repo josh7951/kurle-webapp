@@ -42,7 +42,7 @@ export function LandingPage() {
             {PROVIDERS.map(({ name, icon }) => (
               <button
                 key={name}
-                className="button is-medium is-rounded social-login-btn"
+                className="button is-medium is-rounded landing-btn"
                 onClick={() => handleLogin(name)}
               >
                 <span className="has-text-weight-bold" style={{ width: '1.25rem' }}>

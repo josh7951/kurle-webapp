@@ -1,6 +1,6 @@
 // Kurle theme — warm, earthy palette on Bulma 1.x
 @use 'bulma/sass' with (
-  $family-primary: '"Segoe UI", system-ui, -apple-system, sans-serif',
+  $family-primary: '"Montserrat", system-ui, -apple-system, sans-serif',
   $primary: #c05621,
   $link: #9c4a1f,
   $radius: 8px,
@@ -102,16 +102,171 @@ body {
 
 // --- Landing hero ------------------------------------------------------------
 .landing-hero {
-  background:
-    linear-gradient(160deg, rgba(38, 20, 8, 0.88), rgba(120, 53, 15, 0.82)),
-    url('https://picsum.photos/seed/kurle-hero/1600/900') center / cover no-repeat;
+  background-color: #f3f1e2;
 }
 
-.social-login-btn {
-  justify-content: flex-start;
+.landing-shell {
   gap: 0.75rem;
+  text-align: right;
+
+  @media (max-width: 1023px) {
+    text-align: center;
+  }
+}
+
+.landing-logo,
+.landing-marketing-image {
+  display: block;
   width: 100%;
-  max-width: 20rem;
+  max-width: 42rem;
+}
+
+.landing-content {
+  flex-direction: row;
+  gap: 0.75rem;
+  margin-top: 5rem;
+
+  @media (max-width: 1023px) {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    margin-top: 1.5rem;
+
+    .landing-marketing-image {
+      width: 100%;
+      max-width: 42rem;
+    }
+
+    h1 {
+      width: 100%;
+      text-align: center;
+    }
+  }
+}
+
+.landing-content h1 {
+  color: #748ec8;
+  font-size: 3rem;
+  line-height: 1.05;
+
+  @media (min-width: 1024px) {
+    max-width: 40rem;
+    font-size: 5rem;
+    line-height: 1;
+  }
+}
+
+.landing-copy {
+  flex: 1 1 0;
+  min-width: 0;
+  align-items: flex-end;
+  justify-content: flex-start;
+  gap: 5rem;
+
+  @media (max-width: 1023px) {
+    align-items: center;
+    gap: 2rem;
+  }
+}
+
+.landing-brandname {
+  display: block;
+  width: 100%;
+  max-width: none;
+}
+
+.landing-network {
+  display: block;
+  width: 90%;
+  max-width: none;
+}
+
+.landing-marketing-image {
+  transform: rotate(-5deg) translateY(-0.5rem);
+}
+
+.landing-marketing-text {
+  color: #748ec8;
+  font-size: 1.1rem;
+  line-height: 1.5;
+  max-width: 42rem;
+  margin-inline: auto;
+  @media (min-width: 769px) {
+    text-align: center;
+  }
+}
+
+.landing-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  max-width: 30rem;
+  margin-left: auto;
+  width: 100%;
+
+  @media (max-width: 1023px) {
+    grid-template-columns: minmax(0, 14rem);
+    justify-content: center;
+    margin-inline: auto;
+  }
+
+  @media (max-width: 1023px) {
+    margin-top: 2rem;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1215px) {
+  .landing-logo {
+    max-width: 48rem;
+  }
+
+  .landing-content {
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .landing-content h1 {
+    max-width: 32rem;
+    font-size: 3.5rem;
+  }
+
+  .landing-copy {
+    gap: 3rem;
+  }
+
+  .landing-actions {
+    max-width: 26rem;
+  }
+}
+
+.landing-btn {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 4rem;
+  padding-inline: 1.5rem;
+  border: 3px solid #e45735;
+  border-radius: 999px;
+  box-shadow: 8px 8px 0 #fff7a6;
+  color: #fff7a6;
+  font-family: 'Avenir Next', Avenir, Montserrat, system-ui, sans-serif;
+  font-size: clamp(1.5rem, 4vw, 2.25rem);
+  font-weight: 400;
+
+  &:first-child {
+    background-color: #e45735;
+  }
+
+  &:last-child {
+    background-color: #fff7a6;
+    color: #e45735;
+    box-shadow: 8px 8px 0 #e45735;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: inherit;
+    transform: translate(2px, 2px);
+  }
 }
 
 // --- Popular styles grid: 2 / 3 / 4 / 5 / 6 columns across xs–xl -------------

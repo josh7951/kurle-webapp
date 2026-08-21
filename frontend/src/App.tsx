@@ -1,11 +1,13 @@
 import { BrowserRouter, Route, Routes } from 'react-router';
 
+import { LandingPage } from './features/auth/LandingPage';
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<div>New Kurle frontend — under construction.</div>} />
+        {/* Public */}
+        <Route path="/" element={<LandingPage />} />
       </Routes>
     </BrowserRouter>
   );
