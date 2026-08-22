@@ -7,13 +7,18 @@ import { TermsAgreementModal } from './TermsAgreementModal';
 import { BrandLogo } from '../shared/BrandLogo';
 
 export function ClientSignupFlowPage() {
+  // Wizard phase: 1 = credentials, 2 = personal details.
   const [phase, setPhase] = useState<1 | 2>(1);
+
+  // --- Phase 1 (credentials) field state ---
   const [email, setEmail] = useState('');
   const [emailTouched, setEmailTouched] = useState(false);
   const [phoneNumber, setPhoneNumber] = useState('');
   const [phoneTouched, setPhoneTouched] = useState(false);
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+
+  // --- Phase 2 (personal details) field state ---
   const [firstName, setFirstName] = useState('');
   const [firstNameTouched, setFirstNameTouched] = useState(false);
   const [lastName, setLastName] = useState('');
@@ -26,22 +31,10 @@ export function ClientSignupFlowPage() {
   const [termsTouched, setTermsTouched] = useState(false);
   const [isTermsModalOpen, setIsTermsModalOpen] = useState(false);
 
-  const isFirstNameValid = firstName.trim().length > 0;
-  const isLastNameValid = lastName.trim().length > 0;
-  const showFirstNameValidation = firstNameTouched;
-  const showLastNameValidation = lastNameTouched;
-  const firstNameValidationMessage = isFirstNameValid ? '' : 'First name is required.';
-  const lastNameValidationMessage = isLastNameValid ? '' : 'Last name is required.';
-  const isZipCodeValid = /^\d{5}(-\d{4})?$/.test(zipCode.trim());
-  const showZipCodeValidation = zipCodeTouched;
-  const zipCodeValidationMessage =
-    zipCode.trim().length === 0
-      ? 'Zip code is required.'
-      : isZipCodeValid
-        ? ''
-        : 'Enter a valid 5-digit ZIP code.';
-  const isTermsValid = acceptedTerms;
-  const showTermsValidation = termsTouched;
+  // --- Shared helpers ---
+  // Strip characters a field should never contain, as the user types.
+  const sanitizePhoneInput = (value: string) => value.replace(/[^\d\s()+-]/g, '');
+  const sanitizeZipInput = (value: string) => value.replace(/[^\d-]/g, '');
 
   const formatAsIsoDate = (date: Date) => {
     const year = date.getFullYear();
@@ -50,11 +43,53 @@ export function ClientSignupFlowPage() {
     return `${year}-${month}-${day}`;
   };
 
+  // Signup requires the user to be 18-120 years old.
   const today = new Date();
-  const maxDateOfBirthDate = new Date(today.getFullYear() - 18, today.getMonth(), today.getDate());
-  const minDateOfBirthDate = new Date(today.getFullYear() - 120, today.getMonth(), today.getDate());
-  const maxDateOfBirth = formatAsIsoDate(maxDateOfBirthDate);
-  const minDateOfBirth = formatAsIsoDate(minDateOfBirthDate);
+  const maxDateOfBirth = formatAsIsoDate(
+    new Date(today.getFullYear() - 18, today.getMonth(), today.getDate()),
+  );
+  const minDateOfBirth = formatAsIsoDate(
+    new Date(today.getFullYear() - 120, today.getMonth(), today.getDate()),
+  );
+
+  // --- Phase 1 (credentials) validation ---
+  const normalizedPhone = phoneNumber.replace(/\D/g, '');
+
+  const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+  const showEmailValidation = emailTouched && email.length > 0;
+  const emailValidationMessage = isEmailValid ? '' : 'Enter a valid email address.';
+
+  const isPhoneValid = normalizedPhone.length >= 10;
+  const showPhoneValidation = phoneTouched && phoneNumber.length > 0;
+  const phoneValidationMessage = isPhoneValid ? '' : 'Enter a valid phone number.';
+
+  const passwordRequirements = [
+    { label: 'At least 8 characters', met: password.length >= 8 },
+    { label: 'One uppercase letter', met: /[A-Z]/.test(password) },
+    { label: 'One lowercase letter', met: /[a-z]/.test(password) },
+    { label: 'One number', met: /\d/.test(password) },
+    { label: 'One special character', met: /[^A-Za-z0-9]/.test(password) },
+  ];
+  const isPasswordValid = passwordRequirements.every((requirement) => requirement.met);
+  const showPasswordValidation = password.length > 0;
+  const passwordValidationMessage = isPasswordValid
+    ? ''
+    : 'Password does not meet the required strength.';
+
+  const isConfirmPasswordValid = confirmPassword.length > 0 && confirmPassword === password;
+  const showConfirmPasswordValidation = confirmPassword.length > 0;
+  const confirmPasswordValidationMessage = isConfirmPasswordValid ? '' : 'Passwords do not match.';
+
+  const isPhaseOneValid = isEmailValid && isPhoneValid && isPasswordValid && isConfirmPasswordValid;
+
+  // --- Phase 2 (personal details) validation ---
+  const isFirstNameValid = firstName.trim().length > 0;
+  const showFirstNameValidation = firstNameTouched;
+  const firstNameValidationMessage = isFirstNameValid ? '' : 'First name is required.';
+
+  const isLastNameValid = lastName.trim().length > 0;
+  const showLastNameValidation = lastNameTouched;
+  const lastNameValidationMessage = isLastNameValid ? '' : 'Last name is required.';
 
   const hasDateOfBirth = dateOfBirth.trim().length > 0;
   const isDateOfBirthInRange =
@@ -69,38 +104,22 @@ export function ClientSignupFlowPage() {
         ? 'Enter a valid birth date.'
         : '';
 
-  // Allow phone formatting characters while blocking letters/symbols.
-  const sanitizePhoneInput = (value: string) => value.replace(/[^\d\s()+-]/g, '');
-  // Allow the optional ZIP+4 hyphen while blocking letters/symbols.
-  const sanitizeZipInput = (value: string) => value.replace(/[^\d-]/g, '');
+  const isZipCodeValid = /^\d{5}(-\d{4})?$/.test(zipCode.trim());
+  const showZipCodeValidation = zipCodeTouched;
+  const zipCodeValidationMessage =
+    zipCode.trim().length === 0
+      ? 'Zip code is required.'
+      : isZipCodeValid
+        ? ''
+        : 'Enter a valid 5-digit ZIP code.';
 
-  const normalizedPhone = phoneNumber.replace(/\D/g, '');
-  const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
-  const showEmailValidation = emailTouched && email.length > 0;
-  const emailValidationMessage = isEmailValid ? '' : 'Enter a valid email address.';
-  const isPhoneValid = normalizedPhone.length >= 10;
-  const showPhoneValidation = phoneTouched && phoneNumber.length > 0;
-  const phoneValidationMessage = isPhoneValid ? '' : 'Enter a valid phone number.';
-  const passwordRequirements = [
-    { label: 'At least 8 characters', met: password.length >= 8 },
-    { label: 'One uppercase letter', met: /[A-Z]/.test(password) },
-    { label: 'One lowercase letter', met: /[a-z]/.test(password) },
-    { label: 'One number', met: /\d/.test(password) },
-    { label: 'One special character', met: /[^A-Za-z0-9]/.test(password) },
-  ];
-  const isPasswordValid = passwordRequirements.every((requirement) => requirement.met);
-  const showPasswordValidation = password.length > 0;
-  const passwordValidationMessage = isPasswordValid
-    ? ''
-    : 'Password does not meet the required strength.';
-  const isConfirmPasswordValid = confirmPassword.length > 0 && confirmPassword === password;
-  const showConfirmPasswordValidation = confirmPassword.length > 0;
-  const confirmPasswordValidationMessage = isConfirmPasswordValid ? '' : 'Passwords do not match.';
+  const isTermsValid = acceptedTerms;
+  const showTermsValidation = termsTouched;
 
-  const isPhaseOneValid = isEmailValid && isPhoneValid && isPasswordValid && isConfirmPasswordValid;
   const isPhaseTwoValid =
     isFirstNameValid && isLastNameValid && isDateOfBirthValid && isZipCodeValid && isTermsValid;
 
+  // --- Terms modal handlers ---
   const closeTermsModal = () => setIsTermsModalOpen(false);
   const acceptTermsFromModal = () => {
     setAcceptedTerms(true);

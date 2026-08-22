@@ -56,6 +56,26 @@ export function TermsAgreementModal({ isOpen, onClose, onAccept }: TermsAgreemen
             dictum, non euismod eros volutpat. Praesent posuere pretium quam, et varius libero
             volutpat in.
           </p>
+          <p>
+            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Fusce vehicula dictum mi, a
+            facilisis nulla. Integer non turpis ac justo tincidunt tincidunt. Lorem ipsum dolor sit
+            amet, consectetur adipiscing elit. Sed non interdum urna, sed imperdiet sapien. Proin
+            vel sem quis lectus tincidunt interdum et at odio. Lorem ipsum dolor sit amet,
+            consectetur adipiscing elit. Integer posuere nisi vitae ante dictum, non euismod eros
+            volutpat. Praesent posuere pretium quam, et varius libero volutpat in. Lorem ipsum dolor
+            sit amet, consectetur adipiscing elit. Fusce vehicula dictum mi, a facilisis nulla.
+            Integer non turpis ac justo tincidunt tincidunt.
+          </p>
+          <p>
+            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Fusce vehicula dictum mi, a
+            facilisis nulla. Integer non turpis ac justo tincidunt tincidunt. Lorem ipsum dolor sit
+            amet, consectetur adipiscing elit. Sed non interdum urna, sed imperdiet sapien. Proin
+            vel sem quis lectus tincidunt interdum et at odio. Lorem ipsum dolor sit amet,
+            consectetur adipiscing elit. Integer posuere nisi vitae ante dictum, non euismod eros
+            volutpat. Praesent posuere pretium quam, et varius libero volutpat in. Lorem ipsum dolor
+            sit amet, consectetur adipiscing elit. Fusce vehicula dictum mi, a facilisis nulla.
+            Integer non turpis ac justo tincidunt tincidunt.
+          </p>
         </div>
         <div className="signup-terms-modal-actions">
           <button
