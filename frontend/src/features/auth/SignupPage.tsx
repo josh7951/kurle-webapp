@@ -1,5 +1,7 @@
 import { Link } from 'react-router';
 
+import { BrandLogo } from '../shared/BrandLogo';
+
 const roles = [
   {
     title: 'Client',
@@ -26,7 +28,7 @@ export function SignupPage() {
         <Link className="signup-back-link" to="/" aria-label="Back to home">
           <span aria-hidden="true">&larr;</span> Back
         </Link>
-        <p className="signup-kicker">KURLE UNIVERSITY</p>
+        <BrandLogo className="signup-brand" imageClassName="signup-brand-image" />
       </div>
 
       <header className="signup-intro">

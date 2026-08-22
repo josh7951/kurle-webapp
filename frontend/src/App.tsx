@@ -1,8 +1,9 @@
 import { BrowserRouter, Route, Routes } from 'react-router';
 
 import { LandingPage } from './features/landing/LandingPage';
-import { SignupFlowPage } from './features/auth/SignupFlowPage';
+import { ClientSignupFlowPage } from './features/auth/ClientSignupFlowPage';
 import { SignupPage } from './features/auth/SignupPage';
+import { StylistSignupFlowPage } from './features/auth/StylistSignupFlowPage';
 
 function App() {
   return (
@@ -11,8 +12,8 @@ function App() {
         {/* Public */}
         <Route path="/" element={<LandingPage />} />
         <Route path="/signup" element={<SignupPage />} />
-        <Route path="/signup/client" element={<SignupFlowPage />} />
-        <Route path="/signup/stylist" element={<SignupFlowPage />} />
+        <Route path="/signup/client" element={<ClientSignupFlowPage />} />
+        <Route path="/signup/stylist" element={<StylistSignupFlowPage />} />
       </Routes>
     </BrowserRouter>
   );

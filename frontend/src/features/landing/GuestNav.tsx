@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-import kurleLogo from '../../assets/logos/k-logo-blue-cream.png';
+import { BrandLogo } from '../shared/BrandLogo';
 
 // Placeholder anchors until dedicated marketing sections/pages exist.
 const NAV_LINKS = [
@@ -48,9 +48,13 @@ export function GuestNav() {
       ref={navRef}
     >
       <div className="guest-nav-inner">
-        <a className="guest-nav-brand" href="/" aria-label="Kurle University home">
-          <img src={kurleLogo} alt="" />
-        </a>
+        <BrandLogo
+          className="guest-nav-brand"
+          imageClassName="guest-nav-brand-image"
+          to="/"
+          ariaLabel="Kurle University home"
+          alt="Kurle University Logo"
+        />
 
         <button
           type="button"
