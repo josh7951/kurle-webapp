@@ -44,20 +44,25 @@ export function TermsAgreementModal({ isOpen, onClose, onAccept }: TermsAgreemen
         <h2 id="signup-terms-title">Terms and Agreement</h2>
         <div className="signup-terms-modal-body">
           <p>
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Curabitur finibus, nibh et pulvinar volutpat,
-            eros mauris gravida quam, ut iaculis sem massa vel mauris.
+            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Curabitur finibus, nibh et
+            pulvinar volutpat, eros mauris gravida quam, ut iaculis sem massa vel mauris.
           </p>
           <p>
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed non interdum urna, sed imperdiet sapien.
-            Proin vel sem quis lectus tincidunt interdum et at odio.
+            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed non interdum urna, sed
+            imperdiet sapien. Proin vel sem quis lectus tincidunt interdum et at odio.
           </p>
           <p>
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere nisi vitae ante dictum, non
-            euismod eros volutpat. Praesent posuere pretium quam, et varius libero volutpat in.
+            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere nisi vitae ante
+            dictum, non euismod eros volutpat. Praesent posuere pretium quam, et varius libero
+            volutpat in.
           </p>
         </div>
         <div className="signup-terms-modal-actions">
-          <button type="button" className="signup-terms-modal-button is-secondary" onClick={onClose}>
+          <button
+            type="button"
+            className="signup-terms-modal-button is-secondary"
+            onClick={onClose}
+          >
             Close
           </button>
           <button type="button" className="signup-terms-modal-button is-primary" onClick={onAccept}>

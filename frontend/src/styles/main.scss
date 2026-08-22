@@ -1115,7 +1115,13 @@ body {
   font-size: 1.8rem;
   font-weight: 700;
   line-height: 1;
-  background: conic-gradient(from 200deg, #ea4335 0 28%, #fbbc05 28% 53%, #34a853 53% 77%, #4285f4 77% 100%);
+  background: conic-gradient(
+    from 200deg,
+    #ea4335 0 28%,
+    #fbbc05 28% 53%,
+    #34a853 53% 77%,
+    #4285f4 77% 100%
+  );
   color: transparent;
   background-clip: text;
   -webkit-background-clip: text;
