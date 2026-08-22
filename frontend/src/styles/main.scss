@@ -20,6 +20,23 @@
 
 html {
   scroll-behavior: smooth;
+
+  @media (prefers-reduced-motion: reduce) {
+    scroll-behavior: auto;
+  }
+}
+
+// Visible to assistive tech only.
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 // Hide scrollbars everywhere (content remains fully scrollable) for a
@@ -440,37 +457,67 @@ body {
   }
 }
 
-// --- Signup role selection ---------------------------------------------------
+// --- Signup: shared shell ----------------------------------------------------
+// Both signup surfaces (role selection and the wizards) read their gutter,
+// shell width and colours from these tokens, so the two routes line up edge to
+// edge instead of drifting apart.
 .signup-page,
 .signup-flow-page {
+  --signup-gutter: clamp(1rem, 3vw, 2.5rem);
+  --signup-shell-max: 76rem;
+  --signup-form-max: 30rem;
+  // 44px: smallest comfortable touch target on a phone.
+  --signup-tap: 2.75rem;
+
+  --signup-ink: #29221c;
+  --signup-cream: #fffdf2;
+  --signup-butter: #fff8de;
+  --signup-lemon: #fff7a6;
+  --signup-orange: #e45735;
+  --signup-blue: #748ec8;
+  --signup-ok: #22c55e;
+  --signup-ok-soft: #86efac;
+  --signup-error: #ef4444;
+  --signup-error-soft: #fecaca;
+
   min-height: 100svh;
-  padding: clamp(1rem, 3vw, 2.5rem);
+  padding: var(--signup-gutter);
+  padding-bottom: calc(var(--signup-gutter) + env(safe-area-inset-bottom, 0px));
   background: #fffda3;
-  color: #29221c;
+  color: var(--signup-ink);
 }
 
+.signup-flow-page {
+  display: grid;
+  align-items: start;
+  justify-items: center;
+}
+
+// The client wizard sits directly on the blue page rather than on the paper
+// card, so its column shares the page gutter with the role-selection board.
 .signup-flow-client {
-  background: #748ec8;
-}
+  background: var(--signup-blue);
+  color: var(--signup-cream);
 
-.signup-flow-client .signup-flow-panel {
-  width: min(100%, 22rem);
-  padding: 0.25rem 0.5rem 0.75rem;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  color: #fffdf2;
+  .signup-flow-panel {
+    width: min(100%, var(--signup-form-max));
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    color: inherit;
+  }
 
   .signup-page-header {
-    margin: 0 auto 1rem;
+    margin-bottom: 1rem;
   }
 
   .signup-back-link {
-    color: #fffdf2;
+    color: var(--signup-cream);
 
     &:hover,
     &:focus-visible {
-      color: #fff7a6;
+      color: var(--signup-lemon);
     }
   }
 
@@ -479,16 +526,20 @@ body {
   }
 }
 
+// --- Signup: client wizard ---------------------------------------------------
 .signup-client-title {
   margin-top: 0.5rem;
-  color: #fffdf2;
+  color: var(--signup-cream);
+  font-size: clamp(2rem, 6vw, 4rem);
+  line-height: 1;
   text-align: center;
+  text-wrap: balance;
 }
 
 .signup-client-subtitle {
   margin: 0.65rem 0 0;
-  color: #fffdf2;
-  font-size: 1.8rem;
+  color: var(--signup-cream);
+  font-size: clamp(1.25rem, 4.5vw, 1.8rem);
   font-weight: 700;
   text-align: center;
 }
@@ -507,19 +558,19 @@ body {
   width: 1.6rem;
   height: 1.6rem;
   border-radius: 999px;
-  background: #fff8de;
-  color: #748ec8;
+  background: var(--signup-butter);
+  color: var(--signup-blue);
   font-size: 0.9rem;
   font-weight: 700;
 
   &.is-active {
-    background: #e45735;
-    color: #fffdf2;
+    background: var(--signup-orange);
+    color: var(--signup-cream);
   }
 
   &.is-complete {
-    background: #fff8de;
-    color: #e45735;
+    background: var(--signup-butter);
+    color: var(--signup-orange);
   }
 }
 
@@ -538,7 +589,7 @@ body {
 }
 
 .signup-field-label {
-  color: rgba(255, 253, 242, 0.94);
+  color: rgb(255 253 242 / 94%);
   font-size: 0.74rem;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -547,7 +598,7 @@ body {
 
 .signup-field-helper-text {
   margin: -0.1rem 0 0.15rem;
-  color: rgba(255, 253, 242, 0.88);
+  color: rgb(255 253 242 / 88%);
   font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.02em;
@@ -562,7 +613,7 @@ body {
   top: 50%;
   left: 1rem;
   transform: translateY(-50%);
-  color: #fffdf2;
+  color: var(--signup-cream);
   opacity: 0.9;
   pointer-events: none;
 }
@@ -572,43 +623,70 @@ body {
   top: 50%;
   right: 1rem;
   transform: translateY(-50%);
+  font-size: 1.15rem;
+  line-height: 1;
   pointer-events: none;
 
   &.is-valid {
-    color: #22c55e;
+    color: var(--signup-ok);
   }
 
   &.is-invalid {
-    color: #ef4444;
+    color: var(--signup-error);
   }
+}
+
+// The native date picker owns the right edge of its input, so the tick/cross
+// would collide with it.
+.signup-input-with-icon:has(input[type='date']) .signup-status-icon {
+  display: none;
 }
 
 .signup-phase-input {
   width: 100%;
+  min-height: var(--signup-tap);
   padding: 0.8rem 1.25rem;
-  border: 2px solid #fffdf2;
+  border: 2px solid var(--signup-cream);
   border-radius: 999px;
   background: transparent;
-  color: #fffdf2;
+  color: var(--signup-cream);
   font: inherit;
-  font-size: 1.35rem;
+  // Keep at/above 1rem: iOS Safari auto-zooms into inputs under 16px.
+  font-size: clamp(1.05rem, 3.6vw, 1.35rem);
   font-weight: 600;
 
   &::placeholder {
-    color: rgba(255, 253, 242, 0.88);
+    color: rgb(255 253 242 / 78%);
   }
 
   &:focus-visible {
-    outline: 2px solid #fff7a6;
-    outline-offset: 1px;
+    outline: 3px solid var(--signup-lemon);
+    outline-offset: 2px;
   }
 
   &.is-valid {
-    border-color: #22c55e;
+    border-color: var(--signup-ok);
   }
 
   &.is-invalid {
-    border-color: #ef4444;
+    border-color: var(--signup-error);
+  }
+
+  // Chrome/Safari paint autofilled inputs opaque white, which is unreadable on
+  // the blue panel; repaint them with the panel colours instead.
+  &:autofill,
+  &:-webkit-autofill,
+  &:-webkit-autofill:hover,
+  &:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--signup-cream);
+    -webkit-box-shadow: 0 0 0 1000px var(--signup-blue) inset;
+    caret-color: var(--signup-cream);
+  }
+
+  // Native date UI defaults to dark-on-light and disappears against the blue.
+  &[type='date'] {
+    color-scheme: dark;
+    padding-right: 1.25rem;
   }
 }
 
@@ -623,12 +701,20 @@ body {
   font-weight: 700;
 
   &.is-valid {
-    color: #86efac;
+    color: var(--signup-ok-soft);
   }
 
   &.is-invalid {
-    color: #fecaca;
+    color: var(--signup-error-soft);
   }
+}
+
+.signup-form-error {
+  margin: 0;
+  color: var(--signup-error-soft);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-align: center;
 }
 
 .signup-password-checklist {
@@ -647,11 +733,11 @@ body {
   font-weight: 600;
 
   &.is-met {
-    color: #86efac;
+    color: var(--signup-ok-soft);
   }
 
   &.is-unmet {
-    color: #fecaca;
+    color: var(--signup-error-soft);
   }
 }
 
@@ -659,11 +745,11 @@ body {
   flex: 0 0 auto;
 
   &.is-met {
-    color: #22c55e;
+    color: var(--signup-ok);
   }
 
   &.is-unmet {
-    color: #ef4444;
+    color: var(--signup-error);
   }
 }
 
@@ -675,70 +761,98 @@ body {
 .signup-terms-label {
   display: flex;
   align-items: flex-start;
-  gap: 0.55rem;
-  color: rgba(255, 253, 242, 0.94);
-  font-size: 0.84rem;
+  gap: 0.6rem;
+  min-height: var(--signup-tap);
+  padding: 0.4rem 0;
+  color: rgb(255 253 242 / 94%);
+  font-size: 0.9rem;
   font-weight: 600;
+  line-height: 1.45;
+  cursor: pointer;
 
   input[type='checkbox'] {
-    width: 1rem;
-    height: 1rem;
+    flex: 0 0 auto;
+    width: 1.25rem;
+    height: 1.25rem;
     margin-top: 0.1rem;
-    accent-color: #e45735;
+    accent-color: var(--signup-orange);
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 3px solid var(--signup-lemon);
+      outline-offset: 2px;
+    }
   }
 
   .signup-terms-link {
     padding: 0;
     border: 0;
     background: transparent;
-    color: #fff7a6;
+    color: var(--signup-lemon);
     font: inherit;
     font-weight: 700;
     text-decoration: underline;
+    text-underline-offset: 0.16em;
     cursor: pointer;
 
     &:hover,
     &:focus-visible {
       color: #ffffff;
     }
+
+    &:focus-visible {
+      outline: 3px solid var(--signup-lemon);
+      outline-offset: 2px;
+      border-radius: 0.2rem;
+    }
   }
 }
 
+// --- Signup: terms modal -----------------------------------------------------
 .signup-terms-modal-backdrop {
   position: fixed;
   inset: 0;
   z-index: 60;
   display: grid;
   place-items: center;
-  padding: 1rem;
-  background: rgba(11, 12, 16, 0.58);
+  padding: clamp(0.75rem, 3vw, 1.5rem);
+  padding-bottom: calc(clamp(0.75rem, 3vw, 1.5rem) + env(safe-area-inset-bottom, 0px));
+  background: rgb(11 12 16 / 58%);
 }
 
 .signup-terms-modal {
   width: min(100%, 42rem);
   max-height: min(88svh, 48rem);
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   gap: 0.9rem;
-  padding: 1.2rem;
+  padding: clamp(1rem, 4vw, 1.5rem);
   border-radius: 1rem;
   background: #fffdf2;
   color: #29221c;
 
+  &:focus-visible {
+    outline: 3px solid #e45735;
+    outline-offset: 2px;
+  }
+
   h2 {
     margin: 0;
-    font-size: 1.3rem;
+    font-size: clamp(1.15rem, 4vw, 1.4rem);
     line-height: 1.2;
   }
 }
 
 .signup-terms-modal-body {
-  overflow: auto;
+  overflow-y: auto;
+  // Stops a flick inside the terms text from scrolling the page behind it.
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   display: grid;
   gap: 0.75rem;
-  background-color: #fff;
   padding: 0.9rem;
   border-radius: 0.6rem;
+  background-color: #fff;
 
   p {
     margin: 0;
@@ -749,17 +863,29 @@ body {
 
 .signup-terms-modal-actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 0.6rem;
 }
 
 .signup-terms-modal-button {
+  flex: 1 1 auto;
+  min-height: 2.75rem;
+  padding: 0.55rem 1.25rem;
   border: 0;
   border-radius: 999px;
-  padding: 0.55rem 1rem;
   font: inherit;
   font-weight: 700;
   cursor: pointer;
+
+  @media (min-width: 480px) {
+    flex: 0 0 auto;
+  }
+
+  &:focus-visible {
+    outline: 3px solid #29221c;
+    outline-offset: 2px;
+  }
 
   &.is-secondary {
     background: #ede7d5;
@@ -773,43 +899,42 @@ body {
 }
 
 @media (min-width: 1024px) {
-  .signup-flow-client .signup-flow-panel {
-    width: min(100%, 34rem);
-    padding: 1.1rem 2rem 1.75rem;
-  }
+  .signup-flow-client {
+    --signup-form-max: 34rem;
 
-  .signup-flow-client .signup-page-header {
-    margin-bottom: 1.35rem;
-  }
+    .signup-page-header {
+      margin-bottom: 1.35rem;
+    }
 
-  .signup-flow-client .signup-phase-indicator {
-    margin: 1.2rem 0 1.9rem;
-  }
+    .signup-phase-indicator {
+      margin: 1.2rem 0 1.9rem;
+    }
 
-  .signup-flow-client .signup-phase-form {
-    gap: 1.2rem;
-  }
+    .signup-phase-form {
+      gap: 1.2rem;
+    }
 
-  .signup-flow-client .signup-field {
-    gap: 0.45rem;
-  }
+    .signup-field {
+      gap: 0.45rem;
+    }
 
-  .signup-flow-client .signup-phase-input {
-    padding-top: 0.92rem;
-    padding-bottom: 0.92rem;
-    font-size: 1.2rem;
-  }
+    .signup-phase-input {
+      padding-block: 0.92rem;
+    }
 
-  .signup-flow-client .signup-flow-button {
-    margin-top: 1.9rem;
+    .signup-flow-button {
+      margin-top: 1.9rem;
+    }
   }
 }
 
+// --- Signup: page chrome -----------------------------------------------------
 .signup-page-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  max-width: 76rem;
+  gap: 1rem;
+  max-width: var(--signup-shell-max);
   margin: 0 auto clamp(1.5rem, 4vw, 3rem);
 }
 
@@ -824,26 +949,41 @@ body {
 }
 
 .signup-back-link {
-  color: #29221c;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  // Padding pulled back with a negative margin so the text stays optically
+  // flush with the shell edge while the tap target still reaches 44px.
+  min-height: var(--signup-tap);
+  margin-left: -0.5rem;
+  padding: 0 0.5rem;
+  border-radius: 0.5rem;
+  color: var(--signup-ink);
   font-size: 0.9rem;
   font-weight: 700;
   text-decoration: none;
 
   &:hover,
   &:focus-visible {
-    color: #e45735;
+    color: var(--signup-orange);
     text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 3px solid currentcolor;
+    outline-offset: 2px;
   }
 }
 
+// --- Signup: role selection --------------------------------------------------
 .signup-board {
   position: relative;
-  max-width: 76rem;
+  max-width: var(--signup-shell-max);
   margin: 0 auto;
   padding: clamp(1.5rem, 5vw, 3.5rem);
   border-radius: 1.5rem;
   background: #b9a27f;
-  box-shadow: 0.45rem 0.55rem 0 rgba(70, 51, 32, 0.28);
+  box-shadow: 0.45rem 0.55rem 0 rgb(70 51 32 / 28%);
 }
 
 .signup-board-clip {
@@ -877,11 +1017,14 @@ body {
   margin: 1rem 0 0;
   font-size: clamp(1.4rem, 3vw, 2.5rem);
   line-height: 1.05;
+  text-wrap: balance;
 }
 
+// auto-fit collapses the two cards to a single column once they can no longer
+// hold ~17rem each, which removes the need for a hard breakpoint.
 .signup-role-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
   gap: clamp(1rem, 3vw, 2rem);
 }
 
@@ -891,8 +1034,8 @@ body {
   min-width: 0;
   padding: clamp(1rem, 2vw, 1.5rem);
   border-radius: 1.1rem;
-  background: #fffdf2;
-  color: #29221c;
+  background: var(--signup-cream);
+  color: var(--signup-ink);
   text-decoration: none;
   transition:
     transform 150ms ease,
@@ -931,99 +1074,117 @@ body {
       height: 0.55rem;
       margin-right: 0.45rem;
       border-radius: 50%;
-      background: #e45735;
+      background: var(--signup-orange);
       content: '';
     }
   }
 
   &:hover,
   &:focus-visible {
-    color: #29221c;
+    color: var(--signup-ink);
     transform: translateY(-0.3rem);
-    box-shadow: 0 0.7rem 0 rgba(70, 51, 32, 0.2);
+    box-shadow: 0 0.7rem 0 rgb(70 51 32 / 20%);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--signup-orange);
+    outline-offset: 3px;
   }
 }
 
 .signup-role-cta {
   margin-top: auto;
-  color: #e45735;
+  color: var(--signup-orange);
   font-weight: 800;
   text-align: right;
 }
 
-.signup-flow-page {
-  display: grid;
-  justify-items: center;
-  align-items: start;
-}
-
+// --- Signup: stylist flow card -----------------------------------------------
 .signup-flow-panel {
   width: min(100%, 38rem);
+}
+
+.signup-flow-stylist .signup-flow-panel {
   padding: clamp(1.5rem, 6vw, 4rem);
   border-radius: 1.5rem;
-  background: #fffdf2;
-  box-shadow: 0.45rem 0.55rem 0 rgba(70, 51, 32, 0.28);
+  background: var(--signup-cream);
+  box-shadow: 0.45rem 0.55rem 0 rgb(70 51 32 / 28%);
 
-  .signup-brand {
-    margin: 2.5rem 0 1.5rem;
+  .signup-page-header {
+    margin-bottom: clamp(1.25rem, 3vw, 2rem);
   }
 
   h1 {
     margin: 0;
     font-size: clamp(2rem, 6vw, 4rem);
     line-height: 1;
+    text-wrap: balance;
   }
+}
 
-  > p:not(.signup-flow-eyebrow) {
-    font-size: 1.1rem;
-    line-height: 1.5;
-  }
+.signup-flow-lede {
+  margin: 0.85rem 0 0;
+  max-width: 34rem;
+  font-size: 1.1rem;
+  line-height: 1.5;
 }
 
 .signup-flow-eyebrow {
   margin-bottom: 0.75rem;
-  color: #e45735;
+  color: var(--signup-orange);
   font-size: 0.8rem;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
+// --- Signup: actions ---------------------------------------------------------
 .signup-flow-button {
   width: 100%;
+  min-height: var(--signup-tap);
   margin-top: 1.5rem;
   padding: 0.9rem 1.2rem;
-  border: 2px solid #fff7a6;
+  border: 2px solid var(--signup-lemon);
   border-radius: 999px;
-  background: #e45735;
-  color: #fffdf2;
+  background: var(--signup-orange);
+  color: var(--signup-cream);
   font: inherit;
+  font-size: 1rem;
   font-weight: 700;
-  box-shadow: 8px 8px 0 rgba(255, 247, 166, 0.9);
+  cursor: pointer;
+  box-shadow: 8px 8px 0 rgb(255 247 166 / 90%);
   transition:
     transform 150ms ease,
     box-shadow 150ms ease;
 
-  &:not(:disabled):hover,
-  &:not(:disabled):focus-visible {
-    transform: translate(2px, 2px);
-    box-shadow: 6px 6px 0 rgba(255, 247, 166, 0.9);
+  &:focus-visible {
+    outline: 3px solid var(--signup-cream);
+    outline-offset: 3px;
   }
 
-  &:disabled {
-    border-color: #fffdf2;
-    background: #fff8de;
-    color: #748ec8;
+  &:not(:disabled, [aria-disabled='true']):hover,
+  &:not(:disabled, [aria-disabled='true']):focus-visible {
+    transform: translate(2px, 2px);
+    box-shadow: 6px 6px 0 rgb(255 247 166 / 90%);
+  }
+
+  &:disabled,
+  &[aria-disabled='true'] {
+    border-color: var(--signup-cream);
+    background: var(--signup-butter);
+    color: var(--signup-blue);
     box-shadow: none;
     opacity: 1;
     cursor: not-allowed;
   }
 }
 
+// Primary action last in the DOM but ordered below the back link, so the
+// keyboard reaches "Back" first while the eye lands on "Create Account".
 .signup-flow-actions {
   display: grid;
   margin-top: 1.75rem;
-  gap: 1rem;
+  gap: clamp(0.9rem, 3vw, 1.35rem);
 
   .signup-flow-button {
     order: 2;
@@ -1034,10 +1195,15 @@ body {
 .signup-phase-back-link {
   order: 1;
   justify-self: start;
-  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--signup-tap);
+  margin-left: -0.5rem;
+  padding: 0 0.5rem;
   border: 0;
+  border-radius: 0.5rem;
   background: transparent;
-  color: rgba(255, 253, 242, 0.88);
+  color: rgb(255 253 242 / 88%);
   font: inherit;
   font-size: 0.9rem;
   font-weight: 600;
@@ -1049,30 +1215,24 @@ body {
   &:focus-visible {
     color: #ffffff;
   }
-}
 
-@media (max-width: 768px) {
-  .signup-flow-actions {
-    gap: 1.35rem;
+  &:focus-visible {
+    outline: 3px solid var(--signup-lemon);
+    outline-offset: 2px;
   }
 }
 
-@media (min-width: 769px) {
-  .signup-flow-actions {
-    gap: 0.9rem;
-  }
-}
-
+// --- Signup: social + login prompt -------------------------------------------
 .signup-social-section {
-  margin-top: 1.4rem;
   display: grid;
   justify-items: center;
   gap: 0.65rem;
+  margin-top: 1.4rem;
 }
 
 .signup-social-label {
   margin: 0;
-  color: rgba(255, 253, 242, 0.94);
+  color: rgb(255 253 242 / 94%);
   font-size: 1rem;
   font-weight: 600;
   letter-spacing: 0.02em;
@@ -1086,14 +1246,14 @@ body {
 }
 
 .signup-social-button {
-  width: 3.1rem;
-  height: 3.1rem;
-  border: 2px solid rgba(24, 35, 58, 0.78);
-  border-radius: 999px;
   display: inline-flex;
   justify-content: center;
   align-items: center;
-  background: #fffdf2;
+  width: 3.1rem;
+  height: 3.1rem;
+  border: 2px solid rgb(24 35 58 / 78%);
+  border-radius: 999px;
+  background: var(--signup-cream);
   color: #0f172a;
   cursor: pointer;
   transition:
@@ -1106,7 +1266,12 @@ body {
     background: #ffffff;
     color: #0f172a;
     transform: translateY(-1px);
-    box-shadow: 0 0.28rem 0.8rem rgba(9, 13, 20, 0.24);
+    box-shadow: 0 0.28rem 0.8rem rgb(9 13 20 / 24%);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--signup-lemon);
+    outline-offset: 3px;
   }
 }
 
@@ -1128,15 +1293,20 @@ body {
 }
 
 .signup-login-prompt {
-  margin: 1rem 0 0;
-  text-align: center;
-  color: rgba(255, 253, 242, 0.96);
-  font-size: 1.45rem;
+  margin: 1.25rem 0 0;
+  color: rgb(255 253 242 / 96%);
+  font-size: clamp(1rem, 3vw, 1.15rem);
   font-weight: 500;
+  text-align: center;
 }
 
 .signup-login-link {
-  color: #fffdf2;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--signup-tap);
+  padding: 0 0.25rem;
+  border-radius: 0.35rem;
+  color: var(--signup-cream);
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 0.18em;
@@ -1145,27 +1315,27 @@ body {
   &:focus-visible {
     color: #ffffff;
   }
-}
 
-@media (prefers-reduced-motion: reduce) {
-  .signup-flow-button {
-    transition: none;
-  }
-
-  .signup-social-button {
-    transition: none;
-  }
-}
-
-@media (max-width: 600px) {
-  .signup-role-grid {
-    grid-template-columns: 1fr;
+  &:focus-visible {
+    outline: 3px solid var(--signup-lemon);
+    outline-offset: 2px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .signup-flow-button,
+  .signup-social-button,
   .signup-role-card {
     transition: none;
+  }
+
+  .signup-flow-button:hover,
+  .signup-flow-button:focus-visible,
+  .signup-social-button:hover,
+  .signup-social-button:focus-visible,
+  .signup-role-card:hover,
+  .signup-role-card:focus-visible {
+    transform: none;
   }
 }
 

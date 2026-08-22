@@ -21,6 +21,7 @@ export default [
       ecmaVersion: 'latest',
       sourceType: 'module',
       globals: {
+        console: 'readonly',
         document: 'readonly',
         window: 'readonly',
         localStorage: 'readonly',
@@ -28,6 +29,7 @@ export default [
         KeyboardEvent: 'readonly',
         PointerEvent: 'readonly',
         Node: 'readonly',
+        HTMLDivElement: 'readonly',
         HTMLInputElement: 'readonly',
         HTMLElement: 'readonly',
       },
