@@ -9,7 +9,9 @@ namespace Backend.Application.Services
     using System.Buffers.Text;
     using System.Security.Cryptography;
     using System.Text;
+    using Backend.Application.DTOs;
     using Backend.Application.Interfaces;
+    using Backend.Domain.Constants;
     using Backend.Domain.Entities;
     using Backend.Domain.Enums;
     using Backend.Infrastructure.Persistence;
@@ -42,19 +44,26 @@ namespace Backend.Application.Services
         }
 
         /// <summary>
-        /// Creates a new customer account and dispatches an email verification token.
+        /// Creates a new client account together with its profile, and dispatches an email verification token.
         /// </summary>
-        /// <param name="email">The user email address.</param>
-        /// <param name="password">The plain-text password.</param>
+        /// <param name="dto">The validated registration payload.</param>
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <returns>The newly created user record.</returns>
-        /// <exception cref="InvalidOperationException">Thrown when the email is already registered.</exception>
-        public async Task<User> CreateUserAsync(string email, string password, CancellationToken cancellationToken = default)
+        /// <exception cref="InvalidOperationException">Thrown when the applicant is under age or the email is already registered.</exception>
+        public async Task<User> CreateClientAsync(ClientRegisterDto dto, CancellationToken cancellationToken = default)
         {
-            ArgumentException.ThrowIfNullOrWhiteSpace(email);
-            ArgumentException.ThrowIfNullOrWhiteSpace(password);
+            ArgumentNullException.ThrowIfNull(dto);
 
-            string trimmedEmail = email.Trim();
+            DateOnly dateOfBirth = dto.DateOfBirth!.Value;
+            DateOnly latestAllowedBirthDate = DateOnly.FromDateTime(DateTime.UtcNow).AddYears(-UserConstraints.MinimumAgeYears);
+
+            // Re-checked here because the browser rule is bypassable and DataAnnotations cannot express it.
+            if (dateOfBirth > latestAllowedBirthDate)
+            {
+                throw new InvalidOperationException($"You must be at least {UserConstraints.MinimumAgeYears} years old to register.");
+            }
+
+            string trimmedEmail = dto.Email.Trim();
             string normalizedEmail = trimmedEmail.ToUpperInvariant();
 
             bool exists = await this.db.Users
@@ -65,20 +74,34 @@ namespace Backend.Application.Services
                 throw new InvalidOperationException("Email is already registered.");
             }
 
-            string hash = this.passwordHasher.Hash(password);
+            string firstName = dto.FirstName.Trim();
 
             User user = new User
             {
                 Email = trimmedEmail,
                 NormalizedEmail = normalizedEmail,
-                PasswordHash = hash,
+                PasswordHash = this.passwordHasher.Hash(dto.Password),
+                FirstName = firstName,
+                LastName = dto.LastName.Trim(),
+                DateOfBirth = dateOfBirth,
+                TermsAcceptedAt = DateTime.UtcNow,
                 Role = UserRole.Client,
             };
 
+            // User.Id is assigned in-memory by the entity initializer, so the FK is known before saving.
+            ClientProfile profile = new ClientProfile
+            {
+                UserId = user.Id,
+                DisplayName = firstName,
+                PhoneNumber = dto.PhoneNumber.Trim(),
+                ZipCode = dto.ZipCode.Trim(),
+            };
+
             _ = await this.db.Users.AddAsync(user, cancellationToken).ConfigureAwait(false);
+            _ = await this.db.ClientProfiles.AddAsync(profile, cancellationToken).ConfigureAwait(false);
             string rawToken = await this.IssueEmailVerificationTokenAsync(user, cancellationToken).ConfigureAwait(false);
 
-            // The account and its token commit together so a user can never exist without a way to verify.
+            // Account, profile, and token commit together so a client can never exist half-registered.
             _ = await this.db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
             await this.emailSender.SendEmailVerificationAsync(user.Email, rawToken, cancellationToken).ConfigureAwait(false);

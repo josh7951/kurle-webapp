@@ -1,5 +1,6 @@
 namespace Backend.Tests;
 
+using Backend.Application.DTOs;
 using Backend.Application.Interfaces;
 using Backend.Application.Services;
 using Backend.Domain.Entities;
@@ -16,7 +17,7 @@ public class EmailVerificationTests
         RecordingEmailSender sender = new();
         UserService service = new(db, new FakePasswordHasher(), sender);
 
-        User user = await service.CreateUserAsync("new@example.com", "password123");
+        User user = await service.CreateClientAsync(NewClient("new@example.com"));
 
         Assert.Null(user.EmailVerifiedAt);
         Assert.Single(sender.SentTokens);
@@ -36,7 +37,7 @@ public class EmailVerificationTests
         RecordingEmailSender sender = new();
         UserService service = new(db, new FakePasswordHasher(), sender);
 
-        User user = await service.CreateUserAsync("verify@example.com", "password123");
+        User user = await service.CreateClientAsync(NewClient("verify@example.com"));
 
         bool verified = await service.VerifyEmailAsync(sender.SentTokens[0]);
 
@@ -52,7 +53,7 @@ public class EmailVerificationTests
         RecordingEmailSender sender = new();
         UserService service = new(db, new FakePasswordHasher(), sender);
 
-        _ = await service.CreateUserAsync("replay@example.com", "password123");
+        _ = await service.CreateClientAsync(NewClient("replay@example.com"));
         string rawToken = sender.SentTokens[0];
 
         Assert.True(await service.VerifyEmailAsync(rawToken));
@@ -66,7 +67,7 @@ public class EmailVerificationTests
         RecordingEmailSender sender = new();
         UserService service = new(db, new FakePasswordHasher(), sender);
 
-        User user = await service.CreateUserAsync("expired@example.com", "password123");
+        User user = await service.CreateClientAsync(NewClient("expired@example.com"));
 
         UserSecurityToken token = await db.UserSecurityTokens.SingleAsync();
         token.ExpiresAt = DateTime.UtcNow.AddMinutes(-1);
@@ -92,7 +93,7 @@ public class EmailVerificationTests
         RecordingEmailSender sender = new();
         UserService service = new(db, new FakePasswordHasher(), sender);
 
-        _ = await service.CreateUserAsync("resend@example.com", "password123");
+        _ = await service.CreateClientAsync(NewClient("resend@example.com"));
         string firstToken = sender.SentTokens[0];
 
         await service.ResendEmailVerificationAsync("resend@example.com");
@@ -114,7 +115,7 @@ public class EmailVerificationTests
         await service.ResendEmailVerificationAsync("nobody@example.com");
         Assert.Empty(sender.SentTokens);
 
-        _ = await service.CreateUserAsync("done@example.com", "password123");
+        _ = await service.CreateClientAsync(NewClient("done@example.com"));
         Assert.True(await service.VerifyEmailAsync(sender.SentTokens[0]));
 
         await service.ResendEmailVerificationAsync("done@example.com");
@@ -128,11 +129,56 @@ public class EmailVerificationTests
         RecordingEmailSender sender = new();
         UserService service = new(db, new FakePasswordHasher(), sender);
 
-        _ = await service.CreateUserAsync("Casing@Example.com", "password123");
+        _ = await service.CreateClientAsync(NewClient("Casing@Example.com"));
 
         await service.ResendEmailVerificationAsync("casing@example.COM");
 
         Assert.Equal(2, sender.SentTokens.Count);
+    }
+
+    [Fact]
+    public async Task CreateClient_ShouldCreateProfileInTheSameTransaction()
+    {
+        using AppDbContext db = CreateContext();
+        UserService service = new(db, new FakePasswordHasher(), new RecordingEmailSender());
+
+        User user = await service.CreateClientAsync(NewClient("profile@example.com"));
+
+        ClientProfile profile = await db.ClientProfiles.SingleAsync();
+        Assert.Equal(user.Id, profile.UserId);
+        Assert.Equal("Test", profile.DisplayName);
+        Assert.Equal("5551234567", profile.PhoneNumber);
+        Assert.Equal("12345", profile.ZipCode);
+        Assert.Equal(UserRole.Client, user.Role);
+        Assert.NotNull(user.TermsAcceptedAt);
+    }
+
+    [Fact]
+    public async Task CreateClient_ShouldRejectApplicantsUnderEighteen()
+    {
+        using AppDbContext db = CreateContext();
+        UserService service = new(db, new FakePasswordHasher(), new RecordingEmailSender());
+
+        DateOnly seventeenToday = DateOnly.FromDateTime(DateTime.UtcNow).AddYears(-17);
+
+        _ = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => service.CreateClientAsync(NewClient("minor@example.com", seventeenToday)));
+
+        Assert.Empty(db.Users);
+        Assert.Empty(db.ClientProfiles);
+    }
+
+    [Fact]
+    public async Task CreateClient_ShouldAcceptApplicantOnTheirEighteenthBirthday()
+    {
+        using AppDbContext db = CreateContext();
+        UserService service = new(db, new FakePasswordHasher(), new RecordingEmailSender());
+
+        DateOnly eighteenToday = DateOnly.FromDateTime(DateTime.UtcNow).AddYears(-18);
+
+        User user = await service.CreateClientAsync(NewClient("birthday@example.com", eighteenToday));
+
+        Assert.Equal(eighteenToday, user.DateOfBirth);
     }
 
     private static AppDbContext CreateContext()
@@ -143,6 +189,18 @@ public class EmailVerificationTests
 
         return new AppDbContext(options);
     }
+
+    private static ClientRegisterDto NewClient(string email, DateOnly? dateOfBirth = null) => new()
+    {
+        Email = email,
+        Password = "Passw0rd!23",
+        FirstName = "Test",
+        LastName = "Client",
+        DateOfBirth = dateOfBirth ?? new DateOnly(1995, 6, 15),
+        AcceptedTerms = true,
+        PhoneNumber = "5551234567",
+        ZipCode = "12345",
+    };
 
     private sealed class RecordingEmailSender : IEmailSender
     {

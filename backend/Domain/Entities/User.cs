@@ -44,6 +44,11 @@ public sealed class User
     public string LastName { get; set; } = string.Empty;
 
     /// <summary>
+    /// Gets or sets the date of birth of the user.
+    /// </summary>
+    public DateOnly? DateOfBirth { get; set; }
+
+    /// <summary>
     /// Gets or sets the role of the user in the application.
     /// </summary>
     public UserRole Role { get; set; } = UserRole.Client;
@@ -52,6 +57,11 @@ public sealed class User
     /// Gets or sets a value indicating whether the account is active; disabled accounts are suspended without deleting their history.
     /// </summary>
     public bool IsActive { get; set; } = true;
+
+    /// <summary>
+    /// Gets or sets the date and time when the user accepted the terms of service during account creation.
+    /// </summary>
+    public DateTime? TermsAcceptedAt { get; set; }
 
     /// <summary>
     /// Gets or sets the date and time when the user confirmed ownership of <see cref="Email"/>, or <see langword="null"/> when unverified.

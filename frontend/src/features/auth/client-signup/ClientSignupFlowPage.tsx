@@ -9,6 +9,7 @@ import { TermsAgreementModal } from '../components/TermsAgreementModal';
 import { CredentialsPhaseForm } from './CredentialsPhaseForm';
 import { PersonalDetailsPhaseForm } from './PersonalDetailsPhaseForm';
 import { useClientSignupForm, type ClientSignupValues } from './useClientSignupForm';
+import { ClientSignupApiError, registerClient } from './clientSignupApi';
 
 const TOTAL_PHASES = 2;
 
@@ -22,6 +23,10 @@ const TOTAL_PHASES = 2;
 export function ClientSignupFlowPage() {
   const form = useClientSignupForm();
   const [isTermsModalOpen, setIsTermsModalOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [signupError, setSignupError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
+  const [isSignupComplete, setIsSignupComplete] = useState(false);
   // Suppressed on first paint so the page does not steal focus on load.
   const [shouldAutoFocusPhase, setShouldAutoFocusPhase] = useState(false);
 
@@ -44,18 +49,56 @@ export function ClientSignupFlowPage() {
     form.goToCredentialsPhase();
   };
 
-  const createAccount = () => {
+  const createAccount = async () => {
     const values: ClientSignupValues | null = form.submitDetailsPhase();
 
     if (!values) {
       return;
     }
 
-    // TODO: POST `values` to the registration endpoint once the API is wired up.
-    console.info('Client signup payload ready', values);
+    setIsSubmitting(true);
+    setSignupError(null);
+    setFieldErrors({});
+
+    try {
+      await registerClient(values);
+      setIsSignupComplete(true);
+    } catch (error) {
+      if (error instanceof ClientSignupApiError) {
+        setSignupError(error.message);
+        setFieldErrors(error.fieldErrors);
+      } else {
+        setSignupError('We could not create your account. Please try again.');
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const phaseLabel = form.phase === 1 ? 'User Credentials' : 'User Details';
+
+  if (isSignupComplete) {
+    return (
+      <main
+        className="signup-flow-page signup-flow-client"
+        aria-labelledby="signup-complete-heading"
+      >
+        <div className="signup-flow-panel signup-complete-panel">
+          <BrandLogo className="signup-brand" imageClassName="signup-brand-image" />
+          <h1 id="signup-complete-heading" className="signup-client-title">
+            Check your email
+          </h1>
+          <p className="signup-client-subtitle">
+            Your account was created. Follow the verification link we sent to your email before
+            signing in.
+          </p>
+          <Link className="signup-flow-button signup-complete-link" to="/login">
+            Continue to login
+          </Link>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="signup-flow-page signup-flow-client" aria-labelledby="signup-flow-heading">
@@ -95,6 +138,9 @@ export function ClientSignupFlowPage() {
             onOpenTerms={() => setIsTermsModalOpen(true)}
             onBack={backToCredentials}
             onSubmit={createAccount}
+            isSubmitting={isSubmitting}
+            signupError={signupError}
+            fieldErrors={fieldErrors}
           />
         )}
 

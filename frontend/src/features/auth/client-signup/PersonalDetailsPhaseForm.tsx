@@ -10,7 +10,10 @@ type PersonalDetailsPhaseFormProps = {
   autoFocusFirstField: boolean;
   onOpenTerms: () => void;
   onBack: () => void;
-  onSubmit: () => void;
+  onSubmit: () => void | Promise<void>;
+  isSubmitting: boolean;
+  signupError: string | null;
+  fieldErrors: Record<string, string[]>;
 };
 
 /** Phase 2 of the client wizard: profile details and the terms agreement. */
@@ -20,6 +23,9 @@ export function PersonalDetailsPhaseForm({
   onOpenTerms,
   onBack,
   onSubmit,
+  isSubmitting,
+  signupError,
+  fieldErrors,
 }: PersonalDetailsPhaseFormProps) {
   const { fields, validation, terms, dateOfBirthBounds, isDetailsPhaseValid, hasFailedSubmit } =
     form;
@@ -48,6 +54,7 @@ export function PersonalDetailsPhaseForm({
         showValidation={fields.firstName.touched}
         isValid={validation.firstName.isValid}
         validationMessage={validation.firstName.message}
+        helperText={fieldErrors.FirstName?.[0]}
         autoFocus={autoFocusFirstField}
         required
       />
@@ -64,6 +71,7 @@ export function PersonalDetailsPhaseForm({
         showValidation={fields.lastName.touched}
         isValid={validation.lastName.isValid}
         validationMessage={validation.lastName.message}
+        helperText={fieldErrors.LastName?.[0]}
         required
       />
       <AuthSignupField
@@ -78,7 +86,7 @@ export function PersonalDetailsPhaseForm({
         showValidation={fields.dateOfBirth.touched}
         isValid={validation.dateOfBirth.isValid}
         validationMessage={validation.dateOfBirth.message}
-        helperText="Must be 18+ to create an account"
+        helperText={fieldErrors.DateOfBirth?.[0] ?? 'Must be 18+ to create an account'}
         min={dateOfBirthBounds.min}
         max={dateOfBirthBounds.max}
         required
@@ -98,7 +106,10 @@ export function PersonalDetailsPhaseForm({
         showValidation={fields.zipCode.touched}
         isValid={validation.zipCode.isValid}
         validationMessage={validation.zipCode.message}
-        helperText="Enter your primary ZIP code so we can recommend stylists near you."
+        helperText={
+          fieldErrors.ZipCode?.[0] ??
+          'Enter your primary ZIP code so we can recommend stylists near you.'
+        }
         required
       />
 
@@ -138,12 +149,18 @@ export function PersonalDetailsPhaseForm({
         </p>
       ) : null}
 
+      {signupError ? (
+        <p className="signup-form-error" role="alert">
+          {signupError}
+        </p>
+      ) : null}
+
       <div className="signup-flow-actions">
         <button className="signup-phase-back-link" type="button" onClick={onBack}>
           &larr; Back to User Credentials
         </button>
-        <button className="signup-flow-button" type="submit" aria-disabled={!isDetailsPhaseValid}>
-          Create Account
+        <button className="signup-flow-button" type="submit" disabled={isSubmitting}>
+          {isSubmitting ? 'Creating Account...' : 'Create Account'}
         </button>
       </div>
     </form>

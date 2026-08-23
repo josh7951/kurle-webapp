@@ -6,6 +6,7 @@
 
 namespace Backend.Infrastructure.Persistence.Configurations
 {
+    using Backend.Domain.Constants;
     using Backend.Domain.Entities;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -26,11 +27,11 @@ namespace Backend.Infrastructure.Persistence.Configurations
             _ = builder.HasKey(u => u.Id);
             _ = builder.HasIndex(u => u.NormalizedEmail).IsUnique();
 
-            _ = builder.Property(u => u.Email).IsRequired().HasMaxLength(255);
-            _ = builder.Property(u => u.NormalizedEmail).IsRequired().HasMaxLength(255);
+            _ = builder.Property(u => u.Email).IsRequired().HasMaxLength(UserConstraints.EmailMaxLength);
+            _ = builder.Property(u => u.NormalizedEmail).IsRequired().HasMaxLength(UserConstraints.EmailMaxLength);
             _ = builder.Property(u => u.PasswordHash).IsRequired();
-            _ = builder.Property(u => u.FirstName).IsRequired().HasMaxLength(100);
-            _ = builder.Property(u => u.LastName).IsRequired().HasMaxLength(100);
+            _ = builder.Property(u => u.FirstName).IsRequired().HasMaxLength(UserConstraints.NameMaxLength);
+            _ = builder.Property(u => u.LastName).IsRequired().HasMaxLength(UserConstraints.NameMaxLength);
             _ = builder.Property(u => u.Role).HasConversion<string>().IsRequired();
             _ = builder.Property(u => u.CreatedAt).IsRequired();
             _ = builder.Property(u => u.UpdatedAt).IsRequired();

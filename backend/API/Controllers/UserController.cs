@@ -32,18 +32,18 @@ namespace Backend.API.Controllers
         }
 
         /// <summary>
-        /// Registers a new user account.
+        /// Registers a new client account.
         /// </summary>
-        /// <param name="dto">Registration payload containing email and password.</param>
+        /// <param name="dto">Registration payload containing account and client profile fields.</param>
         /// <returns>The created user.</returns>
-        [HttpPost]
-        public async Task<IActionResult> Register(UserRegisterDto dto)
+        [HttpPost("client")]
+        public async Task<IActionResult> RegisterClient(ClientRegisterDto dto)
         {
             ArgumentNullException.ThrowIfNull(dto);
 
             try
             {
-                User user = await this.service.CreateUserAsync(dto.Email, dto.Password, this.HttpContext.RequestAborted).ConfigureAwait(false);
+                User user = await this.service.CreateClientAsync(dto, this.HttpContext.RequestAborted).ConfigureAwait(false);
                 return this.Ok(UserResponseDto.FromEntity(user));
             }
             catch (InvalidOperationException ex)
