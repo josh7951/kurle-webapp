@@ -27,7 +27,24 @@ builder.Services.AddDbContextPool<Backend.Infrastructure.Persistence.AppDbContex
         builder.Configuration.GetConnectionString("DefaultConnection")));
 
 builder.Services.AddSingleton<Backend.Application.Interfaces.IPasswordHasher, Backend.Infrastructure.Security.BCryptPasswordHasher>();
+builder.Services.AddScoped<Backend.Application.Interfaces.IEmailSender, Backend.Infrastructure.Email.LoggingEmailSender>();
 builder.Services.AddScoped<Backend.Application.Services.UserService>();
+
+// Verification endpoints are unauthenticated and touch account state, so they are throttled per client IP.
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+    _ = options.AddPolicy("EmailVerification", httpContext =>
+        System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(
+            httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 5,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0,
+            }));
+});
 
 WebApplication app = builder.Build();
 
@@ -40,6 +57,8 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 
 app.UseCors("AllowLocalhostFrontend");
+
+app.UseRateLimiter();
 
 app.MapControllers();
 

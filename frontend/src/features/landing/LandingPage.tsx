@@ -10,30 +10,45 @@ export function LandingPage() {
   return (
     <>
       <GuestNav />
-      <section className="hero landing-hero is-fullheight" aria-labelledby="landing-heading">
+      <main id="main-content" className="hero landing-hero is-fullheight">
         <div className="hero-body">
           <div className="container landing-shell is-flex is-flex-direction-column is-align-items-center">
             <img
               className="landing-network"
               src={kurleNetworkText}
               alt="The Beauty Network Built for Textured Hair"
+              width={1895}
+              height={118}
+              fetchPriority="high"
+              decoding="async"
             />
-            <img className="landing-brandname" src={kurleBlueTextFull} alt="Kurle University" />
+            <img
+              className="landing-brandname"
+              src={kurleBlueTextFull}
+              alt="Kurle University"
+              width={2254}
+              height={171}
+              fetchPriority="high"
+              decoding="async"
+            />
             <div className="landing-content is-flex">
               <img
                 className="landing-marketing-image"
                 src={kurleMarketingPhoto}
                 alt="Four people representing the Kurle University community"
+                width={1667}
+                height={2103}
+                decoding="async"
               />
               <div className="landing-copy is-flex is-flex-direction-column">
                 <h1 id="landing-heading" className="has-text-weight-semibold">
                   For curls, coils, and care you can actually trust.
                 </h1>
                 <div className="landing-actions">
-                  <button type="button" className="button is-medium is-rounded landing-btn">
+                  <Link className="button is-medium is-rounded landing-btn is-login" to="/login">
                     Login
-                  </button>
-                  <Link className="button is-medium is-rounded landing-btn" to="/signup">
+                  </Link>
+                  <Link className="button is-medium is-rounded landing-btn is-signup" to="/signup">
                     Sign Up
                   </Link>
                 </div>
@@ -41,7 +56,7 @@ export function LandingPage() {
             </div>
           </div>
         </div>
-      </section>
+      </main>
     </>
   );
 }

@@ -10,6 +10,7 @@ namespace Backend.API.Controllers
     using Backend.Application.Services;
     using Backend.Domain.Entities;
     using Microsoft.AspNetCore.Mvc;
+    using Microsoft.AspNetCore.RateLimiting;
     using Microsoft.EntityFrameworkCore;
 
     /// <summary>
@@ -42,7 +43,7 @@ namespace Backend.API.Controllers
 
             try
             {
-                User user = await this.service.CreateUserAsync(dto.Email, dto.Password).ConfigureAwait(false);
+                User user = await this.service.CreateUserAsync(dto.Email, dto.Password, this.HttpContext.RequestAborted).ConfigureAwait(false);
                 return this.Ok(UserResponseDto.FromEntity(user));
             }
             catch (InvalidOperationException ex)
@@ -60,6 +61,60 @@ namespace Backend.API.Controllers
                 return this.StatusCode(StatusCodes.Status500InternalServerError, "An unexpected error occurred.");
             }
 #pragma warning restore CA1031
+        }
+
+        /// <summary>
+        /// Redeems an email verification token.
+        /// </summary>
+        /// <param name="dto">Payload containing the raw token from the emailed link.</param>
+        /// <returns>No content when the token was accepted; otherwise a bad request.</returns>
+        [HttpPost("verify-email")]
+        [EnableRateLimiting("EmailVerification")]
+        public async Task<IActionResult> VerifyEmail(VerifyEmailDto dto)
+        {
+            ArgumentNullException.ThrowIfNull(dto);
+
+            try
+            {
+                bool verified = await this.service.VerifyEmailAsync(dto.Token, this.HttpContext.RequestAborted).ConfigureAwait(false);
+
+                // A single generic message covers unknown, expired, and already-consumed tokens.
+                return verified
+                    ? this.NoContent()
+                    : this.BadRequest(new { message = "The verification link is invalid or has expired." });
+            }
+#pragma warning disable CA1031 // API boundary: any unhandled failure must return 500 instead of leaking a stack trace.
+            catch (Exception)
+            {
+                return this.StatusCode(StatusCodes.Status500InternalServerError, "An unexpected error occurred.");
+            }
+#pragma warning restore CA1031
+        }
+
+        /// <summary>
+        /// Requests a fresh email verification link.
+        /// </summary>
+        /// <param name="dto">Payload containing the email address to resend to.</param>
+        /// <returns>An accepted response regardless of whether the address exists.</returns>
+        [HttpPost("resend-verification")]
+        [EnableRateLimiting("EmailVerification")]
+        public async Task<IActionResult> ResendVerification(ResendVerificationDto dto)
+        {
+            ArgumentNullException.ThrowIfNull(dto);
+
+            try
+            {
+                await this.service.ResendEmailVerificationAsync(dto.Email, this.HttpContext.RequestAborted).ConfigureAwait(false);
+            }
+#pragma warning disable CA1031 // API boundary: any unhandled failure must return 500 instead of leaking a stack trace.
+            catch (Exception)
+            {
+                return this.StatusCode(StatusCodes.Status500InternalServerError, "An unexpected error occurred.");
+            }
+#pragma warning restore CA1031
+
+            // Always the same response shape so this endpoint cannot be used to enumerate accounts.
+            return this.Accepted();
         }
     }
 }

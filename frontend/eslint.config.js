@@ -29,6 +29,7 @@ export default [
         KeyboardEvent: 'readonly',
         PointerEvent: 'readonly',
         Node: 'readonly',
+        HTMLButtonElement: 'readonly',
         HTMLDivElement: 'readonly',
         HTMLInputElement: 'readonly',
         HTMLElement: 'readonly',

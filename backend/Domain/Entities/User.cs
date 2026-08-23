@@ -54,9 +54,14 @@ public sealed class User
     public bool IsActive { get; set; } = true;
 
     /// <summary>
-    /// Gets the list of client favorites that reference this user as a stylist.
+    /// Gets or sets the date and time when the user confirmed ownership of <see cref="Email"/>, or <see langword="null"/> when unverified.
     /// </summary>
-    public ICollection<ClientFavoriteStylists> FavoritedByClients { get; } = new List<ClientFavoriteStylists>();
+    public DateTime? EmailVerifiedAt { get; set; }
+
+    /// <summary>
+    /// Gets the collection of security tokens issued to this user.
+    /// </summary>
+    public ICollection<UserSecurityToken> SecurityTokens { get; } = new List<UserSecurityToken>();
 
     /// <summary>
     /// Gets or sets the date and time when the user was created.

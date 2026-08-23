@@ -31,6 +31,11 @@ namespace Backend.Infrastructure.Persistence
         public DbSet<User> Users { get; set; }
 
         /// <summary>
+        /// Gets or sets the user security tokens table.
+        /// </summary>
+        public DbSet<UserSecurityToken> UserSecurityTokens { get; set; }
+
+        /// <summary>
         /// Gets or sets the client profiles table.
         /// </summary>
         public DbSet<ClientProfile> ClientProfiles { get; set; }

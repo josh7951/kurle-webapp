@@ -62,7 +62,7 @@ export function ClientSignupFlowPage() {
       <div className="signup-flow-panel">
         <div className="signup-page-header">
           <Link className="signup-back-link" to="/signup" aria-label="Back to signup options">
-            <span aria-hidden="true">&larr;</span> Back
+            <span aria-hidden="true">&larr;</span> Back to signup options
           </Link>
           <BrandLogo className="signup-brand" imageClassName="signup-brand-image" />
         </div>

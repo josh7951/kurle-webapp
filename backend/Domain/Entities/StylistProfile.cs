@@ -102,6 +102,11 @@ public sealed class StylistProfile
     public ICollection<StylistReviews> Reviews { get; } = new List<StylistReviews>();
 
     /// <summary>
+    /// Gets the collection of client favorites that reference this stylist profile.
+    /// </summary>
+    public ICollection<ClientFavoriteStylists> FavoritedByClients { get; } = new List<ClientFavoriteStylists>();
+
+    /// <summary>
     /// Gets or sets the date and time when the stylist profile was created.
     /// </summary>
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;

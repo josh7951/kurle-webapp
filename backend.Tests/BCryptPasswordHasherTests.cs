@@ -55,6 +55,7 @@ public class BCryptPasswordHasherTests
     {
         BCryptPasswordHasher hasher = new();
 
-        _ = Assert.Throws<ArgumentException>(() => hasher.Hash(password!));
+        // Null throws ArgumentNullException, whitespace throws ArgumentException.
+        _ = Assert.ThrowsAny<ArgumentException>(() => hasher.Hash(password!));
     }
 }

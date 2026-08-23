@@ -40,6 +40,11 @@ public sealed class UserResponseDto
     public UserRole Role { get; set; }
 
     /// <summary>
+    /// Gets or sets a value indicating whether the user has confirmed ownership of their email address.
+    /// </summary>
+    public bool IsEmailVerified { get; set; }
+
+    /// <summary>
     /// Gets or sets the date and time when the user was created.
     /// </summary>
     public DateTime CreatedAt { get; set; }
@@ -60,6 +65,7 @@ public sealed class UserResponseDto
             FirstName = user.FirstName,
             LastName = user.LastName,
             Role = user.Role,
+            IsEmailVerified = user.EmailVerifiedAt is not null,
             CreatedAt = user.CreatedAt,
         };
     }
