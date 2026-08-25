@@ -34,7 +34,12 @@ export type ClientSignupFields = {
 
 export type ClientSignupValidation = Record<keyof ClientSignupFields, ValidationResult>;
 
-/** Normalized payload handed to the caller once every phase passes validation. */
+/**
+ * Normalized payload handed to the caller once every phase passes validation.
+ *
+ * A stylist form should return the equivalent role-specific payload from its
+ * final submit method rather than passing raw display values to the API.
+ */
 export type ClientSignupValues = {
   email: string;
   /** Digits only, ready for the API. */
@@ -66,7 +71,7 @@ export type ClientSignupForm = {
   hasFailedSubmit: boolean;
   /** Advances to phase 2 when valid; otherwise reveals every phase 1 error. */
   submitCredentialsPhase: () => void;
-  /** Returns the payload when valid; otherwise reveals every phase 2 error. */
+  /** Returns the normalized payload when valid; otherwise reveals every phase 2 error. */
   submitDetailsPhase: () => ClientSignupValues | null;
   goToCredentialsPhase: () => void;
 };
@@ -139,6 +144,8 @@ export function useClientSignupForm(): ClientSignupForm {
     setPhase(2);
   };
 
+  // Submission marks every field in the current phase as touched so an
+  // invalid submit exposes all actionable errors at once.
   const submitDetailsPhase = (): ClientSignupValues | null => {
     firstName.markTouched();
     lastName.markTouched();

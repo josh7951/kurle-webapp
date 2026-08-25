@@ -1,4 +1,5 @@
 import type { ComponentType, HTMLInputTypeAttribute, InputHTMLAttributes, ReactNode } from 'react';
+import { Check, X } from 'lucide-react';
 
 type IconComponent = ComponentType<{
   className?: string;
@@ -30,6 +31,7 @@ type AuthSignupFieldProps = {
   helperText?: string;
   /** Extra content under the input, e.g. the password strength checklist. */
   children?: ReactNode;
+  additionalDescriptionId?: string;
 };
 
 /**
@@ -61,6 +63,7 @@ export function AuthSignupField({
   validationMessage,
   helperText,
   children,
+  additionalDescriptionId,
 }: AuthSignupFieldProps) {
   const isInvalid = showValidation && !isValid;
   const validationClass = showValidation ? (isValid ? 'is-valid' : 'is-invalid') : '';
@@ -69,9 +72,13 @@ export function AuthSignupField({
   const messageId = `${id}-message`;
   const showMessage = isInvalid && Boolean(validationMessage);
 
+  // Compose the `aria-describedby` attribute from the helper text, error message,
+  // and any additional description (e.g. the password checklist) that should be
+  // read when the input receives focus. This is for accessibility: screen readers will read the helper text and error message when the input is focused.
   const describedBy =
-    [helperText ? helperTextId : null, showMessage ? messageId : null].filter(Boolean).join(' ') ||
-    undefined;
+    [helperText ? helperTextId : null, showMessage ? messageId : null, additionalDescriptionId]
+      .filter(Boolean)
+      .join(' ') || undefined;
 
   return (
     <div className="signup-field">
@@ -87,7 +94,7 @@ export function AuthSignupField({
         <Icon className="signup-input-icon" size={20} aria-hidden={true} />
         {showValidation ? (
           <span className={`signup-status-icon ${validationClass}`} aria-hidden="true">
-            {isValid ? '✓' : '×'}
+            {isValid ? <Check size={18} strokeWidth={2.5} /> : <X size={18} strokeWidth={2.5} />}
           </span>
         ) : null}
         <input

@@ -81,6 +81,7 @@ export function CredentialsPhaseForm({
         showValidation={fields.password.touched}
         isValid={validation.password.isValid}
         validationMessage={showPasswordChecklist ? undefined : validation.password.message}
+        additionalDescriptionId={showPasswordChecklist ? 'signup-password-requirements' : undefined}
         required
       >
         {showPasswordChecklist ? (

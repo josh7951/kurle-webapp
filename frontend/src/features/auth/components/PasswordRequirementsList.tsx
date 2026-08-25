@@ -9,7 +9,11 @@ type PasswordRequirementsListProps = {
 /** Live checklist showing which password rules the current value satisfies. */
 export function PasswordRequirementsList({ requirements }: PasswordRequirementsListProps) {
   return (
-    <ul className="signup-password-checklist" aria-label="Password strength requirements">
+    <ul
+      id="signup-password-requirements"
+      className="signup-password-checklist"
+      aria-label="Password strength requirements"
+    >
       {requirements.map((requirement) => (
         <li
           key={requirement.label}
