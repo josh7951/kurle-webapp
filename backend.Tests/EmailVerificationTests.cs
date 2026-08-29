@@ -146,7 +146,7 @@ public class EmailVerificationTests
 
         ClientProfile profile = await db.ClientProfiles.SingleAsync();
         Assert.Equal(user.Id, profile.UserId);
-        Assert.Equal("Test", profile.DisplayName);
+        Assert.Equal("Test C.", profile.DisplayName);
         Assert.Equal("5551234567", profile.PhoneNumber);
         Assert.Equal("12345", profile.ZipCode);
         Assert.Equal(UserRole.Client, user.Role);

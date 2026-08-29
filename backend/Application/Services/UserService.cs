@@ -92,7 +92,7 @@ namespace Backend.Application.Services
             ClientProfile profile = new ClientProfile
             {
                 UserId = user.Id,
-                DisplayName = firstName,
+                DisplayName = firstName + " " + dto.LastName[0] + ".",
                 PhoneNumber = dto.PhoneNumber.Trim(),
                 ZipCode = dto.ZipCode.Trim(),
             };

@@ -30,12 +30,60 @@ builder.Services.AddSingleton<Backend.Application.Interfaces.IPasswordHasher, Ba
 builder.Services.AddScoped<Backend.Application.Interfaces.IEmailSender, Backend.Infrastructure.Email.LoggingEmailSender>();
 builder.Services.AddScoped<Backend.Application.Services.UserService>();
 
-// Verification endpoints are unauthenticated and touch account state, so they are throttled per client IP.
+// Only explicitly configured reverse proxies may supply the client IP used for rate limiting.
+ForwardedHeadersOptions forwardedHeadersOptions = new()
+{
+    ForwardedHeaders = Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedFor
+        | Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedProto,
+};
+
+foreach (IConfigurationSection proxyConfiguration in builder.Configuration.GetSection("ReverseProxy:KnownProxies").GetChildren())
+{
+    if (System.Net.IPAddress.TryParse(proxyConfiguration.Value, out System.Net.IPAddress? proxyIpAddress))
+    {
+        forwardedHeadersOptions.KnownProxies.Add(proxyIpAddress);
+    }
+}
+
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = forwardedHeadersOptions.ForwardedHeaders;
+
+    foreach (System.Net.IPAddress proxyIpAddress in forwardedHeadersOptions.KnownProxies)
+    {
+        options.KnownProxies.Add(proxyIpAddress);
+    }
+});
+
+// Unauthenticated account endpoints are partitioned by the actual client IP.
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.OnRejected = (context, _) =>
+    {
+        if (context.Lease.TryGetMetadata(System.Threading.RateLimiting.MetadataName.RetryAfter, out TimeSpan retryAfter))
+        {
+            context.HttpContext.Response.Headers.RetryAfter = ((int)Math.Ceiling(retryAfter.TotalSeconds)).ToString(System.Globalization.CultureInfo.InvariantCulture);
+        }
 
-    _ = options.AddPolicy("EmailVerification", httpContext =>
+        return ValueTask.CompletedTask;
+    };
+
+    // Accommodates users on a shared network or mobile-network IP while limiting costly account creation.
+    _ = options.AddPolicy("AccountCreation", httpContext =>
+        System.Threading.RateLimiting.RateLimitPartition.GetTokenBucketLimiter(
+            httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new System.Threading.RateLimiting.TokenBucketRateLimiterOptions
+            {
+                TokenLimit = 10,
+                TokensPerPeriod = 10,
+                ReplenishmentPeriod = TimeSpan.FromHours(1),
+                AutoReplenishment = true,
+                QueueLimit = 0,
+            }));
+
+    // This policy is intended for endpoints that send email verification codes, which are often rate-limited to prevent abuse.
+    _ = options.AddPolicy("EmailToken", httpContext =>
         System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(
             httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
             _ => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions
@@ -55,6 +103,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseForwardedHeaders();
 
 app.UseCors("AllowLocalhostFrontend");
 

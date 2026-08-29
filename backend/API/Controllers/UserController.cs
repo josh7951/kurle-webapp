@@ -37,6 +37,7 @@ namespace Backend.API.Controllers
         /// <param name="dto">Registration payload containing account and client profile fields.</param>
         /// <returns>The created user.</returns>
         [HttpPost("client")]
+        [EnableRateLimiting("AccountCreation")]
         public async Task<IActionResult> RegisterClient(ClientRegisterDto dto)
         {
             ArgumentNullException.ThrowIfNull(dto);
@@ -69,7 +70,7 @@ namespace Backend.API.Controllers
         /// <param name="dto">Payload containing the raw token from the emailed link.</param>
         /// <returns>No content when the token was accepted; otherwise a bad request.</returns>
         [HttpPost("verify-email")]
-        [EnableRateLimiting("EmailVerification")]
+        [EnableRateLimiting("EmailToken")]
         public async Task<IActionResult> VerifyEmail(VerifyEmailDto dto)
         {
             ArgumentNullException.ThrowIfNull(dto);
@@ -97,7 +98,7 @@ namespace Backend.API.Controllers
         /// <param name="dto">Payload containing the email address to resend to.</param>
         /// <returns>An accepted response regardless of whether the address exists.</returns>
         [HttpPost("resend-verification")]
-        [EnableRateLimiting("EmailVerification")]
+        [EnableRateLimiting("EmailToken")]
         public async Task<IActionResult> ResendVerification(ResendVerificationDto dto)
         {
             ArgumentNullException.ThrowIfNull(dto);
