@@ -25,6 +25,7 @@ export default [
         document: 'readonly',
         window: 'readonly',
         localStorage: 'readonly',
+        fetch: 'readonly',
         URLSearchParams: 'readonly',
         KeyboardEvent: 'readonly',
         PointerEvent: 'readonly',

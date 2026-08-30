@@ -1,5 +1,3 @@
-/* global fetch */
-
 import type { ApiProblemDetails, ClientRegisterRequest, UserResponse } from '../../../types/auth';
 
 /**

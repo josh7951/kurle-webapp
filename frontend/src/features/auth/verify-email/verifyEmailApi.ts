@@ -9,7 +9,7 @@ export class VerifyEmailApiError extends Error {
 }
 
 export async function verifyEmail(token: string): Promise<void> {
-  const response = await fetch(`/api/users/verify-email?token=${encodeURIComponent(token)}`, {
+  const response = await fetch('/api/users/verify-email', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ token }),
@@ -29,7 +29,7 @@ export async function verifyEmail(token: string): Promise<void> {
 }
 
 export async function resendVerificationEmail(email: string): Promise<void> {
-  const response = await fetch('/api/users/resend-verification-email', {
+  const response = await fetch('/api/users/resend-verification', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email }),
