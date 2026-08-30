@@ -4,6 +4,7 @@ import { LandingPage } from './features/landing/LandingPage';
 import { ClientSignupFlowPage } from './features/auth/client-signup/ClientSignupFlowPage';
 import { SignupPage } from './features/auth/SignupPage';
 import { StylistSignupFlowPage } from './features/auth/StylistSignupFlowPage';
+import { VerifyEmailPage } from './features/auth/verify-email/VerifyEmailPage';
 
 function App() {
   return (
@@ -14,6 +15,7 @@ function App() {
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/signup/client" element={<ClientSignupFlowPage />} />
         <Route path="/signup/stylist" element={<StylistSignupFlowPage />} />
+        <Route path="/verify-email" element={<VerifyEmailPage />} />
       </Routes>
     </BrowserRouter>
   );

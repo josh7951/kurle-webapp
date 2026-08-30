@@ -92,9 +92,6 @@ export function ClientSignupFlowPage() {
             Your account was created. Follow the verification link we sent to your email before
             signing in.
           </p>
-          <Link className="signup-flow-button signup-complete-link" to="/login">
-            Continue to login
-          </Link>
         </div>
       </main>
     );
