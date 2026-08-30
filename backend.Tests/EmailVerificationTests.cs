@@ -181,6 +181,20 @@ public class EmailVerificationTests
         Assert.Equal(eighteenToday, user.DateOfBirth);
     }
 
+    [Fact]
+    public async Task CreateClient_ShouldRejectDuplicateEmail_CaseInsensitively()
+    {
+        using AppDbContext db = CreateContext();
+        UserService service = new(db, new FakePasswordHasher(), new RecordingEmailSender());
+
+        _ = await service.CreateClientAsync(NewClient("duplicate@example.com"));
+
+        _ = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => service.CreateClientAsync(NewClient("Duplicate@Example.com")));
+
+        Assert.Single(db.Users);
+    }
+
     private static AppDbContext CreateContext()
     {
         DbContextOptions<AppDbContext> options = new DbContextOptionsBuilder<AppDbContext>()
