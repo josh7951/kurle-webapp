@@ -99,7 +99,7 @@ export function validateEmail(value: string): ValidationResult {
   if (trimmed.length > 254) {
     return invalid('Email must be 254 characters or fewer.');
   }
-  
+
   return EMAIL_PATTERN.test(trimmed) ? valid() : invalid('Enter a valid email address.');
 }
 

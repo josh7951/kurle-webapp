@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-    
+
 import { BrandLogo } from '../shared/BrandLogo';
 
 export function LoginPage() {
