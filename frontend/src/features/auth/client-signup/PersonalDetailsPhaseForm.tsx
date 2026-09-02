@@ -53,8 +53,7 @@ export function PersonalDetailsPhaseForm({
         onBlur={fields.firstName.markTouched}
         showValidation={fields.firstName.touched || Boolean(fieldErrors.FirstName?.length)}
         isValid={validation.firstName.isValid && !fieldErrors.FirstName?.length}
-        validationMessage={validation.firstName.message}
-        helperText={fieldErrors.FirstName?.[0] ?? validation.firstName.message}
+        validationMessage={fieldErrors.FirstName?.[0] ?? validation.firstName.message}
         autoFocus={autoFocusFirstField}
         required
       />
@@ -70,8 +69,7 @@ export function PersonalDetailsPhaseForm({
         onBlur={fields.lastName.markTouched}
         showValidation={fields.lastName.touched || Boolean(fieldErrors.LastName?.length)}
         isValid={validation.lastName.isValid && !fieldErrors.LastName?.length}
-        validationMessage={validation.lastName.message}
-        helperText={fieldErrors.LastName?.[0] ?? validation.lastName.message}
+        validationMessage={fieldErrors.LastName?.[0] ?? validation.lastName.message}
         required
       />
       <AuthSignupField

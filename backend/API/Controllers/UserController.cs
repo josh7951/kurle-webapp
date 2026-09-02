@@ -12,6 +12,7 @@ namespace Backend.API.Controllers
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.RateLimiting;
     using Microsoft.EntityFrameworkCore;
+    using Microsoft.Extensions.Logging;
     using Npgsql;
 
     /// <summary>
@@ -19,17 +20,20 @@ namespace Backend.API.Controllers
     /// </summary>
     [ApiController]
     [Route("api/users")]
-    public sealed class UserController : ControllerBase
+    public sealed partial class UserController : ControllerBase
     {
         private readonly UserService service;
+        private readonly ILogger<UserController> logger;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="UserController"/> class.
         /// </summary>
         /// <param name="service">The application service responsible for user operations.</param>
-        public UserController(UserService service)
+        /// <param name="logger">The logger used to record unexpected failures.</param>
+        public UserController(UserService service, ILogger<UserController> logger)
         {
             this.service = service;
+            this.logger = logger;
         }
 
         /// <summary>
@@ -58,8 +62,9 @@ namespace Backend.API.Controllers
                 return this.Conflict(new { message = "Email is already registered." });
             }
 #pragma warning disable CA1031 // API boundary: any unhandled failure must return 500 instead of leaking a stack trace.
-            catch (Exception)
+            catch (Exception ex)
             {
+                LogRegisterClientFailed(this.logger, ex);
                 return this.StatusCode(StatusCodes.Status500InternalServerError, "An unexpected error occurred.");
             }
 #pragma warning restore CA1031
@@ -86,8 +91,9 @@ namespace Backend.API.Controllers
                     : this.BadRequest(new { message = "The verification link is invalid or has expired." });
             }
 #pragma warning disable CA1031 // API boundary: any unhandled failure must return 500 instead of leaking a stack trace.
-            catch (Exception)
+            catch (Exception ex)
             {
+                LogVerifyEmailFailed(this.logger, ex);
                 return this.StatusCode(StatusCodes.Status500InternalServerError, "An unexpected error occurred.");
             }
 #pragma warning restore CA1031
@@ -109,8 +115,9 @@ namespace Backend.API.Controllers
                 await this.service.ResendEmailVerificationAsync(dto.Email, this.HttpContext.RequestAborted).ConfigureAwait(false);
             }
 #pragma warning disable CA1031 // API boundary: any unhandled failure must return 500 instead of leaking a stack trace.
-            catch (Exception)
+            catch (Exception ex)
             {
+                LogResendVerificationFailed(this.logger, ex);
                 return this.StatusCode(StatusCodes.Status500InternalServerError, "An unexpected error occurred.");
             }
 #pragma warning restore CA1031
@@ -129,5 +136,14 @@ namespace Backend.API.Controllers
         {
             return exception.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation, ConstraintName: "IX_Users_NormalizedEmail" };
         }
+
+        [LoggerMessage(EventId = 2000, Level = LogLevel.Error, Message = "Unexpected failure while registering a client account.")]
+        private static partial void LogRegisterClientFailed(ILogger logger, Exception ex);
+
+        [LoggerMessage(EventId = 2001, Level = LogLevel.Error, Message = "Unexpected failure while verifying an email token.")]
+        private static partial void LogVerifyEmailFailed(ILogger logger, Exception ex);
+
+        [LoggerMessage(EventId = 2002, Level = LogLevel.Error, Message = "Unexpected failure while resending an email verification token.")]
+        private static partial void LogResendVerificationFailed(ILogger logger, Exception ex);
     }
 }

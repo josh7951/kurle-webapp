@@ -12,38 +12,33 @@ namespace Backend.Infrastructure.Persistence.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateTable(
-                name: "ServiceCatalog",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    Name = table.Column<string>(type: "character varying(128)", maxLength: 128, nullable: false),
-                    Kind = table.Column<string>(type: "text", nullable: false),
-                    Description = table.Column<string>(type: "character varying(512)", maxLength: 512, nullable: false),
-                    IsArchived = table.Column<bool>(type: "boolean", nullable: false),
-                    CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_ServiceCatalog", x => x.Id);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "Users",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    Email = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false),
+                    Email = table.Column<string>(type: "character varying(254)", maxLength: 254, nullable: false),
+                    NormalizedEmail = table.Column<string>(type: "character varying(254)", maxLength: 254, nullable: false),
                     PasswordHash = table.Column<string>(type: "text", nullable: false),
                     FirstName = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
                     LastName = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                    DateOfBirth = table.Column<DateOnly>(type: "date", nullable: true),
                     Role = table.Column<string>(type: "text", nullable: false),
+                    IsActive = table.Column<bool>(type: "boolean", nullable: false, defaultValue: true),
+                    TermsAcceptedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    EmailVerifiedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
                     CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
+                    UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    UpdatedByUserId = table.Column<Guid>(type: "uuid", nullable: true)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Users", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Users_Users_UpdatedByUserId",
+                        column: x => x.UpdatedByUserId,
+                        principalTable: "Users",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -52,15 +47,23 @@ namespace Backend.Infrastructure.Persistence.Migrations
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     UserId = table.Column<Guid>(type: "uuid", nullable: false),
-                    DisplayName = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: false),
+                    DisplayName = table.Column<string>(type: "character varying(103)", maxLength: 103, nullable: false),
                     PhoneNumber = table.Column<string>(type: "character varying(32)", maxLength: 32, nullable: false),
                     ZipCode = table.Column<string>(type: "character varying(16)", maxLength: 16, nullable: false),
+                    IsActive = table.Column<bool>(type: "boolean", nullable: false, defaultValue: true),
                     CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
+                    UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    UpdatedByUserId = table.Column<Guid>(type: "uuid", nullable: true)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_ClientProfiles", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_ClientProfiles_Users_UpdatedByUserId",
+                        column: x => x.UpdatedByUserId,
+                        principalTable: "Users",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_ClientProfiles_Users_UserId",
                         column: x => x.UserId,
@@ -70,12 +73,36 @@ namespace Backend.Infrastructure.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "ServiceCatalog",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    Name = table.Column<string>(type: "character varying(128)", maxLength: 128, nullable: false),
+                    Kind = table.Column<string>(type: "text", nullable: false),
+                    Description = table.Column<string>(type: "character varying(512)", maxLength: 512, nullable: false),
+                    IsArchived = table.Column<bool>(type: "boolean", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    UpdatedByUserId = table.Column<Guid>(type: "uuid", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ServiceCatalog", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_ServiceCatalog_Users_UpdatedByUserId",
+                        column: x => x.UpdatedByUserId,
+                        principalTable: "Users",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "StylistProfiles",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     UserId = table.Column<Guid>(type: "uuid", nullable: false),
-                    DisplayName = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: false),
+                    DisplayName = table.Column<string>(type: "character varying(103)", maxLength: 103, nullable: false),
                     BusinessName = table.Column<string>(type: "character varying(128)", maxLength: 128, nullable: false),
                     Biography = table.Column<string>(type: "character varying(512)", maxLength: 512, nullable: false),
                     PhoneNumber = table.Column<string>(type: "character varying(32)", maxLength: 32, nullable: false),
@@ -85,12 +112,20 @@ namespace Backend.Infrastructure.Persistence.Migrations
                     ZipCode = table.Column<string>(type: "character varying(16)", maxLength: 16, nullable: false),
                     Latitude = table.Column<double>(type: "double precision", nullable: true),
                     Longitude = table.Column<double>(type: "double precision", nullable: true),
+                    IsActive = table.Column<bool>(type: "boolean", nullable: false, defaultValue: true),
                     CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
+                    UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    UpdatedByUserId = table.Column<Guid>(type: "uuid", nullable: true)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_StylistProfiles", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_StylistProfiles_Users_UpdatedByUserId",
+                        column: x => x.UpdatedByUserId,
+                        principalTable: "Users",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_StylistProfiles_Users_UserId",
                         column: x => x.UserId,
@@ -100,28 +135,26 @@ namespace Backend.Infrastructure.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "ClientFavoriteStylists",
+                name: "UserSecurityTokens",
                 columns: table => new
                 {
-                    ClientProfileId = table.Column<Guid>(type: "uuid", nullable: false),
-                    StylistUserId = table.Column<Guid>(type: "uuid", nullable: false),
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    UserId = table.Column<Guid>(type: "uuid", nullable: false),
+                    Purpose = table.Column<string>(type: "text", nullable: false),
+                    TokenHash = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: false),
+                    ExpiresAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    ConsumedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
                     CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_ClientFavoriteStylists", x => new { x.ClientProfileId, x.StylistUserId });
+                    table.PrimaryKey("PK_UserSecurityTokens", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_ClientFavoriteStylists_ClientProfiles_ClientProfileId",
-                        column: x => x.ClientProfileId,
-                        principalTable: "ClientProfiles",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "FK_ClientFavoriteStylists_Users_StylistUserId",
-                        column: x => x.StylistUserId,
+                        name: "FK_UserSecurityTokens_Users_UserId",
+                        column: x => x.UserId,
                         principalTable: "Users",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -138,6 +171,31 @@ namespace Backend.Infrastructure.Persistence.Migrations
                         name: "FK_ClientPreferredServices_ClientProfiles_ClientProfileId",
                         column: x => x.ClientProfileId,
                         principalTable: "ClientProfiles",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ClientFavoriteStylists",
+                columns: table => new
+                {
+                    ClientProfileId = table.Column<Guid>(type: "uuid", nullable: false),
+                    StylistProfileId = table.Column<Guid>(type: "uuid", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ClientFavoriteStylists", x => new { x.ClientProfileId, x.StylistProfileId });
+                    table.ForeignKey(
+                        name: "FK_ClientFavoriteStylists_ClientProfiles_ClientProfileId",
+                        column: x => x.ClientProfileId,
+                        principalTable: "ClientProfiles",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_ClientFavoriteStylists_StylistProfiles_StylistProfileId",
+                        column: x => x.StylistProfileId,
+                        principalTable: "StylistProfiles",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -177,6 +235,7 @@ namespace Backend.Infrastructure.Persistence.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_StylistReviews", x => x.Id);
+                    table.CheckConstraint("CK_StylistReviews_Rating_Range", "\"Rating\" BETWEEN 1 AND 5");
                     table.ForeignKey(
                         name: "FK_StylistReviews_ClientProfiles_ReviewerClientProfileId",
                         column: x => x.ReviewerClientProfileId,
@@ -201,8 +260,10 @@ namespace Backend.Infrastructure.Persistence.Migrations
                     Notes = table.Column<string>(type: "character varying(512)", maxLength: 512, nullable: false),
                     Price = table.Column<decimal>(type: "numeric(10,2)", nullable: false),
                     DurationMinutes = table.Column<int>(type: "integer", nullable: false),
+                    IsActive = table.Column<bool>(type: "boolean", nullable: false, defaultValue: true),
                     CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
+                    UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    UpdatedByUserId = table.Column<Guid>(type: "uuid", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -219,6 +280,12 @@ namespace Backend.Infrastructure.Persistence.Migrations
                         principalTable: "StylistProfiles",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_StylistServices_Users_UpdatedByUserId",
+                        column: x => x.UpdatedByUserId,
+                        principalTable: "Users",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -257,9 +324,14 @@ namespace Backend.Infrastructure.Persistence.Migrations
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_ClientFavoriteStylists_StylistUserId",
+                name: "IX_ClientFavoriteStylists_StylistProfileId",
                 table: "ClientFavoriteStylists",
-                column: "StylistUserId");
+                column: "StylistProfileId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ClientProfiles_UpdatedByUserId",
+                table: "ClientProfiles",
+                column: "UpdatedByUserId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_ClientProfiles_UserId",
@@ -289,9 +361,19 @@ namespace Backend.Infrastructure.Persistence.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                name: "IX_ServiceCatalog_UpdatedByUserId",
+                table: "ServiceCatalog",
+                column: "UpdatedByUserId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_StylistPortfolios_StylistProfileId",
                 table: "StylistPortfolios",
                 column: "StylistProfileId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_StylistProfiles_UpdatedByUserId",
+                table: "StylistProfiles",
+                column: "UpdatedByUserId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_StylistProfiles_UserId",
@@ -321,10 +403,30 @@ namespace Backend.Infrastructure.Persistence.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_Users_Email",
+                name: "IX_StylistServices_UpdatedByUserId",
+                table: "StylistServices",
+                column: "UpdatedByUserId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Users_NormalizedEmail",
                 table: "Users",
-                column: "Email",
+                column: "NormalizedEmail",
                 unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Users_UpdatedByUserId",
+                table: "Users",
+                column: "UpdatedByUserId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserSecurityTokens_TokenHash_Purpose",
+                table: "UserSecurityTokens",
+                columns: new[] { "TokenHash", "Purpose" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserSecurityTokens_UserId_Purpose",
+                table: "UserSecurityTokens",
+                columns: new[] { "UserId", "Purpose" });
         }
 
         /// <inheritdoc />
@@ -344,6 +446,9 @@ namespace Backend.Infrastructure.Persistence.Migrations
 
             migrationBuilder.DropTable(
                 name: "StylistReviews");
+
+            migrationBuilder.DropTable(
+                name: "UserSecurityTokens");
 
             migrationBuilder.DropTable(
                 name: "StylistServices");

@@ -1324,14 +1324,14 @@ body {
     outline-offset: 3px;
   }
 
-  &:not(:disabled, [aria-disabled='true']):hover,
-  &:not(:disabled, [aria-disabled='true']):focus-visible {
+  &:not(:disabled):not([data-visually-disabled='true']):hover,
+  &:not(:disabled):not([data-visually-disabled='true']):focus-visible {
     transform: translate(2px, 2px);
     box-shadow: 6px 6px 0 rgb(255 247 166 / 90%);
   }
 
   &:disabled,
-  &[aria-disabled='true'] {
+  &[data-visually-disabled='true'] {
     border-color: var(--signup-cream);
     background: var(--signup-butter);
     color: var(--signup-blue);

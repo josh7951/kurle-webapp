@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from 'react-router';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 
 import { LandingPage } from './features/landing/LandingPage';
 import { ClientSignupFlowPage } from './features/auth/client-signup/ClientSignupFlowPage';
@@ -18,6 +18,7 @@ function App() {
         <Route path="/signup/stylist" element={<StylistSignupFlowPage />} />
         <Route path="/verify-email" element={<VerifyEmailPage />} />
         <Route path="/login" element={<LoginPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   );

@@ -11,6 +11,7 @@ type CredentialsPhaseFormProps = {
   /** Focus the first field when the user navigates back to this phase. */
   autoFocusFirstField: boolean;
   onSubmit: () => void;
+  fieldErrors: Record<string, string[]>;
 };
 
 /** Phase 1 of the client wizard: the credentials the account is created with. */
@@ -18,6 +19,7 @@ export function CredentialsPhaseForm({
   form,
   autoFocusFirstField,
   onSubmit,
+  fieldErrors,
 }: CredentialsPhaseFormProps) {
   const { fields, validation, passwordRequirements, isCredentialsPhaseValid, hasFailedSubmit } =
     form;
@@ -45,9 +47,9 @@ export function CredentialsPhaseForm({
         value={fields.email.value}
         onChange={fields.email.setValue}
         onBlur={fields.email.markTouched}
-        showValidation={fields.email.touched}
-        isValid={validation.email.isValid}
-        validationMessage={validation.email.message}
+        showValidation={fields.email.touched || Boolean(fieldErrors.Email?.length)}
+        isValid={validation.email.isValid && !fieldErrors.Email?.length}
+        validationMessage={fieldErrors.Email?.[0] ?? validation.email.message}
         autoFocus={autoFocusFirstField}
         required
       />
@@ -63,9 +65,9 @@ export function CredentialsPhaseForm({
         value={fields.phoneNumber.value}
         onChange={fields.phoneNumber.setValue}
         onBlur={fields.phoneNumber.markTouched}
-        showValidation={fields.phoneNumber.touched}
-        isValid={validation.phoneNumber.isValid}
-        validationMessage={validation.phoneNumber.message}
+        showValidation={fields.phoneNumber.touched || Boolean(fieldErrors.PhoneNumber?.length)}
+        isValid={validation.phoneNumber.isValid && !fieldErrors.PhoneNumber?.length}
+        validationMessage={fieldErrors.PhoneNumber?.[0] ?? validation.phoneNumber.message}
         required
       />
       <AuthSignupField
@@ -78,9 +80,13 @@ export function CredentialsPhaseForm({
         value={fields.password.value}
         onChange={fields.password.setValue}
         onBlur={fields.password.markTouched}
-        showValidation={fields.password.touched}
-        isValid={validation.password.isValid}
-        validationMessage={showPasswordChecklist ? undefined : validation.password.message}
+        showValidation={fields.password.touched || Boolean(fieldErrors.Password?.length)}
+        isValid={validation.password.isValid && !fieldErrors.Password?.length}
+        validationMessage={
+          showPasswordChecklist
+            ? undefined
+            : (fieldErrors.Password?.[0] ?? validation.password.message)
+        }
         additionalDescriptionId={showPasswordChecklist ? 'signup-password-requirements' : undefined}
         required
       >
@@ -113,9 +119,10 @@ export function CredentialsPhaseForm({
       <button
         className="signup-flow-button"
         type="submit"
-        // `aria-disabled` instead of `disabled` so submitting still reveals the
-        // errors rather than leaving the user with an unexplained dead button.
-        aria-disabled={!isCredentialsPhaseValid}
+        // Visual-only cue: the button stays operable so submitting still reveals
+        // the errors, so `disabled`/`aria-disabled` (which assistive tech reads
+        // as unavailable) would misrepresent the control.
+        data-visually-disabled={!isCredentialsPhaseValid || undefined}
       >
         Next
       </button>

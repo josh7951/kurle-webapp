@@ -16,11 +16,12 @@ namespace Backend.Application.Services
     using Backend.Domain.Enums;
     using Backend.Infrastructure.Persistence;
     using Microsoft.EntityFrameworkCore;
+    using Microsoft.Extensions.Logging;
 
     /// <summary>
     /// Provides user lifecycle operations.
     /// </summary>
-    public sealed class UserService
+    public sealed partial class UserService
     {
         private const int TokenByteLength = 32;
 
@@ -33,6 +34,7 @@ namespace Backend.Application.Services
         private readonly AppDbContext db;
         private readonly IPasswordHasher passwordHasher;
         private readonly IEmailSender emailSender;
+        private readonly ILogger<UserService> logger;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="UserService"/> class.
@@ -40,11 +42,13 @@ namespace Backend.Application.Services
         /// <param name="db">The database context.</param>
         /// <param name="passwordHasher">The password hasher.</param>
         /// <param name="emailSender">The transactional email sender.</param>
-        public UserService(AppDbContext db, IPasswordHasher passwordHasher, IEmailSender emailSender)
+        /// <param name="logger">The logger used to record deferred email delivery failures.</param>
+        public UserService(AppDbContext db, IPasswordHasher passwordHasher, IEmailSender emailSender, ILogger<UserService> logger)
         {
             this.db = db;
             this.passwordHasher = passwordHasher;
             this.emailSender = emailSender;
+            this.logger = logger;
         }
 
         /// <summary>
@@ -115,7 +119,10 @@ namespace Backend.Application.Services
             // Account, profile, and token commit together so a client can never exist half-registered.
             _ = await this.db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
-            await this.emailSender.SendEmailVerificationAsync(user.Email, rawToken, cancellationToken).ConfigureAwait(false);
+            // The account already exists at this point, so a delivery failure must not fail the request:
+            // that would return 500 for a successful registration and make a retry report a duplicate email.
+            // The user can always recover via the resend-verification endpoint.
+            await this.TrySendVerificationEmailAsync(user.Email, rawToken, cancellationToken).ConfigureAwait(false);
 
             return user;
         }
@@ -218,7 +225,9 @@ namespace Backend.Application.Services
 
             _ = await this.db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
-            await this.emailSender.SendEmailVerificationAsync(user.Email, rawToken, cancellationToken).ConfigureAwait(false);
+            // Same reasoning as CreateClientAsync: the new token is already committed, so a delivery
+            // failure here must not surface as a request failure.
+            await this.TrySendVerificationEmailAsync(user.Email, rawToken, cancellationToken).ConfigureAwait(false);
         }
 
         /// <summary>
@@ -235,6 +244,33 @@ namespace Backend.Application.Services
             byte[] hash = SHA256.HashData(Encoding.UTF8.GetBytes(rawToken));
             return Convert.ToHexString(hash);
         }
+
+        [LoggerMessage(
+            EventId = 1001,
+            Level = LogLevel.Error,
+            Message = "Failed to send email verification message to {Email}; the account/token were already committed.")]
+        private static partial void LogVerificationEmailDeliveryFailed(ILogger logger, string email, Exception ex);
+
+        /// <summary>
+        /// Sends the verification email for an already-committed token, swallowing delivery failures.
+        /// </summary>
+        /// <param name="email">The destination email address.</param>
+        /// <param name="rawToken">The raw verification token.</param>
+        /// <param name="cancellationToken">The cancellation token.</param>
+        /// <returns>A task representing the asynchronous send operation.</returns>
+#pragma warning disable CA1031 // Delivery failures must not fail a request for an already-committed account/token.
+        private async Task TrySendVerificationEmailAsync(string email, string rawToken, CancellationToken cancellationToken)
+        {
+            try
+            {
+                await this.emailSender.SendEmailVerificationAsync(email, rawToken, cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception ex)
+            {
+                LogVerificationEmailDeliveryFailed(this.logger, email, ex);
+            }
+        }
+#pragma warning restore CA1031
 
         /// <summary>
         /// Creates and tracks a new email verification token for the given user.

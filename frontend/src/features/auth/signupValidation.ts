@@ -65,16 +65,41 @@ export function toIsoDateString(date: Date): string {
   return `${year}-${month}-${day}`;
 }
 
-/** Birth-date range that satisfies the 18-120 year old age requirement. */
+/**
+ * Birth-date range that satisfies the 18-120 year old age requirement.
+ *
+ * Computed from UTC calendar fields so the bounds match the backend's
+ * `DateOnly.FromDateTime(DateTime.UtcNow)` cutoff; comparing against the
+ * browser's local calendar day could disagree with the server by a day
+ * around local midnight in non-UTC time zones.
+ */
 export function getDateOfBirthBounds(today: Date = new Date()): DateOfBirthBounds {
   return {
-    min: toIsoDateString(
-      new Date(today.getFullYear() - MAX_SIGNUP_AGE_YEARS, today.getMonth(), today.getDate()),
-    ),
-    max: toIsoDateString(
-      new Date(today.getFullYear() - MIN_SIGNUP_AGE_YEARS, today.getMonth(), today.getDate()),
-    ),
+    min: formatIsoDateUtc(subtractYearsClamped(today, MAX_SIGNUP_AGE_YEARS)),
+    max: formatIsoDateUtc(subtractYearsClamped(today, MIN_SIGNUP_AGE_YEARS)),
   };
+}
+
+/**
+ * Subtracts `years` from `date` using UTC calendar fields, clamping to the last valid day of the
+ * target month.
+ *
+ * Mirrors the backend's `DateOnly.AddYears`, which rolls a leap-day birthday back to
+ * February 28 in a non-leap target year instead of forward to March 1.
+ */
+function subtractYearsClamped(date: Date, years: number): Date {
+  const targetYear = date.getUTCFullYear() - years;
+  const month = date.getUTCMonth();
+  const lastDayOfTargetMonth = new Date(Date.UTC(targetYear, month + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(targetYear, month, Math.min(date.getUTCDate(), lastDayOfTargetMonth)));
+}
+
+/** Formats a date as `YYYY-MM-DD` using its UTC calendar fields. */
+function formatIsoDateUtc(date: Date): string {
+  const year = String(date.getUTCFullYear()).padStart(4, '0');
+  const month = String(date.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(date.getUTCDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
 }
 
 /** Password rules rendered as a live checklist while the user types. */

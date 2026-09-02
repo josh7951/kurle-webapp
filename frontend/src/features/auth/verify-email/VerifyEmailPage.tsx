@@ -79,7 +79,7 @@ export function VerifyEmailPage() {
 
   return (
     <main className="signup-page verify-email-page" aria-labelledby="verify-email-heading">
-      <div className="verify-email-card">
+      <div className="verify-email-card" role="status" aria-live="polite" aria-atomic="true">
         <BrandLogo className="signup-brand" imageClassName="signup-brand-image" />
         <h1 id="verify-email-heading">{copy.heading}</h1>
         <p>{copy.body}</p>

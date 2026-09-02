@@ -7,6 +7,7 @@ using Backend.Domain.Entities;
 using Backend.Domain.Enums;
 using Backend.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
 
 public class EmailVerificationTests
 {
@@ -15,7 +16,7 @@ public class EmailVerificationTests
     {
         using AppDbContext db = CreateContext();
         RecordingEmailSender sender = new();
-        UserService service = new(db, new FakePasswordHasher(), sender);
+        UserService service = new(db, new FakePasswordHasher(), sender, NullLogger<UserService>.Instance);
 
         User user = await service.CreateClientAsync(NewClient("new@example.com"));
 
@@ -35,7 +36,7 @@ public class EmailVerificationTests
     {
         using AppDbContext db = CreateContext();
         RecordingEmailSender sender = new();
-        UserService service = new(db, new FakePasswordHasher(), sender);
+        UserService service = new(db, new FakePasswordHasher(), sender, NullLogger<UserService>.Instance);
 
         User user = await service.CreateClientAsync(NewClient("verify@example.com"));
 
@@ -51,7 +52,7 @@ public class EmailVerificationTests
     {
         using AppDbContext db = CreateContext();
         RecordingEmailSender sender = new();
-        UserService service = new(db, new FakePasswordHasher(), sender);
+        UserService service = new(db, new FakePasswordHasher(), sender, NullLogger<UserService>.Instance);
 
         _ = await service.CreateClientAsync(NewClient("replay@example.com"));
         string rawToken = sender.SentTokens[0];
@@ -65,7 +66,7 @@ public class EmailVerificationTests
     {
         using AppDbContext db = CreateContext();
         RecordingEmailSender sender = new();
-        UserService service = new(db, new FakePasswordHasher(), sender);
+        UserService service = new(db, new FakePasswordHasher(), sender, NullLogger<UserService>.Instance);
 
         User user = await service.CreateClientAsync(NewClient("expired@example.com"));
 
@@ -81,7 +82,7 @@ public class EmailVerificationTests
     public async Task VerifyEmail_ShouldRejectUnknownToken()
     {
         using AppDbContext db = CreateContext();
-        UserService service = new(db, new FakePasswordHasher(), new RecordingEmailSender());
+        UserService service = new(db, new FakePasswordHasher(), new RecordingEmailSender(), NullLogger<UserService>.Instance);
 
         Assert.False(await service.VerifyEmailAsync("not-a-real-token"));
     }
@@ -91,7 +92,7 @@ public class EmailVerificationTests
     {
         using AppDbContext db = CreateContext();
         RecordingEmailSender sender = new();
-        UserService service = new(db, new FakePasswordHasher(), sender);
+        UserService service = new(db, new FakePasswordHasher(), sender, NullLogger<UserService>.Instance);
 
         _ = await service.CreateClientAsync(NewClient("resend@example.com"));
         string firstToken = sender.SentTokens[0];
@@ -110,7 +111,7 @@ public class EmailVerificationTests
     {
         using AppDbContext db = CreateContext();
         RecordingEmailSender sender = new();
-        UserService service = new(db, new FakePasswordHasher(), sender);
+        UserService service = new(db, new FakePasswordHasher(), sender, NullLogger<UserService>.Instance);
 
         _ = await service.CreateClientAsync(NewClient("cooldown@example.com"));
         string firstToken = sender.SentTokens[0];
@@ -127,7 +128,7 @@ public class EmailVerificationTests
     {
         using AppDbContext db = CreateContext();
         RecordingEmailSender sender = new();
-        UserService service = new(db, new FakePasswordHasher(), sender);
+        UserService service = new(db, new FakePasswordHasher(), sender, NullLogger<UserService>.Instance);
 
         // An unknown address must behave identically to a known one from the caller's perspective.
         await service.ResendEmailVerificationAsync("nobody@example.com");
@@ -145,7 +146,7 @@ public class EmailVerificationTests
     {
         using AppDbContext db = CreateContext();
         RecordingEmailSender sender = new();
-        UserService service = new(db, new FakePasswordHasher(), sender);
+        UserService service = new(db, new FakePasswordHasher(), sender, NullLogger<UserService>.Instance);
 
         _ = await service.CreateClientAsync(NewClient("Casing@Example.com"));
         await BackdateOutstandingTokenAsync(db);
@@ -159,7 +160,7 @@ public class EmailVerificationTests
     public async Task CreateClient_ShouldCreateProfileInTheSameTransaction()
     {
         using AppDbContext db = CreateContext();
-        UserService service = new(db, new FakePasswordHasher(), new RecordingEmailSender());
+        UserService service = new(db, new FakePasswordHasher(), new RecordingEmailSender(), NullLogger<UserService>.Instance);
 
         User user = await service.CreateClientAsync(NewClient("profile@example.com"));
 
@@ -176,7 +177,7 @@ public class EmailVerificationTests
     public async Task CreateClient_ShouldRejectApplicantsUnderEighteen()
     {
         using AppDbContext db = CreateContext();
-        UserService service = new(db, new FakePasswordHasher(), new RecordingEmailSender());
+        UserService service = new(db, new FakePasswordHasher(), new RecordingEmailSender(), NullLogger<UserService>.Instance);
 
         DateOnly seventeenToday = DateOnly.FromDateTime(DateTime.UtcNow).AddYears(-17);
 
@@ -191,7 +192,7 @@ public class EmailVerificationTests
     public async Task CreateClient_ShouldAcceptApplicantOnTheirEighteenthBirthday()
     {
         using AppDbContext db = CreateContext();
-        UserService service = new(db, new FakePasswordHasher(), new RecordingEmailSender());
+        UserService service = new(db, new FakePasswordHasher(), new RecordingEmailSender(), NullLogger<UserService>.Instance);
 
         DateOnly eighteenToday = DateOnly.FromDateTime(DateTime.UtcNow).AddYears(-18);
 
@@ -204,7 +205,7 @@ public class EmailVerificationTests
     public async Task CreateClient_ShouldRejectDuplicateEmail_CaseInsensitively()
     {
         using AppDbContext db = CreateContext();
-        UserService service = new(db, new FakePasswordHasher(), new RecordingEmailSender());
+        UserService service = new(db, new FakePasswordHasher(), new RecordingEmailSender(), NullLogger<UserService>.Instance);
 
         _ = await service.CreateClientAsync(NewClient("duplicate@example.com"));
 

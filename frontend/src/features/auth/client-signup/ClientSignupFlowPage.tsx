@@ -13,6 +13,9 @@ import { ClientSignupApiError, registerClient } from './clientSignupApi';
 
 const TOTAL_PHASES = 2;
 
+/** DTO property names validated against `AccountRegisterDto`/`ClientRegisterDto` phase-1 fields. */
+const PHASE_ONE_FIELD_KEYS = ['Email', 'PhoneNumber', 'Password'];
+
 /**
  * Two-phase signup wizard for client accounts.
  *
@@ -67,6 +70,12 @@ export function ClientSignupFlowPage() {
       if (error instanceof ClientSignupApiError) {
         setSignupError(error.message);
         setFieldErrors(error.fieldErrors);
+
+        // Phase 1's fields are unmounted while phase 2 is showing, so an error keyed to one of
+        // them must send the user back to see it instead of vanishing behind the generic message.
+        if (Object.keys(error.fieldErrors).some((key) => PHASE_ONE_FIELD_KEYS.includes(key))) {
+          form.goToCredentialsPhase();
+        }
       } else {
         setSignupError('We could not create your account. Please try again.');
       }
@@ -126,6 +135,7 @@ export function ClientSignupFlowPage() {
             form={form}
             autoFocusFirstField={shouldAutoFocusPhase}
             onSubmit={submitCredentials}
+            fieldErrors={fieldErrors}
           />
         ) : (
           <PersonalDetailsPhaseForm
