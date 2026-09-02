@@ -31,6 +31,10 @@ namespace Backend.Infrastructure.Persistence.Configurations
             _ = builder.Property(token => token.ExpiresAt).IsRequired();
             _ = builder.Property(token => token.CreatedAt).IsRequired();
 
+            // Guards redemption: if a concurrent request already flipped this from null, the losing
+            // SaveChanges call detects the stale read and throws instead of silently double-consuming.
+            _ = builder.Property(token => token.ConsumedAt).IsConcurrencyToken();
+
             // Redemption looks the token up by hash alone; the purpose is included so a token
             // minted for one flow can never be redeemed in another.
             _ = builder.HasIndex(token => new { token.TokenHash, token.Purpose });

@@ -11,6 +11,8 @@ namespace Backend.Infrastructure.Persistence.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            // Safe to narrow directly: pre-production, so this always runs against a freshly
+            // created (empty) Users table in the same migration batch, never existing 255-char rows.
             migrationBuilder.AlterColumn<string>(
                 name: "NormalizedEmail",
                 table: "Users",

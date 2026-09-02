@@ -51,10 +51,10 @@ export function PersonalDetailsPhaseForm({
         value={fields.firstName.value}
         onChange={fields.firstName.setValue}
         onBlur={fields.firstName.markTouched}
-        showValidation={fields.firstName.touched}
-        isValid={validation.firstName.isValid}
+        showValidation={fields.firstName.touched || Boolean(fieldErrors.FirstName?.length)}
+        isValid={validation.firstName.isValid && !fieldErrors.FirstName?.length}
         validationMessage={validation.firstName.message}
-        helperText={fieldErrors.FirstName?.[0]}
+        helperText={fieldErrors.FirstName?.[0] ?? validation.firstName.message}
         autoFocus={autoFocusFirstField}
         required
       />
@@ -68,10 +68,10 @@ export function PersonalDetailsPhaseForm({
         value={fields.lastName.value}
         onChange={fields.lastName.setValue}
         onBlur={fields.lastName.markTouched}
-        showValidation={fields.lastName.touched}
-        isValid={validation.lastName.isValid}
+        showValidation={fields.lastName.touched || Boolean(fieldErrors.LastName?.length)}
+        isValid={validation.lastName.isValid && !fieldErrors.LastName?.length}
         validationMessage={validation.lastName.message}
-        helperText={fieldErrors.LastName?.[0]}
+        helperText={fieldErrors.LastName?.[0] ?? validation.lastName.message}
         required
       />
       <AuthSignupField
@@ -83,8 +83,8 @@ export function PersonalDetailsPhaseForm({
         value={fields.dateOfBirth.value}
         onChange={fields.dateOfBirth.setValue}
         onBlur={fields.dateOfBirth.markTouched}
-        showValidation={fields.dateOfBirth.touched}
-        isValid={validation.dateOfBirth.isValid}
+        showValidation={fields.dateOfBirth.touched || Boolean(fieldErrors.DateOfBirth?.length)}
+        isValid={validation.dateOfBirth.isValid && !fieldErrors.DateOfBirth?.length}
         validationMessage={validation.dateOfBirth.message}
         helperText={fieldErrors.DateOfBirth?.[0] ?? 'Must be 18+ to create an account'}
         min={dateOfBirthBounds.min}
@@ -103,8 +103,8 @@ export function PersonalDetailsPhaseForm({
         value={fields.zipCode.value}
         onChange={fields.zipCode.setValue}
         onBlur={fields.zipCode.markTouched}
-        showValidation={fields.zipCode.touched}
-        isValid={validation.zipCode.isValid}
+        showValidation={fields.zipCode.touched || Boolean(fieldErrors.ZipCode?.length)}
+        isValid={validation.zipCode.isValid && !fieldErrors.ZipCode?.length}
         validationMessage={validation.zipCode.message}
         helperText={
           fieldErrors.ZipCode?.[0] ??
