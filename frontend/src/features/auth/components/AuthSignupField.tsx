@@ -1,5 +1,5 @@
 import type { ComponentType, HTMLInputTypeAttribute, InputHTMLAttributes, ReactNode } from 'react';
-import { Check, X } from 'lucide-react';
+import { X } from 'lucide-react';
 
 type IconComponent = ComponentType<{
   className?: string;
@@ -92,9 +92,11 @@ export function AuthSignupField({
       ) : null}
       <div className={`signup-input-with-icon ${validationClass}`}>
         <Icon className="signup-input-icon" size={20} aria-hidden={true} />
-        {showValidation ? (
+        {/* Only the invalid state gets an icon; a filled-and-valid field stays
+            neutral instead of a green check, which colorblind users can't see anyway. */}
+        {showValidation && !isValid ? (
           <span className={`signup-status-icon ${validationClass}`} aria-hidden="true">
-            {isValid ? <Check size={18} strokeWidth={2.5} /> : <X size={18} strokeWidth={2.5} />}
+            <X size={18} strokeWidth={2.5} />
           </span>
         ) : null}
         <input

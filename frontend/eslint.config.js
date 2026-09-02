@@ -34,6 +34,7 @@ export default [
         HTMLDivElement: 'readonly',
         HTMLInputElement: 'readonly',
         HTMLElement: 'readonly',
+        HTMLFormElement: 'readonly',
       },
     },
     plugins: {

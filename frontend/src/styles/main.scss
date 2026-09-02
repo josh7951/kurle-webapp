@@ -641,6 +641,9 @@ body {
   --signup-ok-soft: #86efac;
   --signup-error: #ef4444;
   --signup-error-soft: #fecaca;
+  // Dark green from the brand palette, used in place of the red/green pair on
+  // the password checklist so the states read by lightness as well as hue.
+  --signup-checklist-met: #1f8f5f;
 
   min-height: 100svh;
   padding: var(--signup-gutter);
@@ -752,10 +755,9 @@ body {
 
 .signup-field-label {
   color: rgb(255 253 242 / 94%);
-  font-size: 0.74rem;
+  font-family: 'Avenir Next', Avenir, Montserrat, system-ui, sans-serif;
+  font-size: 0.8rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 .signup-field-helper-text {
@@ -789,10 +791,8 @@ body {
   line-height: 1;
   pointer-events: none;
 
-  &.is-valid {
-    color: var(--signup-ok);
-  }
-
+  // Only the invalid (X) icon renders; a filled-and-valid field stays neutral
+  // rather than turning green, which colorblind users can't distinguish anyway.
   &.is-invalid {
     color: var(--signup-error);
   }
@@ -824,10 +824,6 @@ body {
   &:focus-visible {
     outline: 3px solid var(--signup-lemon);
     outline-offset: 2px;
-  }
-
-  &.is-valid {
-    border-color: var(--signup-ok);
   }
 
   &.is-invalid {
@@ -883,7 +879,9 @@ body {
   display: grid;
   gap: 0.35rem;
   margin: 0;
-  padding: 0;
+  padding: 0.75rem 1rem;
+  background: var(--signup-cream);
+  border-radius: 0.75rem;
   list-style: none;
 }
 
@@ -894,12 +892,14 @@ body {
   font-size: 0.76rem;
   font-weight: 600;
 
+  // Orange/dark-green instead of red/green: distinguishable by colorblind users
+  // by hue and lightness, not just hue.
   &.is-met {
-    color: var(--signup-ok-soft);
+    color: var(--signup-checklist-met);
   }
 
   &.is-unmet {
-    color: var(--signup-error-soft);
+    color: var(--signup-orange);
   }
 }
 
@@ -907,11 +907,11 @@ body {
   flex: 0 0 auto;
 
   &.is-met {
-    color: var(--signup-ok);
+    color: var(--signup-checklist-met);
   }
 
   &.is-unmet {
-    color: var(--signup-error);
+    color: var(--signup-orange);
   }
 }
 
@@ -1585,6 +1585,49 @@ body {
   min-height: 3rem;
   padding-inline: 1.5rem;
   text-decoration: none;
+}
+
+.verify-email-resend-form {
+  display: grid;
+  gap: 0.6rem;
+  text-align: left;
+}
+
+.verify-email-resend-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--signup-ink);
+}
+
+.verify-email-resend-input {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.75rem 1.1rem;
+  border: 2px solid rgb(41 34 28 / 18%);
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--signup-ink);
+  font: inherit;
+  font-size: 1rem;
+
+  &:focus-visible {
+    outline: 3px solid var(--signup-lemon);
+    outline-offset: 2px;
+  }
+}
+
+.verify-email-resend-error {
+  margin: 0;
+  color: var(--signup-error);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.verify-email-resend-confirmation {
+  margin: 0;
+  color: var(--signup-ok);
+  font-size: 0.95rem;
+  font-weight: 600;
 }
 
 // --- Media card (video-ready design) -----------------------------------------
