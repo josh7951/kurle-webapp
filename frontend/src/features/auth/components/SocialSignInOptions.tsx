@@ -21,6 +21,7 @@ export function SocialSignInOptions({ onGoogleSignIn, onAppleSignIn }: SocialSig
           type="button"
           aria-label="Continue with Google"
           onClick={onGoogleSignIn}
+          disabled={!onGoogleSignIn}
         >
           <span className="signup-social-google-glyph" aria-hidden="true">
             G
@@ -31,6 +32,7 @@ export function SocialSignInOptions({ onGoogleSignIn, onAppleSignIn }: SocialSig
           type="button"
           aria-label="Continue with Apple"
           onClick={onAppleSignIn}
+          disabled={!onAppleSignIn}
         >
           <Apple size={28} strokeWidth={2.3} aria-hidden="true" />
         </button>

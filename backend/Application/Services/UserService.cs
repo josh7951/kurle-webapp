@@ -122,21 +122,35 @@ namespace Backend.Application.Services
             string tokenHash = HashToken(rawToken);
             DateTime now = DateTime.UtcNow;
 
-            UserSecurityToken? token = await this.db.UserSecurityTokens
-                .Include(t => t.User)
-                .FirstOrDefaultAsync(
-                    t => t.TokenHash == tokenHash && t.Purpose == SecurityTokenPurpose.EmailVerification,
-                    cancellationToken)
+            // Atomic conditional update: the WHERE clause re-checks ConsumedAt/ExpiresAt in the same statement as
+            // the write, so concurrent redemptions race at the database and only one can ever flip ConsumedAt.
+            int rowsUpdated = await this.db.UserSecurityTokens
+                .Where(t => t.TokenHash == tokenHash
+                    && t.Purpose == SecurityTokenPurpose.EmailVerification
+                    && t.ConsumedAt == null
+                    && t.ExpiresAt > now)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(t => t.ConsumedAt, now), cancellationToken)
                 .ConfigureAwait(false);
 
-            if (token is null || token.User is null || token.ConsumedAt is not null || token.ExpiresAt <= now)
+            if (rowsUpdated == 0)
             {
                 return false;
             }
 
-            token.ConsumedAt = now;
-            token.User.EmailVerifiedAt ??= now;
-            token.User.UpdatedAt = now;
+            User? user = await this.db.Users
+                .Join(this.db.UserSecurityTokens, u => u.Id, t => t.UserId, (u, t) => new { User = u, Token = t })
+                .Where(x => x.Token.TokenHash == tokenHash && x.Token.Purpose == SecurityTokenPurpose.EmailVerification)
+                .Select(x => x.User)
+                .FirstOrDefaultAsync(cancellationToken)
+                .ConfigureAwait(false);
+
+            if (user is null)
+            {
+                return false;
+            }
+
+            user.EmailVerifiedAt ??= now;
+            user.UpdatedAt = now;
 
             _ = await this.db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 

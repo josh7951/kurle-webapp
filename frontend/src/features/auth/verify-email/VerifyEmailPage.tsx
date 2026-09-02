@@ -5,7 +5,7 @@ import { BrandLogo } from '../../shared/BrandLogo';
 
 import { verifyEmail, VerifyEmailApiError } from './verifyEmailApi';
 
-type VerificationStatus = 'pending' | 'success' | 'error';
+type VerificationStatus = 'pending' | 'success' | 'error' | 'unavailable';
 
 const STATUS_COPY: Record<VerificationStatus, { heading: string; body: string }> = {
   pending: {
@@ -19,6 +19,10 @@ const STATUS_COPY: Record<VerificationStatus, { heading: string; body: string }>
   error: {
     heading: 'We could not verify your email',
     body: 'This verification link is invalid or has expired. Request a new one from the login page.',
+  },
+  unavailable: {
+    heading: 'We could not verify your email right now',
+    body: 'Something went wrong on our end. Please try the link again in a few minutes.',
   },
 };
 
@@ -42,12 +46,13 @@ export function VerifyEmailPage() {
         }
       })
       .catch((error: unknown) => {
-        if (!isCancelled) {
-          setStatus('error');
-        }
-
         if (!(error instanceof VerifyEmailApiError)) {
           throw error;
+        }
+
+        if (!isCancelled) {
+          // 400 means the token itself is bad; 429/5xx are transient and not the link's fault.
+          setStatus(error.status === 400 ? 'error' : 'unavailable');
         }
       });
 

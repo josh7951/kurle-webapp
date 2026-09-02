@@ -27,7 +27,13 @@ builder.Services.AddDbContextPool<Backend.Infrastructure.Persistence.AppDbContex
         builder.Configuration.GetConnectionString("DefaultConnection")));
 
 builder.Services.AddSingleton<Backend.Application.Interfaces.IPasswordHasher, Backend.Infrastructure.Security.BCryptPasswordHasher>();
-builder.Services.AddScoped<Backend.Application.Interfaces.IEmailSender, Backend.Infrastructure.Email.LoggingEmailSender>();
+
+// LoggingEmailSender writes the raw verification token and address to logs, so it must never run outside Development.
+_ = builder.Environment.IsDevelopment()
+    ? builder.Services.AddScoped<Backend.Application.Interfaces.IEmailSender, Backend.Infrastructure.Email.LoggingEmailSender>()
+    : throw new InvalidOperationException(
+        "No production-safe IEmailSender is configured. LoggingEmailSender must not run outside Development; register a real email provider for this environment.");
+
 builder.Services.AddScoped<Backend.Application.Services.UserService>();
 
 // Only explicitly configured reverse proxies may supply the client IP used for rate limiting.

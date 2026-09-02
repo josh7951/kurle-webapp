@@ -35,7 +35,7 @@ const MIN_PHONE_DIGITS = 10;
 const MAX_PHONE_DIGITS = 15;
 
 /** Length of a fully formatted `(123) 456-7890` value. */
-export const PHONE_MAX_LENGTH = 14;
+export const PHONE_MAX_LENGTH = 32;
 /** Length of a fully formatted `12345-6789` value. */
 export const ZIP_MAX_LENGTH = 10;
 
@@ -81,6 +81,7 @@ export function getDateOfBirthBounds(today: Date = new Date()): DateOfBirthBound
 export function getPasswordRequirements(password: string): PasswordRequirement[] {
   return [
     { label: 'At least 8 characters', met: password.length >= 8 },
+    { label: 'No more than 100 characters', met: password.length <= 100 }, // API max is set to 100
     { label: 'One uppercase letter', met: /[A-Z]/.test(password) },
     { label: 'One lowercase letter', met: /[a-z]/.test(password) },
     { label: 'One number', met: /\d/.test(password) },
@@ -95,6 +96,10 @@ export function validateEmail(value: string): ValidationResult {
     return invalid('Email is required.');
   }
 
+  if (trimmed.length > 254) {
+    return invalid('Email must be 254 characters or fewer.');
+  }
+  
   return EMAIL_PATTERN.test(trimmed) ? valid() : invalid('Enter a valid email address.');
 }
 
