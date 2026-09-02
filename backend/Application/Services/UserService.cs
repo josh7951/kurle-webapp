@@ -26,6 +26,10 @@ namespace Backend.Application.Services
 
         private static readonly TimeSpan EmailVerificationLifetime = TimeSpan.FromHours(24);
 
+        // Per-user, persisted in the token history so it holds even if the caller rotates IPs to dodge
+        // the per-IP rate limiter; otherwise every accepted resend invalidates the victim's live link.
+        private static readonly TimeSpan EmailVerificationResendCooldown = TimeSpan.FromSeconds(60);
+
         private readonly AppDbContext db;
         private readonly IPasswordHasher passwordHasher;
         private readonly IEmailSender emailSender;
@@ -183,6 +187,20 @@ namespace Backend.Application.Services
             }
 
             DateTime now = DateTime.UtcNow;
+
+            DateTime? lastIssuedAt = await this.db.UserSecurityTokens
+                .Where(t => t.UserId == user.Id && t.Purpose == SecurityTokenPurpose.EmailVerification)
+                .OrderByDescending(t => t.CreatedAt)
+                .Select(t => (DateTime?)t.CreatedAt)
+                .FirstOrDefaultAsync(cancellationToken)
+                .ConfigureAwait(false);
+
+            if (lastIssuedAt is not null && now - lastIssuedAt.Value < EmailVerificationResendCooldown)
+            {
+                // Silently no-ops, same as the unknown/verified cases above, so the response never reveals
+                // whether a resend was actually throttled versus simply accepted.
+                return;
+            }
 
             List<UserSecurityToken> outstanding = await this.db.UserSecurityTokens
                 .Where(t => t.UserId == user.Id

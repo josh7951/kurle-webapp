@@ -95,6 +95,7 @@ public class EmailVerificationTests
 
         _ = await service.CreateClientAsync(NewClient("resend@example.com"));
         string firstToken = sender.SentTokens[0];
+        await BackdateOutstandingTokenAsync(db);
 
         await service.ResendEmailVerificationAsync("resend@example.com");
         string secondToken = sender.SentTokens[1];
@@ -102,6 +103,23 @@ public class EmailVerificationTests
         Assert.NotEqual(firstToken, secondToken);
         Assert.False(await service.VerifyEmailAsync(firstToken));
         Assert.True(await service.VerifyEmailAsync(secondToken));
+    }
+
+    [Fact]
+    public async Task ResendVerification_ShouldNotIssueANewToken_WithinCooldown()
+    {
+        using AppDbContext db = CreateContext();
+        RecordingEmailSender sender = new();
+        UserService service = new(db, new FakePasswordHasher(), sender);
+
+        _ = await service.CreateClientAsync(NewClient("cooldown@example.com"));
+        string firstToken = sender.SentTokens[0];
+
+        // No backdating: still inside the cooldown window from registration's own token issuance.
+        await service.ResendEmailVerificationAsync("cooldown@example.com");
+
+        Assert.Single(sender.SentTokens);
+        Assert.True(await service.VerifyEmailAsync(firstToken));
     }
 
     [Fact]
@@ -130,6 +148,7 @@ public class EmailVerificationTests
         UserService service = new(db, new FakePasswordHasher(), sender);
 
         _ = await service.CreateClientAsync(NewClient("Casing@Example.com"));
+        await BackdateOutstandingTokenAsync(db);
 
         await service.ResendEmailVerificationAsync("casing@example.COM");
 
@@ -202,6 +221,14 @@ public class EmailVerificationTests
             .Options;
 
         return new AppDbContext(options);
+    }
+
+    // Simulates the resend cooldown having already elapsed, without making the test sleep in real time.
+    private static async Task BackdateOutstandingTokenAsync(AppDbContext db)
+    {
+        UserSecurityToken token = await db.UserSecurityTokens.SingleAsync();
+        token.CreatedAt = DateTime.UtcNow.AddMinutes(-5);
+        _ = await db.SaveChangesAsync();
     }
 
     private static ClientRegisterDto NewClient(string email, DateOnly? dateOfBirth = null) => new()

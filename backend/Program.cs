@@ -75,6 +75,27 @@ builder.Services.AddRateLimiter(options =>
         return ValueTask.CompletedTask;
     };
 
+    // Applies to every request, but only rate-limits POST /api/users/register/client; the middleware runs
+    // this alongside the named policy below, so a request must satisfy both to succeed. This shared,
+    // unpartitioned bucket caps total account-creation volume even if a caller rotates IPs to dodge the
+    // per-IP policy.
+    options.GlobalLimiter = System.Threading.RateLimiting.PartitionedRateLimiter.Create<HttpContext, string>(httpContext =>
+    {
+        bool isAccountCreation = HttpMethods.IsPost(httpContext.Request.Method)
+            && httpContext.Request.Path.StartsWithSegments("/api/users/register/client", StringComparison.OrdinalIgnoreCase);
+
+        return isAccountCreation
+            ? System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(
+                "global-account-creation",
+                _ => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 100,
+                    Window = TimeSpan.FromMinutes(1),
+                    QueueLimit = 0,
+                })
+            : System.Threading.RateLimiting.RateLimitPartition.GetNoLimiter("bypass");
+    });
+
     // Accommodates users on a shared network or mobile-network IP while limiting costly account creation.
     _ = options.AddPolicy("AccountCreation", httpContext =>
         System.Threading.RateLimiting.RateLimitPartition.GetTokenBucketLimiter(
