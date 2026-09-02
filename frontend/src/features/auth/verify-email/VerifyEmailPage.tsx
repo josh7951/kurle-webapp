@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 
 import { BrandLogo } from '../../shared/BrandLogo';
@@ -30,12 +30,21 @@ export function VerifyEmailPage() {
   const [searchParams] = useSearchParams();
   const token = searchParams.get('token');
   const [status, setStatus] = useState<VerificationStatus>('pending');
+  // Guards against StrictMode's dev-only double-invoke of mount effects: without it, two redeem
+  // requests fire for the same token and the second sees it as already consumed.
+  const requestedTokenRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (!token) {
       setStatus('error');
       return;
     }
+
+    if (requestedTokenRef.current === token) {
+      return;
+    }
+
+    requestedTokenRef.current = token;
 
     let isCancelled = false;
 
