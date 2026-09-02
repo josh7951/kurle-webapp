@@ -1,6 +1,6 @@
 // Kurle theme — warm, earthy palette on Bulma 1.x
 @use 'bulma/sass' with (
-  $family-primary: '"Georgia", system-ui, -apple-system, sans-serif',
+  $family-primary: '"Montserrat", "Avenir Next", Avenir, system-ui, -apple-system, sans-serif',
   $primary: #c05621,
   $link: #9c4a1f,
   $radius: 8px,
@@ -290,7 +290,7 @@ body {
   border: 3px solid var(--landing-orange);
   border-radius: 999px;
   box-shadow: 8px 8px 0 var(--landing-yellow);
-  font-family: 'Avenir Next', Avenir, Montserrat, system-ui, sans-serif;
+  font-family: Montserrat, 'Avenir Next', Avenir, system-ui, sans-serif;
   font-size: clamp(1.35rem, 3vw, 2.25rem);
   font-weight: 400;
   transition:
@@ -755,7 +755,7 @@ body {
 
 .signup-field-label {
   color: rgb(255 253 242 / 94%);
-  font-family: 'Avenir Next', Avenir, Montserrat, system-ui, sans-serif;
+  font-family: Montserrat, 'Avenir Next', Avenir, system-ui, sans-serif;
   font-size: 0.8rem;
   font-weight: 700;
 }
@@ -1449,7 +1449,7 @@ body {
 }
 
 .signup-social-google-glyph {
-  font-family: 'Avenir Next', Avenir, Montserrat, system-ui, sans-serif;
+  font-family: Montserrat, 'Avenir Next', Avenir, system-ui, sans-serif;
   font-size: 1.8rem;
   font-weight: 700;
   line-height: 1;
