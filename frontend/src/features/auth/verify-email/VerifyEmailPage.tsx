@@ -30,9 +30,9 @@ export function VerifyEmailPage() {
   const [searchParams] = useSearchParams();
   const token = searchParams.get('token');
   const [status, setStatus] = useState<VerificationStatus>('pending');
-  // Guards against StrictMode's dev-only double-invoke of mount effects: without it, two redeem
-  // requests fire for the same token and the second sees it as already consumed.
-  const requestedTokenRef = useRef<string | null>(null);
+  // Shared across StrictMode's dev-only double-invoke of mount effects so both invocations attach
+  // result handlers to the same request instead of the second firing a duplicate redeem call.
+  const inFlightRef = useRef<{ token: string; promise: Promise<void> } | null>(null);
 
   useEffect(() => {
     if (!token) {
@@ -40,29 +40,34 @@ export function VerifyEmailPage() {
       return;
     }
 
-    if (requestedTokenRef.current === token) {
-      return;
-    }
-
-    requestedTokenRef.current = token;
-
     let isCancelled = false;
 
-    verifyEmail(token)
+    let inFlight = inFlightRef.current;
+    if (!inFlight || inFlight.token !== token) {
+      inFlight = { token, promise: verifyEmail(token) };
+      inFlightRef.current = inFlight;
+    }
+
+    inFlight.promise
       .then(() => {
         if (!isCancelled) {
           setStatus('success');
         }
       })
       .catch((error: unknown) => {
-        if (!(error instanceof VerifyEmailApiError)) {
-          throw error;
+        if (isCancelled) {
+          return;
         }
 
-        if (!isCancelled) {
-          // 400 means the token itself is bad; 429/5xx are transient and not the link's fault.
-          setStatus(error.status === 400 ? 'error' : 'unavailable');
+        // Non-VerifyEmailApiError failures (e.g. a network error from fetch) aren't tied to the
+        // token's validity, so treat them as transient instead of throwing an unhandled rejection.
+        if (!(error instanceof VerifyEmailApiError)) {
+          setStatus('unavailable');
+          return;
         }
+
+        // 400 means the token itself is bad; 429/5xx are transient and not the link's fault.
+        setStatus(error.status === 400 ? 'error' : 'unavailable');
       });
 
     return () => {

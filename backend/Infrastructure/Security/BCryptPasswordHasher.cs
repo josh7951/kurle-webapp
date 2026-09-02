@@ -18,7 +18,9 @@ namespace Backend.Infrastructure.Security
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(password);
 
-            return BCrypt.Net.BCrypt.HashPassword(password);
+            // BCrypt truncates at 72 UTF-8 bytes; the enhanced API SHA-384-prehashes the password so every
+            // length/encoding the registration DTO accepts is hashed safely, not just the first 72 bytes of it.
+            return BCrypt.Net.BCrypt.EnhancedHashPassword(password);
         }
 
         /// <inheritdoc/>
@@ -27,7 +29,7 @@ namespace Backend.Infrastructure.Security
             ArgumentException.ThrowIfNullOrWhiteSpace(password);
             ArgumentException.ThrowIfNullOrWhiteSpace(hash);
 
-            return BCrypt.Net.BCrypt.Verify(password, hash);
+            return BCrypt.Net.BCrypt.EnhancedVerify(password, hash);
         }
     }
 }

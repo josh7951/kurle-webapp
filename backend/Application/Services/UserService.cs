@@ -56,11 +56,17 @@ namespace Backend.Application.Services
 
             DateOnly dateOfBirth = dto.DateOfBirth!.Value;
             DateOnly latestAllowedBirthDate = DateOnly.FromDateTime(DateTime.UtcNow).AddYears(-UserConstraints.MinimumAgeYears);
+            DateOnly earliestAllowedBirthDate = DateOnly.FromDateTime(DateTime.UtcNow).AddYears(-UserConstraints.MaximumAgeYears);
 
             // Re-checked here because the browser rule is bypassable and DataAnnotations cannot express it.
             if (dateOfBirth > latestAllowedBirthDate)
             {
                 throw new InvalidOperationException($"You must be at least {UserConstraints.MinimumAgeYears} years old to register.");
+            }
+
+            if (dateOfBirth < earliestAllowedBirthDate)
+            {
+                throw new InvalidOperationException($"Date of birth must be within the last {UserConstraints.MaximumAgeYears} years.");
             }
 
             string trimmedEmail = dto.Email.Trim();
@@ -75,6 +81,7 @@ namespace Backend.Application.Services
             }
 
             string firstName = dto.FirstName.Trim();
+            string lastName = dto.LastName.Trim();
 
             User user = new User
             {
@@ -82,7 +89,7 @@ namespace Backend.Application.Services
                 NormalizedEmail = normalizedEmail,
                 PasswordHash = this.passwordHasher.Hash(dto.Password),
                 FirstName = firstName,
-                LastName = dto.LastName.Trim(),
+                LastName = lastName,
                 DateOfBirth = dateOfBirth,
                 TermsAcceptedAt = DateTime.UtcNow,
                 Role = UserRole.Client,
@@ -92,7 +99,7 @@ namespace Backend.Application.Services
             ClientProfile profile = new ClientProfile
             {
                 UserId = user.Id,
-                DisplayName = firstName + " " + dto.LastName[0] + ".",
+                DisplayName = firstName + " " + lastName[0] + ".",
                 PhoneNumber = dto.PhoneNumber.Trim(),
                 ZipCode = dto.ZipCode.Trim(),
             };

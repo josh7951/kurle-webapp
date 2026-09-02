@@ -108,9 +108,11 @@ if (app.Environment.IsDevelopment())
     _ = app.MapOpenApi();
 }
 
-app.UseHttpsRedirection();
-
+// Must run before UseHttpsRedirection: otherwise a TLS-terminating proxy's forwarded scheme is
+// applied too late, and the app sees a plain-HTTP connection and redirects every request forever.
 app.UseForwardedHeaders();
+
+app.UseHttpsRedirection();
 
 app.UseCors("AllowLocalhostFrontend");
 

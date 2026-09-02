@@ -36,7 +36,7 @@ namespace Backend.API.Controllers
         /// </summary>
         /// <param name="dto">Registration payload containing account and client profile fields.</param>
         /// <returns>The created user.</returns>
-        [HttpPost("client")]
+        [HttpPost("register/client")]
         [EnableRateLimiting("AccountCreation")]
         public async Task<IActionResult> RegisterClient(ClientRegisterDto dto)
         {

@@ -37,6 +37,11 @@ namespace Backend.Domain.Constants
         public const int MinimumAgeYears = 18;
 
         /// <summary>
+        /// Maximum plausible age, in years, for a birth date. Mirrors <c>MAX_SIGNUP_AGE_YEARS</c> in the frontend signup validation.
+        /// </summary>
+        public const int MaximumAgeYears = 120;
+
+        /// <summary>
         /// Requires one lowercase letter, one uppercase letter, one digit, and one special character.
         /// Mirrors <c>getPasswordRequirements</c> in the frontend signup validation.
         /// </summary>

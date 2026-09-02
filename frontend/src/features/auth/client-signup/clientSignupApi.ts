@@ -24,7 +24,7 @@ export class ClientSignupApiError extends Error {
  * form can show a general message and field-level messages independently.
  */
 export async function registerClient(payload: ClientRegisterRequest): Promise<UserResponse> {
-  const response = await fetch('/api/users/client', {
+  const response = await fetch('/api/users/register/client', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
