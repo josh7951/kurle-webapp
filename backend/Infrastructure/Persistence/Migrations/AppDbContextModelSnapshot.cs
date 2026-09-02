@@ -65,8 +65,8 @@ namespace Backend.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("DisplayName")
                         .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
+                        .HasMaxLength(103)
+                        .HasColumnType("character varying(103)");
 
                     b.Property<bool>("IsActive")
                         .ValueGeneratedOnAdd()
@@ -234,8 +234,8 @@ namespace Backend.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("DisplayName")
                         .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
+                        .HasMaxLength(103)
+                        .HasColumnType("character varying(103)");
 
                     b.Property<bool>("IsActive")
                         .ValueGeneratedOnAdd()
@@ -445,6 +445,7 @@ namespace Backend.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime?>("ConsumedAt")
+                        .IsConcurrencyToken()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime>("CreatedAt")

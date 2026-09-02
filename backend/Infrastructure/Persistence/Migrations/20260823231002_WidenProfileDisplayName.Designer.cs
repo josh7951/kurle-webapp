@@ -68,8 +68,8 @@ namespace Backend.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("DisplayName")
                         .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
+                        .HasMaxLength(103)
+                        .HasColumnType("character varying(103)");
 
                     b.Property<bool>("IsActive")
                         .ValueGeneratedOnAdd()
@@ -237,8 +237,8 @@ namespace Backend.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("DisplayName")
                         .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
+                        .HasMaxLength(103)
+                        .HasColumnType("character varying(103)");
 
                     b.Property<bool>("IsActive")
                         .ValueGeneratedOnAdd()

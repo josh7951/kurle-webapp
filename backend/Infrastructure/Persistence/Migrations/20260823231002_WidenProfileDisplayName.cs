@@ -13,8 +13,8 @@ namespace Backend.Infrastructure.Persistence.Migrations
             migrationBuilder.AlterColumn<string>(
                 name: "DisplayName",
                 table: "StylistProfiles",
-                type: "character varying(100)",
-                maxLength: 100,
+                type: "character varying(103)",
+                maxLength: 103,
                 nullable: false,
                 oldClrType: typeof(string),
                 oldType: "character varying(64)",
@@ -23,8 +23,8 @@ namespace Backend.Infrastructure.Persistence.Migrations
             migrationBuilder.AlterColumn<string>(
                 name: "DisplayName",
                 table: "ClientProfiles",
-                type: "character varying(100)",
-                maxLength: 100,
+                type: "character varying(103)",
+                maxLength: 103,
                 nullable: false,
                 oldClrType: typeof(string),
                 oldType: "character varying(64)",
@@ -41,8 +41,8 @@ namespace Backend.Infrastructure.Persistence.Migrations
                 maxLength: 64,
                 nullable: false,
                 oldClrType: typeof(string),
-                oldType: "character varying(100)",
-                oldMaxLength: 100);
+                oldType: "character varying(103)",
+                oldMaxLength: 103);
 
             migrationBuilder.AlterColumn<string>(
                 name: "DisplayName",
@@ -51,8 +51,8 @@ namespace Backend.Infrastructure.Persistence.Migrations
                 maxLength: 64,
                 nullable: false,
                 oldClrType: typeof(string),
-                oldType: "character varying(100)",
-                oldMaxLength: 100);
+                oldType: "character varying(103)",
+                oldMaxLength: 103);
         }
     }
 }

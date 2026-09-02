@@ -12,6 +12,7 @@ namespace Backend.API.Controllers
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.RateLimiting;
     using Microsoft.EntityFrameworkCore;
+    using Npgsql;
 
     /// <summary>
     /// Handles user registration endpoints.
@@ -51,7 +52,7 @@ namespace Backend.API.Controllers
             {
                 return this.BadRequest(new { message = ex.Message });
             }
-            catch (DbUpdateException)
+            catch (DbUpdateException ex) when (IsNormalizedEmailConflict(ex))
             {
                 // Guards against the race window between the existence check and insert.
                 return this.Conflict(new { message = "Email is already registered." });
@@ -116,6 +117,17 @@ namespace Backend.API.Controllers
 
             // Always the same response shape so this endpoint cannot be used to enumerate accounts.
             return this.Accepted();
+        }
+
+        /// <summary>
+        /// Determines whether a write failure was specifically the normalized-email unique constraint,
+        /// as opposed to an unrelated profile/foreign-key failure that should surface as a 500 instead.
+        /// </summary>
+        /// <param name="exception">The database update failure to inspect.</param>
+        /// <returns><see langword="true"/> when the failure is the email uniqueness conflict.</returns>
+        private static bool IsNormalizedEmailConflict(DbUpdateException exception)
+        {
+            return exception.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation, ConstraintName: "IX_Users_NormalizedEmail" };
         }
     }
 }
