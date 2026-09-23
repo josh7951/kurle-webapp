@@ -34,18 +34,11 @@ public abstract class AccountRegisterDto
     public string Password { get; set; } = string.Empty;
 
     /// <summary>
-    /// Gets or sets the first name of the user.
+    /// Gets or sets the full name of the user.
     /// </summary>
     [Required]
     [StringLength(UserConstraints.NameMaxLength)]
-    public string FirstName { get; set; } = string.Empty;
-
-    /// <summary>
-    /// Gets or sets the last name of the user.
-    /// </summary>
-    [Required]
-    [StringLength(UserConstraints.NameMaxLength)]
-    public string LastName { get; set; } = string.Empty;
+    public string FullName { get; set; } = string.Empty;
 
     /// <summary>
     /// Gets or sets the date of birth of the user.

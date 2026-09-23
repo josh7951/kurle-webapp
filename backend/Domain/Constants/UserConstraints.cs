@@ -12,7 +12,7 @@ namespace Backend.Domain.Constants
     public static class UserConstraints
     {
         /// <summary>
-        /// Maximum length of a first or last name. Deliberately generous: tight caps on human names exclude real people.
+        /// Maximum length of a full name. Deliberately generous: tight caps on human names exclude real people.
         /// </summary>
         public const int NameMaxLength = 100;
 

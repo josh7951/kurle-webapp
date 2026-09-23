@@ -15,6 +15,13 @@ using Backend.Domain.Constants;
 public sealed class ClientRegisterDto : AccountRegisterDto
 {
     /// <summary>
+    /// Gets or sets the display name shown to stylists and other users.
+    /// </summary>
+    [Required]
+    [StringLength(ProfileConstraints.DisplayNameMaxLength)]
+    public string DisplayName { get; set; } = string.Empty;
+
+    /// <summary>
     /// Gets or sets the client's phone number, digits only.
     /// </summary>
     [Required]

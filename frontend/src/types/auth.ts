@@ -1,8 +1,8 @@
 export type ClientRegisterRequest = {
   email: string;
   password: string;
-  firstName: string;
-  lastName: string;
+  fullName: string;
+  displayName: string;
   dateOfBirth: string;
   acceptedTerms: true;
   phoneNumber: string;
@@ -12,8 +12,7 @@ export type ClientRegisterRequest = {
 export type UserResponse = {
   id: string;
   email: string;
-  firstName: string;
-  lastName: string;
+  fullName: string;
   role: string | number;
   isEmailVerified: boolean;
   createdAt: string;

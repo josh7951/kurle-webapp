@@ -30,8 +30,7 @@ namespace Backend.Infrastructure.Persistence.Configurations
             _ = builder.Property(u => u.Email).IsRequired().HasMaxLength(UserConstraints.EmailMaxLength);
             _ = builder.Property(u => u.NormalizedEmail).IsRequired().HasMaxLength(UserConstraints.EmailMaxLength);
             _ = builder.Property(u => u.PasswordHash).IsRequired();
-            _ = builder.Property(u => u.FirstName).IsRequired().HasMaxLength(UserConstraints.NameMaxLength);
-            _ = builder.Property(u => u.LastName).IsRequired().HasMaxLength(UserConstraints.NameMaxLength);
+            _ = builder.Property(u => u.FullName).IsRequired().HasMaxLength(UserConstraints.NameMaxLength);
             _ = builder.Property(u => u.Role).HasConversion<string>().IsRequired();
             _ = builder.Property(u => u.CreatedAt).IsRequired();
             _ = builder.Property(u => u.UpdatedAt).IsRequired();

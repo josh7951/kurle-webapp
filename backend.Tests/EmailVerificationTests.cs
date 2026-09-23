@@ -236,8 +236,8 @@ public class EmailVerificationTests
     {
         Email = email,
         Password = "Passw0rd!23",
-        FirstName = "Test",
-        LastName = "Client",
+        FullName = "Test Client",
+        DisplayName = "Test C.",
         DateOfBirth = dateOfBirth ?? new DateOnly(1995, 6, 15),
         AcceptedTerms = true,
         PhoneNumber = "5551234567",

@@ -13,11 +13,9 @@ namespace Backend.Domain.Constants
     public static class ProfileConstraints
     {
         /// <summary>
-        /// Maximum length of a profile display name. Tied to the name limit (plus 3 characters) because a
-        /// display name defaults to "{FirstName} {LastInitial}.", so any valid first name must fit with room
-        /// for that " X." suffix.
+        /// Maximum length of a profile display name, user-supplied at signup.
         /// </summary>
-        public const int DisplayNameMaxLength = UserConstraints.NameMaxLength + 3;
+        public const int DisplayNameMaxLength = UserConstraints.NameMaxLength;
 
         /// <summary>
         /// Maximum stored length of a phone number.

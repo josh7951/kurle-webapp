@@ -26,8 +26,8 @@ export type ClientSignupFields = {
   phoneNumber: SignupFieldState;
   password: SignupFieldState;
   confirmPassword: SignupFieldState;
-  firstName: SignupFieldState;
-  lastName: SignupFieldState;
+  fullName: SignupFieldState;
+  displayName: SignupFieldState;
   dateOfBirth: SignupFieldState;
   zipCode: SignupFieldState;
 };
@@ -45,8 +45,8 @@ export type ClientSignupValues = {
   /** Digits only, ready for the API. */
   phoneNumber: string;
   password: string;
-  firstName: string;
-  lastName: string;
+  fullName: string;
+  displayName: string;
   dateOfBirth: string;
   zipCode: string;
   acceptedTerms: true;
@@ -91,8 +91,8 @@ export function useClientSignupForm(): ClientSignupForm {
   const phoneNumber = useSignupField('', sanitizePhoneInput);
   const password = useSignupField();
   const confirmPassword = useSignupField();
-  const firstName = useSignupField();
-  const lastName = useSignupField();
+  const fullName = useSignupField();
+  const displayName = useSignupField();
   const dateOfBirth = useSignupField();
   const zipCode = useSignupField('', sanitizeZipInput);
 
@@ -110,8 +110,8 @@ export function useClientSignupForm(): ClientSignupForm {
     phoneNumber: validatePhoneNumber(phoneNumber.value),
     password: validatePassword(password.value),
     confirmPassword: validatePasswordConfirmation(password.value, confirmPassword.value),
-    firstName: validateRequiredText(firstName.value, 'First name'),
-    lastName: validateRequiredText(lastName.value, 'Last name'),
+    fullName: validateRequiredText(fullName.value, 'Full name'),
+    displayName: validateRequiredText(displayName.value, 'Display name'),
     dateOfBirth: validateDateOfBirth(dateOfBirth.value, dateOfBirthBounds),
     zipCode: validateZipCode(zipCode.value),
   };
@@ -123,8 +123,8 @@ export function useClientSignupForm(): ClientSignupForm {
     validation.confirmPassword.isValid;
 
   const isDetailsPhaseValid =
-    validation.firstName.isValid &&
-    validation.lastName.isValid &&
+    validation.fullName.isValid &&
+    validation.displayName.isValid &&
     validation.dateOfBirth.isValid &&
     validation.zipCode.isValid &&
     acceptedTerms;
@@ -147,8 +147,8 @@ export function useClientSignupForm(): ClientSignupForm {
   // Submission marks every field in the current phase as touched so an
   // invalid submit exposes all actionable errors at once.
   const submitDetailsPhase = (): ClientSignupValues | null => {
-    firstName.markTouched();
-    lastName.markTouched();
+    fullName.markTouched();
+    displayName.markTouched();
     dateOfBirth.markTouched();
     zipCode.markTouched();
     setTermsTouched(true);
@@ -164,8 +164,8 @@ export function useClientSignupForm(): ClientSignupForm {
       email: email.value.trim(),
       phoneNumber: phoneNumber.value.replace(/\D/g, ''),
       password: password.value,
-      firstName: firstName.value.trim(),
-      lastName: lastName.value.trim(),
+      fullName: fullName.value.trim(),
+      displayName: displayName.value.trim(),
       dateOfBirth: dateOfBirth.value,
       zipCode: zipCode.value.trim(),
       acceptedTerms: true,
@@ -184,8 +184,8 @@ export function useClientSignupForm(): ClientSignupForm {
       phoneNumber,
       password,
       confirmPassword,
-      firstName,
-      lastName,
+      fullName,
+      displayName,
       dateOfBirth,
       zipCode,
     },

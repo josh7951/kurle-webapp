@@ -42,34 +42,35 @@ export function PersonalDetailsPhaseForm({
       }}
     >
       <AuthSignupField
-        id="signup-firstname"
-        label="First Name"
+        id="signup-fullname"
+        label="Full Name"
         icon={User}
         type="text"
-        autoComplete="given-name"
-        placeholder="Jane"
-        value={fields.firstName.value}
-        onChange={fields.firstName.setValue}
-        onBlur={fields.firstName.markTouched}
-        showValidation={fields.firstName.touched || Boolean(fieldErrors.FirstName?.length)}
-        isValid={validation.firstName.isValid && !fieldErrors.FirstName?.length}
-        validationMessage={fieldErrors.FirstName?.[0] ?? validation.firstName.message}
+        autoComplete="name"
+        placeholder="Jane Doe"
+        value={fields.fullName.value}
+        onChange={fields.fullName.setValue}
+        onBlur={fields.fullName.markTouched}
+        showValidation={fields.fullName.touched || Boolean(fieldErrors.FullName?.length)}
+        isValid={validation.fullName.isValid && !fieldErrors.FullName?.length}
+        validationMessage={fieldErrors.FullName?.[0] ?? validation.fullName.message}
         autoFocus={autoFocusFirstField}
         required
       />
       <AuthSignupField
-        id="signup-lastname"
-        label="Last Name"
+        id="signup-displayname"
+        label="Display Name"
         icon={User}
         type="text"
-        autoComplete="family-name"
-        placeholder="Doe"
-        value={fields.lastName.value}
-        onChange={fields.lastName.setValue}
-        onBlur={fields.lastName.markTouched}
-        showValidation={fields.lastName.touched || Boolean(fieldErrors.LastName?.length)}
-        isValid={validation.lastName.isValid && !fieldErrors.LastName?.length}
-        validationMessage={fieldErrors.LastName?.[0] ?? validation.lastName.message}
+        autoComplete="nickname"
+        placeholder="Jane D."
+        value={fields.displayName.value}
+        onChange={fields.displayName.setValue}
+        onBlur={fields.displayName.markTouched}
+        showValidation={fields.displayName.touched || Boolean(fieldErrors.DisplayName?.length)}
+        isValid={validation.displayName.isValid && !fieldErrors.DisplayName?.length}
+        validationMessage={fieldErrors.DisplayName?.[0] ?? validation.displayName.message}
+        helperText="This is what stylists and other users will see on reviews."
         required
       />
       <AuthSignupField

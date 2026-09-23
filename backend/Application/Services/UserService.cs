@@ -88,16 +88,14 @@ namespace Backend.Application.Services
                 throw new InvalidOperationException("Email is already registered.");
             }
 
-            string firstName = dto.FirstName.Trim();
-            string lastName = dto.LastName.Trim();
+            string fullName = dto.FullName.Trim();
 
             User user = new User
             {
                 Email = trimmedEmail,
                 NormalizedEmail = normalizedEmail,
                 PasswordHash = this.passwordHasher.Hash(dto.Password),
-                FirstName = firstName,
-                LastName = lastName,
+                FullName = fullName,
                 DateOfBirth = dateOfBirth,
                 TermsAcceptedAt = DateTime.UtcNow,
                 Role = UserRole.Client,
@@ -107,7 +105,7 @@ namespace Backend.Application.Services
             ClientProfile profile = new ClientProfile
             {
                 UserId = user.Id,
-                DisplayName = firstName + " " + lastName[0] + ".",
+                DisplayName = dto.DisplayName.Trim(),
                 PhoneNumber = dto.PhoneNumber.Trim(),
                 ZipCode = dto.ZipCode.Trim(),
             };

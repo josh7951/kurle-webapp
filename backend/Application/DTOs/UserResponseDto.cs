@@ -25,14 +25,9 @@ public sealed class UserResponseDto
     public string Email { get; set; } = string.Empty;
 
     /// <summary>
-    /// Gets or sets the first name of the user.
+    /// Gets or sets the full name of the user.
     /// </summary>
-    public string FirstName { get; set; } = string.Empty;
-
-    /// <summary>
-    /// Gets or sets the last name of the user.
-    /// </summary>
-    public string LastName { get; set; } = string.Empty;
+    public string FullName { get; set; } = string.Empty;
 
     /// <summary>
     /// Gets or sets the role of the user in the application.
@@ -62,8 +57,7 @@ public sealed class UserResponseDto
         {
             Id = user.Id,
             Email = user.Email,
-            FirstName = user.FirstName,
-            LastName = user.LastName,
+            FullName = user.FullName,
             Role = user.Role,
             IsEmailVerified = user.EmailVerifiedAt is not null,
             CreatedAt = user.CreatedAt,
