@@ -117,7 +117,35 @@ docker compose up -d db
 
 This starts the PostgreSQL service defined in the repository's Docker Compose file.
 
-#### 4.2 Restore packages
+#### 4.2 Connecting to the local database (optional)
+
+The container publishes PostgreSQL on `localhost:5432` with the credentials from `docker-compose.yml`: database `kurle_dev`, username `kurle`, password `kurle_dev_pw`.
+
+**Using Docker Desktop's GUI:**
+
+1. Open Docker Desktop and go to the **Containers** tab.
+2. Click the `kurle-postgres` container.
+3. Open the **Exec** tab to get a terminal inside the container.
+4. Run:
+   ```sh
+   psql -U kurle -d kurle_dev
+   ```
+
+**Using an external client:** any PostgreSQL client (pgAdmin, DBeaver, Azure Data Studio, the VS Code PostgreSQL extension, etc.) can connect directly using the host/port/credentials above, since the container's port is published to the host.
+
+#### 4.3 Apply database migrations
+
+The schema is managed with EF Core migrations checked into `backend/Infrastructure/Persistence/Migrations`. With the database container running, apply them from the backend project folder:
+
+```sh
+dotnet ef database update
+```
+
+This requires the `dotnet-ef` global tool (installed automatically by the bootstrap script, or manually with `dotnet tool install --global dotnet-ef`).
+
+> If your local database predates a migration squash, `dotnet ef database update` will fail because the recorded migration history no longer matches the migration files. Reset the local volume first: `docker compose down -v`, then `docker compose up -d db`, then re-run the command above.
+
+#### 4.4 Restore packages
 
 From the backend project folder:
 
@@ -125,7 +153,7 @@ From the backend project folder:
 dotnet restore
 ```
 
-#### 4.3 Run the backend
+#### 4.5 Run the backend
 
 **VS Code**
 
@@ -203,7 +231,17 @@ dotnet test backend.Tests/backend.Tests.csproj
 
 This does not require Docker or the PostgreSQL container to be running; the tests use EF Core's in-memory provider.
 
-### 6.2 Linting and formatting
+### 6.2 Deploying behind a reverse proxy
+
+The backend rate-limits account endpoints by client IP. When deploying behind a load balancer or reverse proxy, add only its trusted IP addresses to `ReverseProxy:KnownProxies`; otherwise rate limits will apply to the proxy address instead of the client address. Do not trust forwarded headers from arbitrary clients.
+
+For example, use the `ReverseProxy__KnownProxies__0` environment variable to supply one proxy address:
+
+```sh
+ReverseProxy__KnownProxies__0=10.0.0.10
+```
+
+### 6.3 Linting and formatting
 
 Before finishing work, run the relevant checks from the repository root:
 

@@ -23,14 +23,14 @@ public sealed class ClientFavoriteStylists
     public ClientProfile? ClientProfile { get; set; }
 
     /// <summary>
-    /// Gets or sets the foreign key for the favorited stylist user.
+    /// Gets or sets the foreign key to the favorited <see cref="StylistProfile"/> entity.
     /// </summary>
-    public Guid StylistUserId { get; set; }
+    public Guid StylistProfileId { get; set; }
 
     /// <summary>
-    /// Gets or sets the stylist user linked by this favorite row.
+    /// Gets or sets the favorited <see cref="StylistProfile"/> entity.
     /// </summary>
-    public User? StylistUser { get; set; }
+    public StylistProfile? StylistProfile { get; set; }
 
     /// <summary>
     /// Gets or sets the date and time when this stylist was favorited.

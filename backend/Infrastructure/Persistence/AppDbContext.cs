@@ -31,6 +31,11 @@ namespace Backend.Infrastructure.Persistence
         public DbSet<User> Users { get; set; }
 
         /// <summary>
+        /// Gets or sets the user security tokens table.
+        /// </summary>
+        public DbSet<UserSecurityToken> UserSecurityTokens { get; set; }
+
+        /// <summary>
         /// Gets or sets the client profiles table.
         /// </summary>
         public DbSet<ClientProfile> ClientProfiles { get; set; }
@@ -101,6 +106,9 @@ namespace Backend.Infrastructure.Persistence
             base.OnModelCreating(modelBuilder);
         }
 
+        /// <summary>
+        /// Validates the consistency between user roles and their associated profiles.
+        /// </summary>
         private void ValidateProfileRoleConsistency()
         {
             HashSet<Guid> relevantUserIds = this.GetRelevantProfileRoleUserIds();
@@ -129,6 +137,11 @@ namespace Backend.Infrastructure.Persistence
             this.ApplyProfileRoleConsistencyRules(rolesByUserId, clientProfileUsers, stylistProfileUsers);
         }
 
+        /// <summary>
+        /// Validates the consistency between user roles and their associated profiles asynchronously.
+        /// </summary>
+        /// <param name="cancellationToken">The cancellation token.</param>
+        /// <returns>A task representing the asynchronous operation.</returns>
         private async Task ValidateProfileRoleConsistencyAsync(CancellationToken cancellationToken)
         {
             HashSet<Guid> relevantUserIds = this.GetRelevantProfileRoleUserIds();
@@ -162,6 +175,10 @@ namespace Backend.Infrastructure.Persistence
             this.ApplyProfileRoleConsistencyRules(rolesByUserId, clientProfileUsers, stylistProfileUsers);
         }
 
+        /// <summary>
+        /// Gets the set of user IDs that are relevant for profile-role consistency validation based on the current changes in the context.
+        /// </summary>
+        /// <returns>A set of relevant user IDs.</returns>
         private HashSet<Guid> GetRelevantProfileRoleUserIds()
         {
             HashSet<Guid> relevantUserIds = new();
@@ -193,6 +210,12 @@ namespace Backend.Infrastructure.Persistence
             return relevantUserIds;
         }
 
+        /// <summary>
+        /// Applies profile-role consistency rules based on the current changes in the context.
+        /// </summary>
+        /// <param name="rolesByUserId">A dictionary mapping user IDs to their roles.</param>
+        /// <param name="clientProfileUsers">A set of user IDs that have client profiles.</param>
+        /// <param name="stylistProfileUsers">A set of user IDs that have stylist profiles.</param>
         private void ApplyProfileRoleConsistencyRules(
             Dictionary<Guid, UserRole> rolesByUserId,
             HashSet<Guid> clientProfileUsers,
@@ -215,7 +238,7 @@ namespace Backend.Infrastructure.Persistence
 
                 if (rolesByUserId.TryGetValue(clientEntry.Entity.UserId, out UserRole role) && role != UserRole.Client)
                 {
-                    throw new DbUpdateException($"ClientProfile {clientEntry.Entity.Id} requires a User with Role = Client.");
+                    throw new DbUpdateException($"The Client Profile {clientEntry.Entity.Id} requires a User with Role = Client.");
                 }
             }
 
@@ -228,7 +251,7 @@ namespace Backend.Infrastructure.Persistence
 
                 if (rolesByUserId.TryGetValue(stylistEntry.Entity.UserId, out UserRole role) && role != UserRole.Stylist)
                 {
-                    throw new DbUpdateException($"StylistProfile {stylistEntry.Entity.Id} requires a User with Role = Stylist.");
+                    throw new DbUpdateException($"The Stylist Profile {stylistEntry.Entity.Id} requires a User with Role = Stylist.");
                 }
             }
 
@@ -239,17 +262,17 @@ namespace Backend.Infrastructure.Persistence
 
                 if (userRole.Value == UserRole.Client && hasStylistProfile)
                 {
-                    throw new DbUpdateException($"User {userRole.Key} cannot be Client and also have a StylistProfile.");
+                    throw new DbUpdateException($"User {userRole.Key} cannot be a Client and also have a Stylist Profile.");
                 }
 
                 if (userRole.Value == UserRole.Stylist && hasClientProfile)
                 {
-                    throw new DbUpdateException($"User {userRole.Key} cannot be Stylist and also have a ClientProfile.");
+                    throw new DbUpdateException($"User {userRole.Key} cannot be a Stylist and also have a Client Profile.");
                 }
 
                 if (userRole.Value == UserRole.Admin && (hasClientProfile || hasStylistProfile))
                 {
-                    throw new DbUpdateException($"User {userRole.Key} cannot be Admin and also have a profile.");
+                    throw new DbUpdateException($"User {userRole.Key} cannot be an Admin and also have a Client or Stylist profile.");
                 }
             }
         }

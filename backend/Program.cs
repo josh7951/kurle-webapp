@@ -26,7 +26,100 @@ builder.Services.AddDbContextPool<Backend.Infrastructure.Persistence.AppDbContex
         options,
         builder.Configuration.GetConnectionString("DefaultConnection")));
 
+builder.Services.AddSingleton<Backend.Application.Interfaces.IPasswordHasher, Backend.Infrastructure.Security.BCryptPasswordHasher>();
+
+// LoggingEmailSender writes the raw verification token and address to logs, so it must never run outside Development.
+_ = builder.Environment.IsDevelopment()
+    ? builder.Services.AddScoped<Backend.Application.Interfaces.IEmailSender, Backend.Infrastructure.Email.LoggingEmailSender>()
+    : throw new InvalidOperationException(
+        "No production-safe IEmailSender is configured. LoggingEmailSender must not run outside Development; register a real email provider for this environment.");
+
 builder.Services.AddScoped<Backend.Application.Services.UserService>();
+
+// Only explicitly configured reverse proxies may supply the client IP used for rate limiting.
+ForwardedHeadersOptions forwardedHeadersOptions = new()
+{
+    ForwardedHeaders = Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedFor
+        | Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedProto,
+};
+
+foreach (IConfigurationSection proxyConfiguration in builder.Configuration.GetSection("ReverseProxy:KnownProxies").GetChildren())
+{
+    if (System.Net.IPAddress.TryParse(proxyConfiguration.Value, out System.Net.IPAddress? proxyIpAddress))
+    {
+        forwardedHeadersOptions.KnownProxies.Add(proxyIpAddress);
+    }
+}
+
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = forwardedHeadersOptions.ForwardedHeaders;
+
+    foreach (System.Net.IPAddress proxyIpAddress in forwardedHeadersOptions.KnownProxies)
+    {
+        options.KnownProxies.Add(proxyIpAddress);
+    }
+});
+
+// Unauthenticated account endpoints are partitioned by the actual client IP.
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.OnRejected = (context, _) =>
+    {
+        if (context.Lease.TryGetMetadata(System.Threading.RateLimiting.MetadataName.RetryAfter, out TimeSpan retryAfter))
+        {
+            context.HttpContext.Response.Headers.RetryAfter = ((int)Math.Ceiling(retryAfter.TotalSeconds)).ToString(System.Globalization.CultureInfo.InvariantCulture);
+        }
+
+        return ValueTask.CompletedTask;
+    };
+
+    // Applies to every request, but only rate-limits POST /api/users/register/client; the middleware runs
+    // this alongside the named policy below, so a request must satisfy both to succeed. This shared,
+    // unpartitioned bucket caps total account-creation volume even if a caller rotates IPs to dodge the
+    // per-IP policy.
+    options.GlobalLimiter = System.Threading.RateLimiting.PartitionedRateLimiter.Create<HttpContext, string>(httpContext =>
+    {
+        bool isAccountCreation = HttpMethods.IsPost(httpContext.Request.Method)
+            && httpContext.Request.Path.StartsWithSegments("/api/users/register/client", StringComparison.OrdinalIgnoreCase);
+
+        return isAccountCreation
+            ? System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(
+                "global-account-creation",
+                _ => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 100,
+                    Window = TimeSpan.FromMinutes(1),
+                    QueueLimit = 0,
+                })
+            : System.Threading.RateLimiting.RateLimitPartition.GetNoLimiter("bypass");
+    });
+
+    // Accommodates users on a shared network or mobile-network IP while limiting costly account creation.
+    _ = options.AddPolicy("AccountCreation", httpContext =>
+        System.Threading.RateLimiting.RateLimitPartition.GetTokenBucketLimiter(
+            httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new System.Threading.RateLimiting.TokenBucketRateLimiterOptions
+            {
+                TokenLimit = 10,
+                TokensPerPeriod = 10,
+                ReplenishmentPeriod = TimeSpan.FromHours(1),
+                AutoReplenishment = true,
+                QueueLimit = 0,
+            }));
+
+    // This policy is intended for endpoints that send email verification codes, which are often rate-limited to prevent abuse.
+    _ = options.AddPolicy("EmailToken", httpContext =>
+        System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(
+            httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 5,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0,
+            }));
+});
 
 WebApplication app = builder.Build();
 
@@ -36,9 +129,15 @@ if (app.Environment.IsDevelopment())
     _ = app.MapOpenApi();
 }
 
+// Must run before UseHttpsRedirection: otherwise a TLS-terminating proxy's forwarded scheme is
+// applied too late, and the app sees a plain-HTTP connection and redirects every request forever.
+app.UseForwardedHeaders();
+
 app.UseHttpsRedirection();
 
 app.UseCors("AllowLocalhostFrontend");
+
+app.UseRateLimiter();
 
 app.MapControllers();
 

@@ -34,14 +34,14 @@ public sealed class User
     public string PasswordHash { get; set; } = string.Empty;
 
     /// <summary>
-    /// Gets or sets the first name of the user.
+    /// Gets or sets the full name of the user.
     /// </summary>
-    public string FirstName { get; set; } = string.Empty;
+    public string FullName { get; set; } = string.Empty;
 
     /// <summary>
-    /// Gets or sets the last name of the user.
+    /// Gets or sets the date of birth of the user.
     /// </summary>
-    public string LastName { get; set; } = string.Empty;
+    public DateOnly? DateOfBirth { get; set; }
 
     /// <summary>
     /// Gets or sets the role of the user in the application.
@@ -54,9 +54,19 @@ public sealed class User
     public bool IsActive { get; set; } = true;
 
     /// <summary>
-    /// Gets the list of client favorites that reference this user as a stylist.
+    /// Gets or sets the date and time when the user accepted the terms of service during account creation.
     /// </summary>
-    public ICollection<ClientFavoriteStylists> FavoritedByClients { get; } = new List<ClientFavoriteStylists>();
+    public DateTime? TermsAcceptedAt { get; set; }
+
+    /// <summary>
+    /// Gets or sets the date and time when the user confirmed ownership of <see cref="Email"/>, or <see langword="null"/> when unverified.
+    /// </summary>
+    public DateTime? EmailVerifiedAt { get; set; }
+
+    /// <summary>
+    /// Gets the collection of security tokens issued to this user.
+    /// </summary>
+    public ICollection<UserSecurityToken> SecurityTokens { get; } = new List<UserSecurityToken>();
 
     /// <summary>
     /// Gets or sets the date and time when the user was created.

@@ -27,15 +27,15 @@ namespace Backend.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("ClientProfileId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("StylistUserId")
+                    b.Property<Guid>("StylistProfileId")
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.HasKey("ClientProfileId", "StylistUserId");
+                    b.HasKey("ClientProfileId", "StylistProfileId");
 
-                    b.HasIndex("StylistUserId");
+                    b.HasIndex("StylistProfileId");
 
                     b.ToTable("ClientFavoriteStylists", (string)null);
                 });
@@ -65,8 +65,8 @@ namespace Backend.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("DisplayName")
                         .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
 
                     b.Property<bool>("IsActive")
                         .ValueGeneratedOnAdd()
@@ -234,8 +234,8 @@ namespace Backend.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("DisplayName")
                         .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
 
                     b.Property<bool>("IsActive")
                         .ValueGeneratedOnAdd()
@@ -380,12 +380,18 @@ namespace Backend.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<DateOnly?>("DateOfBirth")
+                        .HasColumnType("date");
+
                     b.Property<string>("Email")
                         .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)");
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)");
 
-                    b.Property<string>("FirstName")
+                    b.Property<DateTime?>("EmailVerifiedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("FullName")
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
@@ -395,15 +401,10 @@ namespace Backend.Infrastructure.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasDefaultValue(true);
 
-                    b.Property<string>("LastName")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
-
                     b.Property<string>("NormalizedEmail")
                         .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)");
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)");
 
                     b.Property<string>("PasswordHash")
                         .IsRequired()
@@ -412,6 +413,9 @@ namespace Backend.Infrastructure.Persistence.Migrations
                     b.Property<string>("Role")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<DateTime?>("TermsAcceptedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -429,6 +433,43 @@ namespace Backend.Infrastructure.Persistence.Migrations
                     b.ToTable("Users", (string)null);
                 });
 
+            modelBuilder.Entity("Backend.Domain.Entities.UserSecurityToken", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("ConsumedAt")
+                        .IsConcurrencyToken()
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Purpose")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TokenHash", "Purpose");
+
+                    b.HasIndex("UserId", "Purpose");
+
+                    b.ToTable("UserSecurityTokens", (string)null);
+                });
+
             modelBuilder.Entity("Backend.Domain.Entities.ClientFavoriteStylists", b =>
                 {
                     b.HasOne("Backend.Domain.Entities.ClientProfile", "ClientProfile")
@@ -437,15 +478,15 @@ namespace Backend.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Backend.Domain.Entities.User", "StylistUser")
+                    b.HasOne("Backend.Domain.Entities.StylistProfile", "StylistProfile")
                         .WithMany("FavoritedByClients")
-                        .HasForeignKey("StylistUserId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasForeignKey("StylistProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("ClientProfile");
 
-                    b.Navigation("StylistUser");
+                    b.Navigation("StylistProfile");
                 });
 
             modelBuilder.Entity("Backend.Domain.Entities.ClientPreferredServices", b =>
@@ -598,6 +639,17 @@ namespace Backend.Infrastructure.Persistence.Migrations
                     b.Navigation("UpdatedByUser");
                 });
 
+            modelBuilder.Entity("Backend.Domain.Entities.UserSecurityToken", b =>
+                {
+                    b.HasOne("Backend.Domain.Entities.User", "User")
+                        .WithMany("SecurityTokens")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Backend.Domain.Entities.ClientProfile", b =>
                 {
                     b.Navigation("FavoriteStylists");
@@ -616,6 +668,8 @@ namespace Backend.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Backend.Domain.Entities.StylistProfile", b =>
                 {
+                    b.Navigation("FavoritedByClients");
+
                     b.Navigation("Portfolio");
 
                     b.Navigation("Reviews");
@@ -632,7 +686,7 @@ namespace Backend.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Backend.Domain.Entities.User", b =>
                 {
-                    b.Navigation("FavoritedByClients");
+                    b.Navigation("SecurityTokens");
                 });
 #pragma warning restore 612, 618
         }

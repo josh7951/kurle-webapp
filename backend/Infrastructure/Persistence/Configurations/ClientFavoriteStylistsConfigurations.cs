@@ -24,7 +24,7 @@ namespace Backend.Infrastructure.Persistence.Configurations
             ArgumentNullException.ThrowIfNull(builder);
 
             _ = builder.ToTable("ClientFavoriteStylists");
-            _ = builder.HasKey(item => new { item.ClientProfileId, item.StylistUserId });
+            _ = builder.HasKey(item => new { item.ClientProfileId, item.StylistProfileId });
 
             _ = builder.Property(item => item.CreatedAt).IsRequired();
 
@@ -33,10 +33,10 @@ namespace Backend.Infrastructure.Persistence.Configurations
                 .HasForeignKey(item => item.ClientProfileId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            _ = builder.HasOne(item => item.StylistUser)
-                .WithMany(user => user.FavoritedByClients)
-                .HasForeignKey(item => item.StylistUserId)
-                .OnDelete(DeleteBehavior.Restrict);
+            _ = builder.HasOne(item => item.StylistProfile)
+                .WithMany(profile => profile.FavoritedByClients)
+                .HasForeignKey(item => item.StylistProfileId)
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }
