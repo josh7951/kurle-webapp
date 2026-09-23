@@ -26,7 +26,13 @@ $kurle-white: #ffffff;
 // ---------------------------------------------------------------------------
 $font-heading-one: 'Imbue', Georgia, 'Times New Roman', serif;
 $font-heading-two-three: 'DM Serif Text', Georgia, 'Times New Roman', serif;
-$font-body: 'Montserrat', 'Avenir Next', Avenir, system-ui, -apple-system, sans-serif;
+$font-body:
+  'Montserrat',
+  'Avenir Next',
+  Avenir,
+  system-ui,
+  -apple-system,
+  sans-serif;
 
 .heading-one {
   font-family: $font-heading-one;
