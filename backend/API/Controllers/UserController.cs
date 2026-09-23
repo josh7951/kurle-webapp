@@ -53,7 +53,10 @@ namespace Backend.API.Controllers
             }
             catch (DuplicateEmailException ex)
             {
-                return this.Conflict(new { message = ex.Message });
+                // Keyed to Email so ClientSignupFlowPage's phase-1 redirect (and the field's own
+                // invalid state) fire the same way they do for automatic DataAnnotations failures.
+                Dictionary<string, string[]> errors = new() { ["Email"] = [ex.Message] };
+                return this.Conflict(new { message = ex.Message, errors });
             }
             catch (InvalidOperationException ex)
             {

@@ -38,6 +38,8 @@ const MAX_PHONE_DIGITS = 15;
 export const PHONE_MAX_LENGTH = 32;
 /** Length of a fully formatted `12345-6789` value. */
 export const ZIP_MAX_LENGTH = 10;
+/** Mirrors `UserConstraints.NameMaxLength`/`ProfileConstraints.DisplayNameMaxLength` on the backend. */
+export const NAME_MAX_LENGTH = 100;
 
 const valid = (): ValidationResult => ({ isValid: true, message: '' });
 const invalid = (message: string): ValidationResult => ({ isValid: false, message });

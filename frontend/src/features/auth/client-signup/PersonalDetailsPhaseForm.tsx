@@ -1,7 +1,7 @@
 import { Cake, Compass, User } from 'lucide-react';
 
 import { AuthSignupField } from '../components/AuthSignupField';
-import { ZIP_MAX_LENGTH } from '../signupValidation';
+import { NAME_MAX_LENGTH, ZIP_MAX_LENGTH } from '../signupValidation';
 
 import type { ClientSignupForm } from './useClientSignupForm';
 
@@ -47,6 +47,7 @@ export function PersonalDetailsPhaseForm({
         icon={User}
         type="text"
         autoComplete="name"
+        maxLength={NAME_MAX_LENGTH}
         placeholder="Jane Doe"
         value={fields.fullName.value}
         onChange={fields.fullName.setValue}
@@ -63,6 +64,7 @@ export function PersonalDetailsPhaseForm({
         icon={User}
         type="text"
         autoComplete="nickname"
+        maxLength={NAME_MAX_LENGTH}
         placeholder="Jane D."
         value={fields.displayName.value}
         onChange={fields.displayName.setValue}

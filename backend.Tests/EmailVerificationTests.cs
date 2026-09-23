@@ -216,6 +216,38 @@ public class EmailVerificationTests
         Assert.Single(db.Users);
     }
 
+    [Theory]
+    [InlineData("   ")]
+    [InlineData("")]
+    public async Task CreateClient_ShouldRejectWhitespaceOnlyFullName(string blankFullName)
+    {
+        using AppDbContext db = CreateContext();
+        UserService service = new(db, new FakePasswordHasher(), new RecordingEmailSender(), NullLogger<UserService>.Instance);
+
+        ClientRegisterDto dto = NewClient("blank-fullname@example.com");
+        dto.FullName = blankFullName;
+
+        _ = await Assert.ThrowsAsync<InvalidOperationException>(() => service.CreateClientAsync(dto));
+
+        Assert.Empty(db.Users);
+    }
+
+    [Theory]
+    [InlineData("   ")]
+    [InlineData("")]
+    public async Task CreateClient_ShouldRejectWhitespaceOnlyDisplayName(string blankDisplayName)
+    {
+        using AppDbContext db = CreateContext();
+        UserService service = new(db, new FakePasswordHasher(), new RecordingEmailSender(), NullLogger<UserService>.Instance);
+
+        ClientRegisterDto dto = NewClient("blank-displayname@example.com");
+        dto.DisplayName = blankDisplayName;
+
+        _ = await Assert.ThrowsAsync<InvalidOperationException>(() => service.CreateClientAsync(dto));
+
+        Assert.Empty(db.Users);
+    }
+
     private static AppDbContext CreateContext()
     {
         DbContextOptions<AppDbContext> options = new DbContextOptionsBuilder<AppDbContext>()

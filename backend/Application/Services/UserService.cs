@@ -92,6 +92,19 @@ namespace Backend.Application.Services
             }
 
             string fullName = dto.FullName.Trim();
+            string displayName = dto.DisplayName.Trim();
+
+            // Re-checked here because [Required] does not reject whitespace-only input, and the
+            // browser-side check that does is bypassable by any caller that skips the form.
+            if (fullName.Length == 0)
+            {
+                throw new InvalidOperationException("Full name is required.");
+            }
+
+            if (displayName.Length == 0)
+            {
+                throw new InvalidOperationException("Display name is required.");
+            }
 
             User user = new User
             {
@@ -108,7 +121,7 @@ namespace Backend.Application.Services
             ClientProfile profile = new ClientProfile
             {
                 UserId = user.Id,
-                DisplayName = dto.DisplayName.Trim(),
+                DisplayName = displayName,
                 PhoneNumber = dto.PhoneNumber.Trim(),
                 ZipCode = dto.ZipCode.Trim(),
             };

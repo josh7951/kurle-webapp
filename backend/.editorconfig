@@ -72,6 +72,11 @@ dotnet_diagnostic.SA1516.severity = none
 # new expressions, which permanently conflicts with SA1000's requirement of a space there.
 dotnet_diagnostic.SA1000.severity = none
 
+# StyleCop.Analyzers 1.1.118 predates C# 12 collection expressions and misreads valid
+# `= [x]` syntax as a bracket preceded by a space; the IDE's own suggestion to use
+# collection expressions (e.g. IDE0300) is the actual best practice here.
+dotnet_diagnostic.SA1010.severity = none
+
 # EF Core migrations are tool-generated; don't apply StyleCop/CA analysis to them.
 [**/Migrations/*.cs]
 generated_code = true
