@@ -7,13 +7,12 @@
 namespace Backend.API.Controllers
 {
     using Backend.Application.DTOs;
+    using Backend.Application.Exceptions;
     using Backend.Application.Services;
     using Backend.Domain.Entities;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.RateLimiting;
-    using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Logging;
-    using Npgsql;
 
     /// <summary>
     /// Handles user registration endpoints.
@@ -52,14 +51,13 @@ namespace Backend.API.Controllers
                 User user = await this.service.CreateClientAsync(dto, this.HttpContext.RequestAborted).ConfigureAwait(false);
                 return this.Ok(UserResponseDto.FromEntity(user));
             }
+            catch (DuplicateEmailException ex)
+            {
+                return this.Conflict(new { message = ex.Message });
+            }
             catch (InvalidOperationException ex)
             {
                 return this.BadRequest(new { message = ex.Message });
-            }
-            catch (DbUpdateException ex) when (IsNormalizedEmailConflict(ex))
-            {
-                // Guards against the race window between the existence check and insert.
-                return this.Conflict(new { message = "Email is already registered." });
             }
 #pragma warning disable CA1031 // API boundary: any unhandled failure must return 500 instead of leaking a stack trace.
             catch (Exception ex)
@@ -124,17 +122,6 @@ namespace Backend.API.Controllers
 
             // Always the same response shape so this endpoint cannot be used to enumerate accounts.
             return this.Accepted();
-        }
-
-        /// <summary>
-        /// Determines whether a write failure was specifically the normalized-email unique constraint,
-        /// as opposed to an unrelated profile/foreign-key failure that should surface as a 500 instead.
-        /// </summary>
-        /// <param name="exception">The database update failure to inspect.</param>
-        /// <returns><see langword="true"/> when the failure is the email uniqueness conflict.</returns>
-        private static bool IsNormalizedEmailConflict(DbUpdateException exception)
-        {
-            return exception.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation, ConstraintName: "IX_Users_NormalizedEmail" };
         }
 
         [LoggerMessage(EventId = 2000, Level = LogLevel.Error, Message = "Unexpected failure while registering a client account.")]

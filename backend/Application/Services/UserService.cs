@@ -10,6 +10,7 @@ namespace Backend.Application.Services
     using System.Security.Cryptography;
     using System.Text;
     using Backend.Application.DTOs;
+    using Backend.Application.Exceptions;
     using Backend.Application.Interfaces;
     using Backend.Domain.Constants;
     using Backend.Domain.Entities;
@@ -17,6 +18,7 @@ namespace Backend.Application.Services
     using Backend.Infrastructure.Persistence;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Logging;
+    using Npgsql;
 
     /// <summary>
     /// Provides user lifecycle operations.
@@ -57,7 +59,8 @@ namespace Backend.Application.Services
         /// <param name="dto">The validated registration payload.</param>
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <returns>The newly created user record.</returns>
-        /// <exception cref="InvalidOperationException">Thrown when the applicant is under age or the email is already registered.</exception>
+        /// <exception cref="InvalidOperationException">Thrown when the applicant is under age.</exception>
+        /// <exception cref="DuplicateEmailException">Thrown when the email is already registered.</exception>
         public async Task<User> CreateClientAsync(ClientRegisterDto dto, CancellationToken cancellationToken = default)
         {
             ArgumentNullException.ThrowIfNull(dto);
@@ -85,7 +88,7 @@ namespace Backend.Application.Services
                 .ConfigureAwait(false);
             if (exists)
             {
-                throw new InvalidOperationException("Email is already registered.");
+                throw new DuplicateEmailException("Email is already registered.");
             }
 
             string fullName = dto.FullName.Trim();
@@ -114,8 +117,16 @@ namespace Backend.Application.Services
             _ = await this.db.ClientProfiles.AddAsync(profile, cancellationToken).ConfigureAwait(false);
             string rawToken = await this.IssueEmailVerificationTokenAsync(user, cancellationToken).ConfigureAwait(false);
 
-            // Account, profile, and token commit together so a client can never exist half-registered.
-            _ = await this.db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            try
+            {
+                // Account, profile, and token commit together so a client can never exist half-registered.
+                _ = await this.db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            }
+            catch (DbUpdateException ex) when (IsNormalizedEmailConflict(ex))
+            {
+                // Guards against the race window between the existence check above and this insert.
+                throw new DuplicateEmailException("Email is already registered.");
+            }
 
             // The account already exists at this point, so a delivery failure must not fail the request:
             // that would return 500 for a successful registration and make a retry report a duplicate email.
@@ -226,6 +237,17 @@ namespace Backend.Application.Services
             // Same reasoning as CreateClientAsync: the new token is already committed, so a delivery
             // failure here must not surface as a request failure.
             await this.TrySendVerificationEmailAsync(user.Email, rawToken, cancellationToken).ConfigureAwait(false);
+        }
+
+        /// <summary>
+        /// Determines whether a write failure was specifically the normalized-email unique constraint,
+        /// as opposed to an unrelated profile/foreign-key failure that should surface as a 500 instead.
+        /// </summary>
+        /// <param name="exception">The database update failure to inspect.</param>
+        /// <returns><see langword="true"/> when the failure is the email uniqueness conflict.</returns>
+        private static bool IsNormalizedEmailConflict(DbUpdateException exception)
+        {
+            return exception.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation, ConstraintName: "IX_Users_NormalizedEmail" };
         }
 
         /// <summary>

@@ -1,6 +1,7 @@
 namespace Backend.Tests;
 
 using Backend.Application.DTOs;
+using Backend.Application.Exceptions;
 using Backend.Application.Interfaces;
 using Backend.Application.Services;
 using Backend.Domain.Entities;
@@ -209,7 +210,7 @@ public class EmailVerificationTests
 
         _ = await service.CreateClientAsync(NewClient("duplicate@example.com"));
 
-        _ = await Assert.ThrowsAsync<InvalidOperationException>(
+        _ = await Assert.ThrowsAsync<DuplicateEmailException>(
             () => service.CreateClientAsync(NewClient("Duplicate@Example.com")));
 
         Assert.Single(db.Users);
