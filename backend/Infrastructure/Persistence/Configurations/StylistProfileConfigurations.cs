@@ -29,11 +29,11 @@ namespace Backend.Infrastructure.Persistence.Configurations
             _ = builder.HasIndex(profile => profile.UserId).IsUnique();
 
             _ = builder.Property(profile => profile.DisplayName).IsRequired().HasMaxLength(ProfileConstraints.DisplayNameMaxLength);
-            _ = builder.Property(profile => profile.BusinessName).IsRequired().HasMaxLength(128);
+            _ = builder.Property(profile => profile.BusinessName).IsRequired().HasMaxLength(ProfileConstraints.BusinessNameMaxLength);
             _ = builder.Property(profile => profile.Biography).HasMaxLength(512);
             _ = builder.Property(profile => profile.PhoneNumber).HasMaxLength(ProfileConstraints.PhoneNumberMaxLength);
-            _ = builder.Property(profile => profile.StreetAddress).HasMaxLength(128);
-            _ = builder.Property(profile => profile.City).HasMaxLength(64);
+            _ = builder.Property(profile => profile.StreetAddress).HasMaxLength(ProfileConstraints.AddressMaxLength);
+            _ = builder.Property(profile => profile.City).HasMaxLength(ProfileConstraints.CityMaxLength);
             _ = builder.Property(profile => profile.State).HasMaxLength(32);
             _ = builder.Property(profile => profile.ZipCode).HasMaxLength(ProfileConstraints.ZipCodeMaxLength);
             _ = builder.Property(profile => profile.IsActive).IsRequired().HasDefaultValue(true);

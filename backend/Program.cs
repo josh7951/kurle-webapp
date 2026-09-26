@@ -75,14 +75,14 @@ builder.Services.AddRateLimiter(options =>
         return ValueTask.CompletedTask;
     };
 
-    // Applies to every request, but only rate-limits POST /api/users/register/client; the middleware runs
-    // this alongside the named policy below, so a request must satisfy both to succeed. This shared,
+    // Applies to every request, but only rate-limits the account-registration endpoints; the middleware
+    // runs this alongside the named policy below, so a request must satisfy both to succeed. This shared,
     // unpartitioned bucket caps total account-creation volume even if a caller rotates IPs to dodge the
-    // per-IP policy.
+    // per-IP policy. The prefix covers every role under /register so a new role is limited by default.
     options.GlobalLimiter = System.Threading.RateLimiting.PartitionedRateLimiter.Create<HttpContext, string>(httpContext =>
     {
         bool isAccountCreation = HttpMethods.IsPost(httpContext.Request.Method)
-            && httpContext.Request.Path.StartsWithSegments("/api/users/register/client", StringComparison.OrdinalIgnoreCase);
+            && httpContext.Request.Path.StartsWithSegments("/api/users/register", StringComparison.OrdinalIgnoreCase);
 
         return isAccountCreation
             ? System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(

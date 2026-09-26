@@ -494,8 +494,10 @@ body {
 }
 
 // So someone locked out of their account can reach help without going
-// through the Login/Sign Up forms.
+// through the Login/Sign Up forms. Sits in the CTA group so it stays with the
+// buttons instead of centring against the full page width on desktop.
 .landing-help {
+  grid-column: 1 / -1;
   margin: 0;
   color: var(--landing-blue);
   font-size: 0.85rem;
@@ -504,6 +506,8 @@ body {
 .landing-help-link {
   color: inherit;
   font-weight: 700;
+  // The group is only as wide as the buttons, so keep the link from splitting.
+  white-space: nowrap;
   text-decoration: underline;
   text-underline-offset: 0.15em;
 
@@ -842,6 +846,9 @@ body {
   --signup-lemon: var(--kurle-yellow);
   --signup-orange: var(--kurle-orange);
   --signup-blue: var(--kurle-blue);
+  // Wizard page background and step-indicator accent; each role variant overrides these.
+  --signup-surface: var(--kurle-blue);
+  --signup-accent: var(--kurle-orange);
   --signup-ok: #22c55e;
   --signup-ok-soft: #86efac;
   --signup-error: #ef4444;
@@ -863,10 +870,11 @@ body {
   justify-items: center;
 }
 
-// The client wizard sits directly on the blue page rather than on the paper
-// card, so its column shares the page gutter with the role-selection board.
-.signup-flow-client {
-  background: var(--signup-blue);
+// The wizards sit directly on the page rather than on the paper card, so their
+// column shares the page gutter with the role-selection board.
+.signup-flow-client,
+.signup-flow-stylist {
+  background: var(--signup-surface);
   color: var(--signup-cream);
 
   .signup-flow-panel {
@@ -894,6 +902,17 @@ body {
   .signup-brand {
     margin: 0;
   }
+}
+
+// Role themes differ only in the page surface and the step accent.
+.signup-flow-client {
+  --signup-surface: var(--kurle-blue);
+  --signup-accent: var(--kurle-orange);
+}
+
+.signup-flow-stylist {
+  --signup-surface: var(--kurle-brown-dark);
+  --signup-accent: var(--kurle-blue);
 }
 
 // --- Signup: client wizard ---------------------------------------------------
@@ -936,13 +955,13 @@ body {
   font-weight: 700;
 
   &.is-active {
-    background: var(--signup-orange);
+    background: var(--signup-accent);
     color: var(--signup-cream);
   }
 
   &.is-complete {
     background: var(--signup-butter);
-    color: var(--signup-orange);
+    color: var(--signup-accent);
   }
 }
 
@@ -1044,7 +1063,7 @@ body {
   &:-webkit-autofill:hover,
   &:-webkit-autofill:focus {
     -webkit-text-fill-color: var(--signup-cream);
-    -webkit-box-shadow: 0 0 0 1000px var(--signup-blue) inset;
+    -webkit-box-shadow: 0 0 0 1000px var(--signup-surface) inset;
     caret-color: var(--signup-cream);
   }
 
@@ -1058,6 +1077,32 @@ body {
 .signup-phase-input-with-icon {
   padding-left: 2.85rem;
   padding-right: 2.85rem;
+}
+
+.signup-select-chevron {
+  position: absolute;
+  top: 50%;
+  right: 1rem;
+  transform: translateY(-50%);
+  color: var(--signup-cream);
+  line-height: 1;
+  pointer-events: none;
+}
+
+.signup-phase-select {
+  appearance: none;
+  cursor: pointer;
+
+  // The panel is dark, but native option lists inherit the OS palette, so the
+  // popup needs explicit colours to stay readable.
+  option {
+    background: var(--signup-surface);
+    color: var(--signup-cream);
+  }
+
+  &:invalid {
+    color: rgb(255 253 242 / 78%);
+  }
 }
 
 .signup-field-message {
@@ -1270,7 +1315,8 @@ body {
 }
 
 @media (min-width: 1024px) {
-  .signup-flow-client {
+  .signup-flow-client,
+  .signup-flow-stylist {
     --signup-form-max: 34rem;
 
     .signup-page-header {
@@ -1478,26 +1524,6 @@ body {
   width: min(100%, 38rem);
 }
 
-.signup-flow-stylist .signup-flow-panel {
-  padding: clamp(1.5rem, 6vw, 4rem);
-  border-radius: 1.5rem;
-  background: var(--signup-cream);
-  box-shadow: 0.45rem 0.55rem 0 rgb(70 51 32 / 28%);
-
-  .signup-page-header {
-    margin-bottom: clamp(1.25rem, 3vw, 2rem);
-  }
-
-  h1 {
-    margin: 0;
-    font-family: $font-heading-one;
-    font-size: clamp(2rem, 6vw, 4rem);
-    font-weight: 700;
-    line-height: 1;
-    text-wrap: balance;
-  }
-}
-
 .signup-flow-lede {
   margin: 0.85rem 0 0;
   max-width: 34rem;
@@ -1546,10 +1572,10 @@ body {
 
   &:disabled,
   &[data-visually-disabled='true'] {
-    border-color: var(--signup-cream);
+    border-color: var(--signup-blue);
     background: var(--signup-butter);
     color: var(--signup-blue);
-    box-shadow: none;
+    box-shadow: 0 0.25rem 0 var(--signup-blue);
     opacity: 1;
     cursor: not-allowed;
   }

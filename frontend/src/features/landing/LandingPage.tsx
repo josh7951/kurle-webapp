@@ -41,14 +41,14 @@ export function LandingPage() {
                 <Link className="button is-medium is-rounded landing-btn is-signup" to="/signup">
                   Sign Up
                 </Link>
+                <p className="landing-help">
+                  Can&apos;t access your account?{' '}
+                  <a className="landing-help-link" href="#contact">
+                    Contact us
+                  </a>
+                </p>
               </div>
             </div>
-            <p className="landing-help">
-              Can&apos;t access your account?{' '}
-              <a className="landing-help-link" href="#contact">
-                Contact us
-              </a>
-            </p>
           </div>
         </div>
       </main>

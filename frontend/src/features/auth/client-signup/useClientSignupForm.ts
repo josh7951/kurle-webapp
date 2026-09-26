@@ -1,15 +1,5 @@
-import { useMemo, useState } from 'react';
-
 import {
-  getDateOfBirthBounds,
-  getPasswordRequirements,
-  sanitizePhoneInput,
   sanitizeZipInput,
-  validateDateOfBirth,
-  validateEmail,
-  validatePassword,
-  validatePasswordConfirmation,
-  validatePhoneNumber,
   validateRequiredText,
   validateZipCode,
   type DateOfBirthBounds,
@@ -17,28 +7,27 @@ import {
   type ValidationResult,
 } from '../signupValidation';
 import { useSignupField, type SignupFieldState } from '../useSignupField';
+import {
+  useSignupWizard,
+  type CredentialFields,
+  type SharedDetailFields,
+  type SignupPhase,
+  type TermsState,
+} from '../useSignupWizard';
 
-/** 1 = account credentials, 2 = personal details. */
-export type SignupPhase = 1 | 2;
-
-export type ClientSignupFields = {
-  email: SignupFieldState;
-  phoneNumber: SignupFieldState;
-  password: SignupFieldState;
-  confirmPassword: SignupFieldState;
-  fullName: SignupFieldState;
-  displayName: SignupFieldState;
-  dateOfBirth: SignupFieldState;
-  zipCode: SignupFieldState;
-};
+export type ClientSignupFields = CredentialFields &
+  SharedDetailFields & {
+    displayName: SignupFieldState;
+    zipCode: SignupFieldState;
+  };
 
 export type ClientSignupValidation = Record<keyof ClientSignupFields, ValidationResult>;
 
 /**
  * Normalized payload handed to the caller once every phase passes validation.
  *
- * A stylist form should return the equivalent role-specific payload from its
- * final submit method rather than passing raw display values to the API.
+ * Mirrors `ClientRegisterDto` on the backend, so the form never passes raw
+ * display values to the API.
  */
 export type ClientSignupValues = {
   email: string;
@@ -58,13 +47,7 @@ export type ClientSignupForm = {
   validation: ClientSignupValidation;
   passwordRequirements: PasswordRequirement[];
   dateOfBirthBounds: DateOfBirthBounds;
-  terms: {
-    accepted: boolean;
-    touched: boolean;
-    isValid: boolean;
-    setAccepted: (accepted: boolean) => void;
-    markTouched: () => void;
-  };
+  terms: TermsState;
   isCredentialsPhaseValid: boolean;
   isDetailsPhaseValid: boolean;
   /** True after a submit attempt failed, used to show the form-level error. */
@@ -77,133 +60,63 @@ export type ClientSignupForm = {
 };
 
 /**
- * Single source of truth for the two-phase client signup wizard: field state,
- * derived validation, phase navigation and the final payload.
+ * Single source of truth for the two-phase client signup wizard.
  *
- * Keeping this outside the page component lets the phase forms stay purely
- * presentational and makes the rules easy to swap for a schema library later.
+ * Everything role-independent comes from `useSignupWizard`; this hook adds only
+ * the client profile fields and the final payload shape.
  */
 export function useClientSignupForm(): ClientSignupForm {
-  const [phase, setPhase] = useState<SignupPhase>(1);
-  const [hasFailedSubmit, setHasFailedSubmit] = useState(false);
+  const wizard = useSignupWizard();
 
-  const email = useSignupField();
-  const phoneNumber = useSignupField('', sanitizePhoneInput);
-  const password = useSignupField();
-  const confirmPassword = useSignupField();
-  const fullName = useSignupField();
   const displayName = useSignupField();
-  const dateOfBirth = useSignupField();
   const zipCode = useSignupField('', sanitizeZipInput);
 
-  const [acceptedTerms, setAcceptedTerms] = useState(false);
-  const [termsTouched, setTermsTouched] = useState(false);
-
-  // Bounds are pinned for the lifetime of the page so the date input's min/max
-  // never shift mid-session.
-  const dateOfBirthBounds = useMemo(() => getDateOfBirthBounds(), []);
-
-  const passwordRequirements = getPasswordRequirements(password.value);
-
-  const validation: ClientSignupValidation = {
-    email: validateEmail(email.value),
-    phoneNumber: validatePhoneNumber(phoneNumber.value),
-    password: validatePassword(password.value),
-    confirmPassword: validatePasswordConfirmation(password.value, confirmPassword.value),
-    fullName: validateRequiredText(fullName.value, 'Full name'),
-    displayName: validateRequiredText(displayName.value, 'Display name'),
-    dateOfBirth: validateDateOfBirth(dateOfBirth.value, dateOfBirthBounds),
-    zipCode: validateZipCode(zipCode.value),
+  const fields: ClientSignupFields = {
+    ...wizard.credentialFields,
+    ...wizard.sharedDetailFields,
+    displayName,
+    zipCode,
   };
 
-  const isCredentialsPhaseValid =
-    validation.email.isValid &&
-    validation.phoneNumber.isValid &&
-    validation.password.isValid &&
-    validation.confirmPassword.isValid;
+  const validation: ClientSignupValidation = {
+    ...wizard.credentialValidation,
+    ...wizard.sharedDetailValidation,
+    displayName: validateRequiredText(displayName.value, 'Display name'),
+    zipCode: validateZipCode(zipCode.value),
+  };
 
   const isDetailsPhaseValid =
     validation.fullName.isValid &&
     validation.displayName.isValid &&
     validation.dateOfBirth.isValid &&
     validation.zipCode.isValid &&
-    acceptedTerms;
+    wizard.terms.accepted;
 
-  const submitCredentialsPhase = () => {
-    email.markTouched();
-    phoneNumber.markTouched();
-    password.markTouched();
-    confirmPassword.markTouched();
-
-    if (!isCredentialsPhaseValid) {
-      setHasFailedSubmit(true);
-      return;
-    }
-
-    setHasFailedSubmit(false);
-    setPhase(2);
-  };
-
-  // Submission marks every field in the current phase as touched so an
-  // invalid submit exposes all actionable errors at once.
   const submitDetailsPhase = (): ClientSignupValues | null => {
-    fullName.markTouched();
+    wizard.markSharedDetailsTouched();
     displayName.markTouched();
-    dateOfBirth.markTouched();
     zipCode.markTouched();
-    setTermsTouched(true);
 
-    if (!isDetailsPhaseValid) {
-      setHasFailedSubmit(true);
-      return null;
-    }
-
-    setHasFailedSubmit(false);
-
-    return {
-      email: email.value.trim(),
-      phoneNumber: phoneNumber.value.replace(/\D/g, ''),
-      password: password.value,
-      fullName: fullName.value.trim(),
+    return wizard.completeDetailsPhase(isDetailsPhaseValid, () => ({
+      ...wizard.credentialValues(),
       displayName: displayName.value.trim(),
-      dateOfBirth: dateOfBirth.value,
       zipCode: zipCode.value.trim(),
-      acceptedTerms: true,
-    };
-  };
-
-  const goToCredentialsPhase = () => {
-    setHasFailedSubmit(false);
-    setPhase(1);
+      acceptedTerms: true as const,
+    }));
   };
 
   return {
-    phase,
-    fields: {
-      email,
-      phoneNumber,
-      password,
-      confirmPassword,
-      fullName,
-      displayName,
-      dateOfBirth,
-      zipCode,
-    },
+    phase: wizard.phase,
+    fields,
     validation,
-    passwordRequirements,
-    dateOfBirthBounds,
-    terms: {
-      accepted: acceptedTerms,
-      touched: termsTouched,
-      isValid: acceptedTerms,
-      setAccepted: setAcceptedTerms,
-      markTouched: () => setTermsTouched(true),
-    },
-    isCredentialsPhaseValid,
+    passwordRequirements: wizard.passwordRequirements,
+    dateOfBirthBounds: wizard.dateOfBirthBounds,
+    terms: wizard.terms,
+    isCredentialsPhaseValid: wizard.isCredentialsPhaseValid,
     isDetailsPhaseValid,
-    hasFailedSubmit,
-    submitCredentialsPhase,
+    hasFailedSubmit: wizard.hasFailedSubmit,
+    submitCredentialsPhase: wizard.submitCredentialsPhase,
     submitDetailsPhase,
-    goToCredentialsPhase,
+    goToCredentialsPhase: wizard.goToCredentialsPhase,
   };
 }

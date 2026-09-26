@@ -6,6 +6,8 @@
  * contract) without duplicating the rules.
  */
 
+import { isUsStateCode } from './usStates';
+
 export type ValidationResult = {
   isValid: boolean;
   /** User-facing error text. Empty string when the value is valid. */
@@ -38,6 +40,10 @@ const MAX_PHONE_DIGITS = 15;
 export const PHONE_MAX_LENGTH = 32;
 /** Length of a fully formatted `12345-6789` value. */
 export const ZIP_MAX_LENGTH = 10;
+/** Mirrors `ProfileConstraints.AddressMaxLength` on the backend. */
+export const ADDRESS_MAX_LENGTH = 128;
+/** Mirrors `ProfileConstraints.CityMaxLength` on the backend. */
+export const CITY_MAX_LENGTH = 64;
 /** Mirrors `UserConstraints.NameMaxLength`/`ProfileConstraints.DisplayNameMaxLength` on the backend. */
 export const NAME_MAX_LENGTH = 100;
 
@@ -191,4 +197,15 @@ export function validateZipCode(value: string): ValidationResult {
   }
 
   return ZIP_PATTERN.test(trimmed) ? valid() : invalid('Enter a valid 5-digit ZIP code.');
+}
+
+/** Mirrors `ProfileConstraints.StateCodePattern` on the backend. */
+export function validateStateCode(value: string): ValidationResult {
+  const trimmed = value.trim();
+
+  if (trimmed.length === 0) {
+    return invalid('State is required.');
+  }
+
+  return isUsStateCode(trimmed.toUpperCase()) ? valid() : invalid('Select a valid state.');
 }

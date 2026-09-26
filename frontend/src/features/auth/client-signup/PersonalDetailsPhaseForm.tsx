@@ -1,19 +1,15 @@
 import { Cake, Compass, User } from 'lucide-react';
 
 import { AuthSignupField } from '../components/AuthSignupField';
+import { DetailsPhaseActions } from '../components/DetailsPhaseActions';
+import { SignupTermsField } from '../components/SignupTermsField';
+import type { DetailsPhaseProps } from '../components/SignupFlowPage';
 import { NAME_MAX_LENGTH, ZIP_MAX_LENGTH } from '../signupValidation';
 
 import type { ClientSignupForm } from './useClientSignupForm';
 
-type PersonalDetailsPhaseFormProps = {
+type PersonalDetailsPhaseFormProps = DetailsPhaseProps & {
   form: ClientSignupForm;
-  autoFocusFirstField: boolean;
-  onOpenTerms: () => void;
-  onBack: () => void;
-  onSubmit: () => void | Promise<void>;
-  isSubmitting: boolean;
-  signupError: string | null;
-  fieldErrors: Record<string, string[]>;
 };
 
 /** Phase 2 of the client wizard: profile details and the terms agreement. */
@@ -29,8 +25,6 @@ export function PersonalDetailsPhaseForm({
 }: PersonalDetailsPhaseFormProps) {
   const { fields, validation, terms, dateOfBirthBounds, isDetailsPhaseValid, hasFailedSubmit } =
     form;
-
-  const showTermsError = terms.touched && !terms.isValid;
 
   return (
     <form
@@ -106,64 +100,20 @@ export function PersonalDetailsPhaseForm({
         onBlur={fields.zipCode.markTouched}
         showValidation={fields.zipCode.touched || Boolean(fieldErrors.ZipCode?.length)}
         isValid={validation.zipCode.isValid && !fieldErrors.ZipCode?.length}
-        validationMessage={validation.zipCode.message}
-        helperText={
-          fieldErrors.ZipCode?.[0] ??
-          'Enter your primary ZIP code so we can recommend stylists near you.'
-        }
+        validationMessage={fieldErrors.ZipCode?.[0] ?? validation.zipCode.message}
+        helperText="Enter your primary ZIP code so we can recommend stylists near you."
         required
       />
 
-      <div className="signup-terms-field">
-        <label className="signup-terms-label" htmlFor="signup-terms">
-          <input
-            id="signup-terms"
-            type="checkbox"
-            checked={terms.accepted}
-            onChange={(event) => {
-              terms.setAccepted(event.target.checked);
-              terms.markTouched();
-            }}
-            onBlur={terms.markTouched}
-            aria-invalid={showTermsError}
-            aria-describedby={showTermsError ? 'signup-terms-message' : undefined}
-            required
-          />
-          <span>
-            I agree to the{' '}
-            <button className="signup-terms-link" type="button" onClick={onOpenTerms}>
-              Terms and Agreement
-            </button>
-            .
-          </span>
-        </label>
-        {showTermsError ? (
-          <p className="signup-field-message is-invalid" id="signup-terms-message">
-            You must accept the terms to continue.
-          </p>
-        ) : null}
-      </div>
+      <SignupTermsField terms={terms} onOpenTerms={onOpenTerms} />
 
-      {hasFailedSubmit && !isDetailsPhaseValid ? (
-        <p className="signup-form-error" role="alert">
-          Fix the highlighted fields to continue.
-        </p>
-      ) : null}
-
-      {signupError ? (
-        <p className="signup-form-error" role="alert">
-          {signupError}
-        </p>
-      ) : null}
-
-      <div className="signup-flow-actions">
-        <button className="signup-phase-back-link" type="button" onClick={onBack}>
-          &larr; Back to User Credentials
-        </button>
-        <button className="signup-flow-button" type="submit" disabled={isSubmitting}>
-          {isSubmitting ? 'Creating Account...' : 'Create Account'}
-        </button>
-      </div>
+      <DetailsPhaseActions
+        showValidationError={hasFailedSubmit && !isDetailsPhaseValid}
+        isPhaseValid={isDetailsPhaseValid}
+        signupError={signupError}
+        isSubmitting={isSubmitting}
+        onBack={onBack}
+      />
     </form>
   );
 }
