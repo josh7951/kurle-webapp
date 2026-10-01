@@ -75,15 +75,19 @@ builder.Services.AddRateLimiter(options =>
         return ValueTask.CompletedTask;
     };
 
-    // Applies to every request, but only rate-limits the account-registration endpoints; the middleware
-    // runs this alongside the named policy below, so a request must satisfy both to succeed. This shared,
-    // unpartitioned bucket caps total account-creation volume even if a caller rotates IPs to dodge the
-    // per-IP policy. The prefix covers every role under /register so a new role is limited by default.
+    // Applies to every request, but only rate-limits requests routing matched to an endpoint carrying the
+    // "AccountCreation" policy below, so a request must satisfy both to succeed. This shared, unpartitioned
+    // bucket caps total account-creation volume even if a caller rotates IPs to dodge the per-IP policy.
+    // Matching endpoint metadata instead of a path prefix covers every current and future registration role
+    // while excluding unmatched paths such as /api/users/register/anything: those never reach the per-IP
+    // policy, so counting them would let one caller drain the global permits and deny real signups.
     options.GlobalLimiter = System.Threading.RateLimiting.PartitionedRateLimiter.Create<HttpContext, string>(httpContext =>
     {
+        Microsoft.AspNetCore.RateLimiting.EnableRateLimitingAttribute? rateLimitingMetadata =
+            httpContext.GetEndpoint()?.Metadata.GetMetadata<Microsoft.AspNetCore.RateLimiting.EnableRateLimitingAttribute>();
+
         bool isAccountCreation = HttpMethods.IsPost(httpContext.Request.Method)
-             && (string.Equals(httpContext.Request.Path.Value, "/api/users/register/client", StringComparison.OrdinalIgnoreCase)
-              || string.Equals(httpContext.Request.Path.Value, "/api/users/register/stylist", StringComparison.OrdinalIgnoreCase));
+            && string.Equals(rateLimitingMetadata?.PolicyName, "AccountCreation", StringComparison.Ordinal);
 
         return isAccountCreation
             ? System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(
@@ -137,6 +141,10 @@ app.UseForwardedHeaders();
 app.UseHttpsRedirection();
 
 app.UseCors("AllowLocalhostFrontend");
+
+// Must run before UseRateLimiter: the global limiter reads the matched endpoint's policy metadata,
+// which is unavailable until routing has selected an endpoint.
+app.UseRouting();
 
 app.UseRateLimiter();
 
