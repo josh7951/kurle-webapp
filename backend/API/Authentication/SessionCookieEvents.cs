@@ -30,9 +30,13 @@ namespace Backend.API.Authentication
         {
             ArgumentNullException.ThrowIfNull(context);
 
-            SessionValidationResult result = await this.revalidator
-                .EvaluateAsync(context.Principal!, context.Properties.IssuedUtc, context.HttpContext.RequestAborted)
-                .ConfigureAwait(false);
+            // A ticket with no principal cannot identify an account. Rejecting beats letting the
+            // revalidator throw, which would surface as a 500 on every request carrying the cookie.
+            SessionValidationResult result = context.Principal is null
+                ? SessionValidationResult.Revoked
+                : await this.revalidator
+                    .EvaluateAsync(context.Principal, context.Properties.IssuedUtc, context.HttpContext.RequestAborted)
+                    .ConfigureAwait(false);
 
             switch (result)
             {
