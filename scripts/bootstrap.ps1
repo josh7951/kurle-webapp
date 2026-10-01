@@ -166,7 +166,9 @@ else {
 
 # --- 4. Docker Desktop (for local Postgres) --------------------------------------------
 Write-Step "Checking Docker (used to run local PostgreSQL for EF Core)"
+# Separate flags: the daemon answering says nothing about whether the container actually started.
 $dockerReady = $false
+$postgresStarted = $false
 $virtualizationStatus = Test-VirtualizationEnabled
 if ($null -ne $virtualizationStatus) {
     if ($virtualizationStatus) {
@@ -204,6 +206,7 @@ if ($dockerReady) {
     docker compose -f $composeFile up -d db
     if ($LASTEXITCODE -eq 0) {
         Write-Ok "Postgres container is up (see docker-compose.yml)."
+        $postgresStarted = $true
     }
     else {
         Write-Err "Failed to start the Postgres container via docker compose. Check the output above."
@@ -274,8 +277,13 @@ else {
 
 # --- 7. Database migrations -------------------------------------------------------------
 Write-Step "Applying database migrations (dotnet ef database update)"
+$migrationHint = "Run 'dotnet ef database update' from the backend folder once that is resolved."
 if (-not $dockerReady) {
-    Write-Warn "Skipped: the Postgres container isn't running. Start it, then run 'dotnet ef database update' from the backend folder."
+    Write-Warn "Skipped: Docker isn't running. $migrationHint"
+}
+elseif (-not $postgresStarted) {
+    # Reported above; polling a container that was never created would only add a misleading timeout.
+    Write-Warn "Skipped: the Postgres container did not start. $migrationHint"
 }
 elseif (-not (Test-CommandExists 'dotnet')) {
     Write-Warn "Skipped: the dotnet CLI is unavailable."

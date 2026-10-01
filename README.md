@@ -153,7 +153,7 @@ This requires the `dotnet-ef` global tool (installed automatically by the bootst
 >
 > ```sh
 > docker compose down -v
-> docker compose up -d db
+> docker compose up -d --wait db
 > dotnet ef database update
 > ```
 >

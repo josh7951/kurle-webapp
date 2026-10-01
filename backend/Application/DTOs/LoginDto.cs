@@ -30,5 +30,6 @@ public sealed class LoginDto
     /// here would lock out accounts created under an older policy and would disclose the policy to attackers.
     /// </remarks>
     [Required]
+    [StringLength(UserConstraints.PasswordMaxLength)]
     public string Password { get; set; } = string.Empty;
 }
