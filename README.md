@@ -4,18 +4,18 @@
 
 1. [Introduction](#introduction)
 2. [Getting Started](#getting-started)
-    - [System Requirements](#1-system-requirements)
-    - [Install Required Tools](#2-install-required-tools)
-    - [Install Node.js](#3-install-nodejs-required-for-frontend)
-    - [Backend Setup](#4-backend-setup-aspnet-core)
-    - [Frontend Setup](#5-frontend-setup-react--vite)
-    - [Daily Development Workflow](#6-daily-development-workflow)
-        - [Running backend unit tests](#61-running-backend-unit-tests)
-        - [Running frontend unit tests](#62-running-frontend-unit-tests)
-        - [Deploying behind a reverse proxy](#63-deploying-behind-a-reverse-proxy)
-        - [Linting and formatting](#64-linting-and-formatting)
-        - [Git line endings](#65-git-line-endings-lfcrlf)
-    - [Troubleshooting](#7-troubleshooting)
+   - [System Requirements](#1-system-requirements)
+   - [Install Required Tools](#2-install-required-tools)
+   - [Install Node.js](#3-install-nodejs-required-for-frontend)
+   - [Backend Setup](#4-backend-setup-aspnet-core)
+   - [Frontend Setup](#5-frontend-setup-react--vite)
+   - [Daily Development Workflow](#6-daily-development-workflow)
+     - [Running backend unit tests](#61-running-backend-unit-tests)
+     - [Running frontend unit tests](#62-running-frontend-unit-tests)
+     - [Deploying behind a reverse proxy](#63-deploying-behind-a-reverse-proxy)
+     - [Linting and formatting](#64-linting-and-formatting)
+     - [Git line endings](#65-git-line-endings-lfcrlf)
+   - [Troubleshooting](#7-troubleshooting)
 
 ## Introduction
 
@@ -30,8 +30,8 @@ This quickstart guide explains how to set up the development environment and run
 
 If you're on Windows with PowerShell 7+, run the bootstrap script instead of the manual
 steps below. It verifies or installs the .NET 10 SDK, Node 24 LTS, Docker Desktop, the
-`dotnet-ef` tool, restores backend packages, installs frontend dependencies, and starts the
-local PostgreSQL container from Docker Compose.
+`dotnet-ef` tool, restores backend packages, installs frontend dependencies, starts the
+local PostgreSQL container from Docker Compose, and applies the EF Core migrations.
 
 **IMPORTANT**: It does not start the backend or frontend dev servers for you; those still need to be run
 manually after the bootstrap completes.
@@ -149,7 +149,15 @@ dotnet ef database update
 
 This requires the `dotnet-ef` global tool (installed automatically by the bootstrap script, or manually with `dotnet tool install --global dotnet-ef`).
 
-> If your local database predates a migration squash, `dotnet ef database update` will fail because the recorded migration history no longer matches the migration files. Reset the local volume first: `docker compose down -v`, then `docker compose up -d db`, then re-run the command above.
+> **If your local database predates a migration squash, this command will report success while leaving the schema stale.** The squash rewrote the initial migration in place under the same ID, so the recorded history still matches the migration files and EF Core sees nothing to apply. The mismatch only surfaces later as a runtime `500` with a PostgreSQL error such as `42703: column u.FullName does not exist`. Reset the local volume to rebuild from the current migration:
+>
+> ```sh
+> docker compose down -v
+> docker compose up -d db
+> dotnet ef database update
+> ```
+>
+> `down -v` deletes the `kurle-postgres-data` volume, so any local accounts and test data are lost.
 
 #### 4.4 Restore packages
 
@@ -178,14 +186,32 @@ https://localhost:7168
 
 #### 4.6 API endpoints
 
-The backend exposes the following endpoints under `/api/users`:
+Account endpoints under `/api/users`:
 
-| Method | Route                          | Purpose                                     |
-| ------ | ------------------------------ | ------------------------------------------- |
-| POST   | `/api/users/register/client`   | Create a client account and email a token   |
-| POST   | `/api/users/register/stylist`  | Create a stylist account and email a token  |
-| POST   | `/api/users/verify-email`      | Redeem an email verification token          |
+| Method | Route                            | Purpose                                    |
+| ------ | -------------------------------- | ------------------------------------------ |
+| POST   | `/api/users/register/client`     | Create a client account and email a token  |
+| POST   | `/api/users/register/stylist`    | Create a stylist account and email a token |
+| POST   | `/api/users/verify-email`        | Redeem an email verification token         |
 | POST   | `/api/users/resend-verification` | Request a fresh verification link          |
+
+Session endpoints under `/api/auth`:
+
+| Method | Route              | Purpose                                               |
+| ------ | ------------------ | ----------------------------------------------------- |
+| POST   | `/api/auth/login`  | Sign in and issue the session cookie                  |
+| POST   | `/api/auth/logout` | End the current session                               |
+| GET    | `/api/auth/me`     | Return the account behind the current session, or 401 |
+
+Sessions use an HttpOnly cookie (`kurle.session`) rather than a token held by JavaScript. Both
+registration endpoints sign the new account in, so a user continues straight into the app after
+signing up. Verifying an email address is **not** required to sign in; it gates privileged actions
+instead, via the `VerifiedEmail` authorization policy that booking endpoints should carry.
+
+The cookie is marked `Secure` in every environment except Development, where it follows the scheme
+of the request instead. Browsers discard a `Secure` cookie delivered over plain HTTP, and the Vite
+dev proxy targets `http://localhost:5092`, so requiring it locally would make sign-in return `200`
+and then immediately `401`.
 
 In development, the OpenAPI document is served at `/openapi/v1.json`. Sample requests live in
 `backend/backend.http` and can be run directly from VS Code with the REST Client extension.
@@ -255,8 +281,9 @@ dotnet test backend.Tests/backend.Tests.csproj
 This does not require Docker or the PostgreSQL container to be running; the tests use EF Core's in-memory provider.
 
 Coverage includes password hashing, email verification and resend cooldowns, role/profile
-constraints, and client and stylist registration (age limits, duplicate emails, trimming, and
-required-field rules).
+constraints, client and stylist registration (age limits, duplicate emails, trimming, and
+required-field rules), credential verification, the verified-email authorization policy, and
+session revalidation.
 
 ### 6.2 Running frontend unit tests
 
@@ -278,9 +305,9 @@ npm run test:coverage
 These can also be run from the repository root with `npm --prefix frontend test`. No backend or
 database is required.
 
-Current coverage focuses on the signup logic: the pure validators and sanitizers in
-`signupValidation.ts`, the shared `useSignupWizard` phase/navigation hook, and the stylist form's
-payload shape.
+Current coverage focuses on the signup and sign-in logic: the pure validators and sanitizers in
+`signupValidation.ts`, the shared `useSignupWizard` phase/navigation hook, the stylist form's
+payload shape, the login page, and the route guards that send each role to its own home page.
 
 ### 6.3 Deploying behind a reverse proxy
 
@@ -363,5 +390,20 @@ git add --renormalize .
 - Ensure Docker Desktop is running.
 - Start the database container with `docker compose up -d db`.
 - Check that the PostgreSQL container is healthy and listening on port `5432`.
+
+#### A request fails with 500 and `42703: column ... does not exist`
+
+The database schema is older than the migration files. This happens when the local volume predates
+the migration squash: EF Core still reports the migration as applied, so `dotnet ef database update`
+exits successfully without changing anything.
+
+Confirm by comparing the table to the entity, for example:
+
+```sh
+docker exec kurle-postgres psql -U kurle -d kurle_dev -c '\d "Users"'
+```
+
+Then rebuild the database as described in [4.3 Apply database migrations](#43-apply-database-migrations).
+This deletes local data.
 
 [Back to Top](#quickstart-guide)

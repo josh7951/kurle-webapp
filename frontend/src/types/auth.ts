@@ -23,6 +23,11 @@ export type StylistRegisterRequest = {
   businessZipCode: string;
 };
 
+export type LoginRequest = {
+  email: string;
+  password: string;
+};
+
 export type UserResponse = {
   id: string;
   email: string;

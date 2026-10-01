@@ -1,8 +1,10 @@
 import { Fragment, useCallback, useState, type ReactNode } from 'react';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 
+import type { UserResponse } from '../../../types/auth';
 import { BrandLogo } from '../../shared/BrandLogo';
 import { SignupApiError } from '../signupApi';
+import { useAuth } from '../session/useAuth';
 import type { SignupPhase, TermsState } from '../useSignupWizard';
 
 import {
@@ -41,7 +43,7 @@ type SignupFlowPageProps<TValues> = {
   form: SignupWizardForm<TValues>;
   /** Subtitle shown while phase 2 is active, e.g. "Stylist Details". */
   detailsPhaseLabel: string;
-  register: (values: TValues) => Promise<unknown>;
+  register: (values: TValues) => Promise<UserResponse>;
   renderDetailsPhase: (props: DetailsPhaseProps) => ReactNode;
   credentialErrorKeys?: CredentialErrorKeys;
   /** Selects the role's colour scheme; see `.signup-flow-client`/`.signup-flow-stylist`. */
@@ -63,6 +65,9 @@ export function SignupFlowPage<TValues>({
   variant = 'client',
 }: SignupFlowPageProps<TValues>) {
   const pageClassName = `signup-flow-page signup-flow-${variant}`;
+
+  const auth = useAuth();
+  const navigate = useNavigate();
 
   const [isTermsModalOpen, setIsTermsModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -107,7 +112,10 @@ export function SignupFlowPage<TValues>({
     setFieldErrors({});
 
     try {
-      await register(values);
+      const user = await register(values);
+
+      // Registration also establishes the session, so the user continues straight into the app.
+      auth.signIn(user);
       setIsSignupComplete(true);
     } catch (error) {
       if (error instanceof SignupApiError) {
@@ -139,9 +147,16 @@ export function SignupFlowPage<TValues>({
             Check your email
           </h1>
           <p className="signup-client-subtitle">
-            Your account was created. Follow the verification link we sent to your email before
-            signing in.
+            Your account is ready. We sent a verification link to your email — confirm it to unlock
+            bookings. You can start looking around in the meantime.
           </p>
+          <button
+            type="button"
+            className="signup-flow-button"
+            onClick={() => navigate('/home', { replace: true })}
+          >
+            Continue
+          </button>
         </div>
       </main>
     );

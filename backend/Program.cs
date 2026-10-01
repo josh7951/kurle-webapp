@@ -17,7 +17,10 @@ builder.Services.AddCors(options =>
     {
         _ = policy.WithOrigins("http://localhost:5173")
               .AllowAnyHeader()
-              .AllowAnyMethod();
+              .AllowAnyMethod()
+
+              // Required for the session cookie once the SPA calls the API directly instead of through the Vite proxy.
+              .AllowCredentials();
     });
 });
 
@@ -35,6 +38,42 @@ _ = builder.Environment.IsDevelopment()
         "No production-safe IEmailSender is configured. LoggingEmailSender must not run outside Development; register a real email provider for this environment.");
 
 builder.Services.AddScoped<Backend.Application.Services.UserService>();
+builder.Services.AddScoped<Backend.Application.Services.AuthService>();
+
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<Backend.API.Authentication.SessionRevalidator>();
+builder.Services.AddScoped<Backend.API.Authentication.SessionCookieEvents>();
+
+builder.Services
+    .AddAuthentication(Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.Cookie.Name = "kurle.session";
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SameSite = SameSiteMode.Lax;
+
+        // Browsers drop a Secure cookie served over http, and the Vite dev proxy targets the plain-HTTP
+        // endpoint, so requiring it in development would make every sign-in appear to succeed and then
+        // immediately 401. Anywhere else the cookie must never travel unencrypted.
+        options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
+            ? CookieSecurePolicy.SameAsRequest
+            : CookieSecurePolicy.Always;
+
+        options.ExpireTimeSpan = TimeSpan.FromDays(7);
+        options.SlidingExpiration = true;
+
+        // Supersedes options.Events: setting EventsType makes the DI-resolved instance the only handler.
+        options.EventsType = typeof(Backend.API.Authentication.SessionCookieEvents);
+    });
+
+_ = builder.Services.AddAuthorizationBuilder()
+    .AddPolicy(
+        Backend.API.Authorization.AuthorizationPolicies.VerifiedEmail,
+        policy => policy
+            .RequireAuthenticatedUser()
+            .AddRequirements(new Backend.API.Authorization.VerifiedEmailRequirement()));
+
+builder.Services.AddScoped<Microsoft.AspNetCore.Authorization.IAuthorizationHandler, Backend.API.Authorization.VerifiedEmailHandler>();
 
 // Only explicitly configured reverse proxies may supply the client IP used for rate limiting.
 ForwardedHeadersOptions forwardedHeadersOptions = new()
@@ -124,6 +163,17 @@ builder.Services.AddRateLimiter(options =>
                 Window = TimeSpan.FromMinutes(1),
                 QueueLimit = 0,
             }));
+
+    // Caps password guessing while leaving room for a user genuinely mistyping their own password a few times.
+    _ = options.AddPolicy("Login", httpContext =>
+        System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(
+            httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 10,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0,
+            }));
 });
 
 WebApplication app = builder.Build();
@@ -145,6 +195,10 @@ app.UseCors("AllowLocalhostFrontend");
 // Must run before UseRateLimiter: the global limiter reads the matched endpoint's policy metadata,
 // which is unavailable until routing has selected an endpoint.
 app.UseRouting();
+
+app.UseAuthentication();
+
+app.UseAuthorization();
 
 app.UseRateLimiter();
 

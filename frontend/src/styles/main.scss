@@ -831,9 +831,11 @@ body {
 // --- Signup: shared shell ----------------------------------------------------
 // Both signup surfaces (role selection and the wizards) read their gutter,
 // shell width and colours from these tokens, so the two routes line up edge to
-// edge instead of drifting apart.
+// edge instead of drifting apart. The login page joins them so it can reuse the
+// same field components without redefining their colours.
 .signup-page,
-.signup-flow-page {
+.signup-flow-page,
+.login-page {
   --signup-gutter: clamp(1rem, 3vw, 2.5rem);
   --signup-shell-max: 76rem;
   --signup-form-max: 30rem;
@@ -1541,7 +1543,8 @@ body {
 }
 
 // --- Signup: actions ---------------------------------------------------------
-.signup-flow-button {
+.signup-flow-button,
+.login-submit {
   width: 100%;
   min-height: var(--signup-tap);
   margin-top: 1.5rem;
@@ -1749,6 +1752,154 @@ body {
   .signup-role-card:hover,
   .signup-role-card:focus-visible {
     transform: none;
+  }
+}
+
+// --- Login -------------------------------------------------------------------
+.login-page {
+  display: grid;
+  align-items: start;
+  justify-items: center;
+  background: var(--signup-surface);
+  color: var(--signup-cream);
+}
+
+.login-panel {
+  width: min(100%, var(--signup-form-max));
+}
+
+.login-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+  gap: 1rem;
+}
+
+.login-back-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--signup-tap);
+  gap: 0.35rem;
+  color: var(--signup-cream);
+  font-weight: 700;
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--signup-lemon);
+  }
+}
+
+.login-brand-image {
+  width: clamp(3rem, 12vw, 4.5rem);
+  height: auto;
+}
+
+.login-title {
+  margin: 0.5rem 0 0;
+  color: var(--signup-cream);
+  text-align: center;
+}
+
+.login-subtitle {
+  margin: 0.4rem 0 1.5rem;
+  color: var(--signup-cream);
+  text-align: center;
+}
+
+.login-error {
+  margin: 0;
+  color: var(--signup-error-soft);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.login-footer {
+  margin-top: 1.5rem;
+  color: var(--signup-cream);
+  text-align: center;
+
+  a {
+    color: var(--signup-lemon);
+    font-weight: 700;
+  }
+}
+
+// Occupies the viewport while /api/auth/me resolves, so a protected route does not
+// flash the login page before the session is known.
+.session-loading {
+  min-height: 100svh;
+  background: var(--kurle-blue);
+}
+
+// --- Signed-in shell ---------------------------------------------------------
+.role-home-page {
+  display: grid;
+  justify-items: start;
+  min-height: 100svh;
+  padding: clamp(1rem, 3vw, 2.5rem);
+  align-content: start;
+  gap: 1rem;
+  background: var(--kurle-buttercream);
+  color: var(--kurle-brown-dark);
+}
+
+.sign-out-button {
+  min-height: 2.75rem;
+  padding: 0.6rem 1.4rem;
+  border: 2px solid var(--kurle-brown-dark);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--kurle-brown-dark);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--kurle-brown-dark);
+    color: var(--kurle-buttercream);
+  }
+}
+
+.verification-banner {
+  display: grid;
+  justify-items: start;
+  width: 100%;
+  padding: 0.9rem 1.1rem;
+  border: 2px solid var(--kurle-brown-light);
+  border-radius: 0.75rem;
+  gap: 0.5rem;
+  background: var(--kurle-yellow);
+  color: var(--kurle-brown-dark);
+}
+
+.verification-banner-message {
+  margin: 0;
+  font-weight: 700;
+}
+
+.verification-banner-note {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.verification-banner-action {
+  min-height: 2.75rem;
+  padding: 0.5rem 1.1rem;
+  border: 2px solid var(--kurle-brown-dark);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--kurle-brown-dark);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: progress;
+    opacity: 0.7;
   }
 }
 

@@ -8,9 +8,10 @@
       - Node.js 24 (LTS) via nvm-windows
       - Docker Desktop (used to run a local PostgreSQL instance for EF Core)
       - the `dotnet-ef` global CLI tool
-    Then restores/installs project dependencies (dotnet restore, npm install) and starts
-    the local Postgres container via docker-compose. Safe to re-run — every step checks
-    the current state first and only installs/changes what's missing.
+    Then restores/installs project dependencies (dotnet restore, npm install), starts
+    the local Postgres container via docker-compose, and applies the EF Core migrations.
+    Safe to re-run — every step checks the current state first and only installs/changes
+    what's missing.
 
 .NOTES
     Requires winget (Windows 10 1809+/Windows 11) and PowerShell 7+.
@@ -271,7 +272,51 @@ else {
     Write-Err "Frontend folder not found at $frontendDir."
 }
 
-# --- 7. Summary ---------------------------------------------------------------------------
+# --- 7. Database migrations -------------------------------------------------------------
+Write-Step "Applying database migrations (dotnet ef database update)"
+if (-not $dockerReady) {
+    Write-Warn "Skipped: the Postgres container isn't running. Start it, then run 'dotnet ef database update' from the backend folder."
+}
+elseif (-not (Test-CommandExists 'dotnet')) {
+    Write-Warn "Skipped: the dotnet CLI is unavailable."
+}
+elseif (-not (Test-Path $backendDir)) {
+    Write-Err "Backend folder not found at $backendDir."
+}
+else {
+    # 'docker compose up -d' returns as soon as the container starts, which is before Postgres
+    # accepts connections, so migrations applied immediately would fail on a cold volume.
+    $dbReady = $false
+    foreach ($attempt in 1..30) {
+        docker exec kurle-postgres pg_isready -U kurle -d kurle_dev *> $null
+        if ($LASTEXITCODE -eq 0) {
+            $dbReady = $true
+            break
+        }
+        Start-Sleep -Seconds 1
+    }
+
+    if (-not $dbReady) {
+        Write-Err "Postgres did not start accepting connections within 30s. Run 'dotnet ef database update' manually once it is healthy."
+    }
+    else {
+        Push-Location $backendDir
+        try {
+            dotnet ef database update
+            if ($LASTEXITCODE -eq 0) {
+                Write-Ok "Database schema is up to date."
+            }
+            else {
+                Write-Err "dotnet ef database update failed. See section 4.3 of README.md."
+            }
+        }
+        finally {
+            Pop-Location
+        }
+    }
+}
+
+# --- 8. Summary ---------------------------------------------------------------------------
 Write-Step "Summary"
 function Show-VersionOf($label, $command) {
     if (Test-CommandExists $command) {
