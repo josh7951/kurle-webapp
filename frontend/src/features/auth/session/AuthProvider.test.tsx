@@ -115,3 +115,58 @@ describe('AuthProvider startup race', () => {
     expect(auth.user).toEqual(USER);
   });
 });
+
+describe('AuthProvider transient failures', () => {
+  it('reports an unreadable session as unavailable rather than signed out', async () => {
+    fetchCurrentUser.mockRejectedValue(new Error('network'));
+
+    renderProvider();
+
+    // `fetchCurrentUser` returns null for a real 401, so a throw says nothing about the cookie.
+    await waitFor(() => expect(screen.getByTestId('status')).toHaveTextContent('unavailable'));
+    expect(auth.user).toBeNull();
+  });
+
+  it('keeps a signed-in user signed in when a later refresh fails', async () => {
+    fetchCurrentUser.mockResolvedValueOnce(USER);
+
+    renderProvider();
+    await waitFor(() => expect(screen.getByTestId('status')).toHaveTextContent('authenticated'));
+
+    fetchCurrentUser.mockRejectedValueOnce(new Error('503'));
+    await act(async () => {
+      await auth.refresh();
+    });
+
+    expect(screen.getByTestId('status')).toHaveTextContent('authenticated');
+    expect(auth.user).toEqual(USER);
+  });
+
+  it('recovers once a retried probe succeeds', async () => {
+    fetchCurrentUser.mockRejectedValueOnce(new Error('network'));
+
+    renderProvider();
+    await waitFor(() => expect(screen.getByTestId('status')).toHaveTextContent('unavailable'));
+
+    fetchCurrentUser.mockResolvedValueOnce(USER);
+    await act(async () => {
+      await auth.refresh();
+    });
+
+    expect(screen.getByTestId('status')).toHaveTextContent('authenticated');
+  });
+
+  it('does not claim a sign-out the server never performed', async () => {
+    fetchCurrentUser.mockResolvedValue(USER);
+    logout.mockRejectedValue(new Error('500'));
+
+    renderProvider();
+    await waitFor(() => expect(screen.getByTestId('status')).toHaveTextContent('authenticated'));
+
+    // The cookie is HttpOnly, so only the server can end the session; the UI must not pretend.
+    await expect(auth.signOut()).rejects.toThrow();
+
+    expect(screen.getByTestId('status')).toHaveTextContent('authenticated');
+    expect(auth.user).toEqual(USER);
+  });
+});

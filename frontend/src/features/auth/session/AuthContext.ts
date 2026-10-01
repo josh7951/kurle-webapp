@@ -3,10 +3,11 @@ import { createContext } from 'react';
 import type { UserResponse } from '../../../types/auth';
 
 /**
- * Three states, not a boolean: until `/api/auth/me` resolves, "signed in" is unknown. Collapsing
- * `loading` into `anonymous` would bounce every refresh on a protected page to the login screen.
+ * `anonymous` means the server confirmed there is no session. A probe that fails for any other
+ * reason resolves to `unavailable` instead: it says nothing about the cookie, and treating it as a
+ * sign-out would bounce a perfectly valid session to the login screen.
  */
-export type AuthStatus = 'loading' | 'authenticated' | 'anonymous';
+export type AuthStatus = 'loading' | 'authenticated' | 'anonymous' | 'unavailable';
 
 export type AuthContextValue = {
   status: AuthStatus;

@@ -97,6 +97,14 @@ describe('RequireAuth', () => {
     expect(screen.getByText('Login page')).toBeInTheDocument();
   });
 
+  it('offers a retry instead of the login page when the session could not be read', () => {
+    renderWithSession('unavailable', null, '/client', protectedRoutes);
+
+    // A failed probe is not a sign-out; redirecting here would discard a valid cookie.
+    expect(screen.queryByText('Login page')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+  });
+
   it('renders the page for a signed-in user', () => {
     renderWithSession('authenticated', makeUser(0), '/client', protectedRoutes);
 

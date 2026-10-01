@@ -21,5 +21,10 @@ export async function fetchCurrentUser(): Promise<UserResponse | null> {
 }
 
 export async function logout(): Promise<void> {
-  await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+  const response = await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+
+  // 401 means the session had already ended, which is the outcome the caller asked for.
+  if (!response.ok && response.status !== 401) {
+    throw new Error('Unable to sign you out.');
+  }
 }

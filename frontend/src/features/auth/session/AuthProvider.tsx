@@ -33,13 +33,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(currentUser);
       setStatus(currentUser ? 'authenticated' : 'anonymous');
     } catch {
-      // A failed probe must not strand the app on the loading state.
       if (generation !== generationRef.current) {
         return;
       }
 
-      setUser(null);
-      setStatus('anonymous');
+      // `fetchCurrentUser` reserves null for a real 401, so reaching here means the session is
+      // unknown rather than absent. Keep whoever is already loaded and let the UI offer a retry.
+      setStatus((current) => (current === 'authenticated' ? current : 'unavailable'));
     }
   }, []);
 
@@ -56,14 +56,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signOut = useCallback(async () => {
     const generation = ++generationRef.current;
 
-    try {
-      await logoutRequest();
-    } finally {
-      // Clear locally even if the request failed, so the UI never claims a session the user ended.
-      if (generation === generationRef.current) {
-        setUser(null);
-        setStatus('anonymous');
-      }
+    // Only the server can clear an HttpOnly cookie, so clearing locally after a failed request
+    // would claim a sign-out that never happened and a reload would restore the session.
+    await logoutRequest();
+
+    if (generation === generationRef.current) {
+      setUser(null);
+      setStatus('anonymous');
     }
   }, []);
 
