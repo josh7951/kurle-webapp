@@ -56,7 +56,7 @@ public sealed class StylistRegisterDto : AccountRegisterDto
     [StringLength(ProfileConstraints.StateCodeLength, MinimumLength = ProfileConstraints.StateCodeLength)]
     [RegularExpression(
         ProfileConstraints.StateCodePattern,
-        ErrorMessage = "State must be a two-letter state code.")]
+        ErrorMessage = "State must be a valid uppercase two-letter USPS code for a US state, the District of Columbia, or a US territory.")]
     public string BusinessState { get; set; } = string.Empty;
 
     /// <summary>

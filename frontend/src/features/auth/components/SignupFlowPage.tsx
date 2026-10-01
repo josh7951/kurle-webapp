@@ -83,6 +83,10 @@ export function SignupFlowPage<TValues>({
 
   const submitCredentials = () => {
     setShouldAutoFocusPhase(true);
+    // A retry supersedes the previous attempt's server feedback, which would otherwise
+    // follow the user into phase 2 and linger until the next submit starts.
+    setSignupError(null);
+    setFieldErrors({});
     form.submitCredentialsPhase();
   };
 
