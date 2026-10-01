@@ -1,9 +1,10 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter, Route, Routes } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SignupApiError } from '../signupApi';
+import { AuthProvider } from '../session/AuthProvider';
 
 import { ClientSignupFlowPage } from './ClientSignupFlowPage';
 
@@ -15,10 +16,17 @@ vi.mock('../signupApi', async (importOriginal) => ({
   registerClient,
 }));
 
+vi.mock('../session/sessionApi', () => ({
+  fetchCurrentUser: vi.fn().mockResolvedValue(null),
+  logout: vi.fn(),
+}));
+
 function renderPage() {
   return render(
     <MemoryRouter>
-      <ClientSignupFlowPage />
+      <AuthProvider>
+        <ClientSignupFlowPage />
+      </AuthProvider>
     </MemoryRouter>,
   );
 }
@@ -84,6 +92,36 @@ describe('ClientSignupFlowPage', () => {
     });
 
     expect(await screen.findByText('Check your email')).toBeInTheDocument();
+  });
+
+  it('continues into the app on the session that registration established', async () => {
+    const user = userEvent.setup();
+    registerClient.mockResolvedValue({
+      id: '11111111-1111-1111-1111-111111111111',
+      email: 'client@example.com',
+      fullName: 'Jane Doe',
+      role: 0,
+      isEmailVerified: false,
+      createdAt: '2026-01-01T00:00:00Z',
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/signup/client']}>
+        <AuthProvider>
+          <Routes>
+            <Route path="/signup/client" element={<ClientSignupFlowPage />} />
+            <Route path="/home" element={<p>Role home</p>} />
+          </Routes>
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+
+    await completeCredentialsPhase(user);
+    await completeDetailsPhase(user);
+
+    await user.click(await screen.findByRole('button', { name: 'Continue' }));
+
+    expect(await screen.findByText('Role home')).toBeInTheDocument();
   });
 
   // The client DTO keeps the default credential names, unlike the stylist override.

@@ -120,6 +120,7 @@ namespace Backend.Infrastructure.Persistence
             Dictionary<Guid, UserRole> rolesByUserId = this.Users
                 .AsNoTracking()
                 .Where(user => relevantUserIds.Contains(user.Id))
+                .Select(user => new { user.Id, user.Role })
                 .ToDictionary(user => user.Id, user => user.Role);
 
             HashSet<Guid> clientProfileUsers = new(this.ClientProfiles
@@ -150,9 +151,12 @@ namespace Backend.Infrastructure.Persistence
                 return;
             }
 
+            // Projected before materializing: ToDictionaryAsync applies its selectors client-side, so without
+            // this the query would SELECT every User column to read two of them.
             Dictionary<Guid, UserRole> rolesByUserId = await this.Users
                 .AsNoTracking()
                 .Where(user => relevantUserIds.Contains(user.Id))
+                .Select(user => new { user.Id, user.Role })
                 .ToDictionaryAsync(user => user.Id, user => user.Role, cancellationToken)
                 .ConfigureAwait(false);
 

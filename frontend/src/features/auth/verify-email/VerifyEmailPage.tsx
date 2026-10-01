@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router';
 
 import { BrandLogo } from '../../shared/BrandLogo';
+import { useAuth } from '../session/useAuth';
 
 import { resendVerificationEmail, verifyEmail, VerifyEmailApiError } from './verifyEmailApi';
 
@@ -15,7 +16,7 @@ const STATUS_COPY: Record<VerificationStatus, { heading: string; body: string }>
   },
   success: {
     heading: 'Email verified successfully!',
-    body: 'Your email has been verified successfully. You can now proceed to log in.',
+    body: 'Your email has been verified successfully.',
   },
   error: {
     heading: 'We could not verify your email',
@@ -30,6 +31,7 @@ const STATUS_COPY: Record<VerificationStatus, { heading: string; body: string }>
 export function VerifyEmailPage() {
   const [searchParams] = useSearchParams();
   const token = searchParams.get('token');
+  const { status: sessionStatus, refresh } = useAuth();
   const [status, setStatus] = useState<VerificationStatus>('pending');
   const [resendEmail, setResendEmail] = useState('');
   const [resendStatus, setResendStatus] = useState<ResendStatus>('idle');
@@ -55,6 +57,10 @@ export function VerifyEmailPage() {
       .then(() => {
         if (!isCancelled) {
           setStatus('success');
+
+          // An already-signed-in user is carrying a session that still reads as unverified;
+          // re-reading it here clears the reminder banner without a full page reload.
+          void refresh();
         }
       })
       .catch((error: unknown) => {
@@ -76,7 +82,7 @@ export function VerifyEmailPage() {
     return () => {
       isCancelled = true;
     };
-  }, [token]);
+  }, [token, refresh]);
 
   const submitResend = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -99,13 +105,22 @@ export function VerifyEmailPage() {
   const copy = STATUS_COPY[status];
   // Only shown once the original token has proven unusable; a success needs no replacement link.
   const canResend = status === 'error' || status === 'unavailable';
+  // Signing up signs the user in, so whoever follows the link is often already authenticated.
+  const isSignedIn = sessionStatus === 'authenticated';
 
   return (
     <main className="signup-page verify-email-page" aria-labelledby="verify-email-heading">
       <div className="verify-email-card" role="status" aria-live="polite" aria-atomic="true">
         <BrandLogo className="signup-brand" imageClassName="signup-brand-image" />
         <h1 id="verify-email-heading">{copy.heading}</h1>
-        <p>{copy.body}</p>
+        <p>
+          {copy.body}
+          {status === 'success'
+            ? isSignedIn
+              ? ' You are all set.'
+              : ' You can now log in.'
+            : null}
+        </p>
         {canResend ? (
           resendStatus === 'sent' ? (
             <p className="verify-email-resend-confirmation">
@@ -143,8 +158,11 @@ export function VerifyEmailPage() {
         ) : null}
         {status !== 'pending' ? (
           <div className="verify-email-actions">
-            <Link className="signup-flow-button verify-email-link" to="/login">
-              Continue to login
+            <Link
+              className="signup-flow-button verify-email-link"
+              to={isSignedIn ? '/home' : '/login'}
+            >
+              {isSignedIn ? 'Continue to Kurle' : 'Continue to login'}
             </Link>
           </div>
         ) : null}

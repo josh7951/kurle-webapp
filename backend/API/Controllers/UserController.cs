@@ -6,6 +6,7 @@
 
 namespace Backend.API.Controllers
 {
+    using Backend.API.Authentication;
     using Backend.Application.DTOs;
     using Backend.Application.Exceptions;
     using Backend.Application.Services;
@@ -49,6 +50,9 @@ namespace Backend.API.Controllers
             try
             {
                 User user = await this.service.CreateClientAsync(dto, this.HttpContext.RequestAborted).ConfigureAwait(false);
+
+                // Signed in immediately: an unverified account may use the app, and verification gates booking.
+                await this.HttpContext.SignInUserAsync(user).ConfigureAwait(false);
                 return this.Ok(UserResponseDto.FromEntity(user));
             }
             catch (DuplicateEmailException ex)
@@ -85,6 +89,9 @@ namespace Backend.API.Controllers
             try
             {
                 User user = await this.service.CreateStylistAsync(dto, this.HttpContext.RequestAborted).ConfigureAwait(false);
+
+                // Signed in immediately: an unverified account may use the app, and verification gates booking.
+                await this.HttpContext.SignInUserAsync(user).ConfigureAwait(false);
                 return this.Ok(UserResponseDto.FromEntity(user));
             }
             catch (DuplicateEmailException ex)

@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SignupApiError } from '../signupApi';
+import { AuthProvider } from '../session/AuthProvider';
 
 import { StylistSignupFlowPage } from './StylistSignupFlowPage';
 
@@ -15,10 +16,17 @@ vi.mock('../signupApi', async (importOriginal) => ({
   registerStylist,
 }));
 
+vi.mock('../session/sessionApi', () => ({
+  fetchCurrentUser: vi.fn().mockResolvedValue(null),
+  logout: vi.fn(),
+}));
+
 function renderPage() {
   return render(
     <MemoryRouter>
-      <StylistSignupFlowPage />
+      <AuthProvider>
+        <StylistSignupFlowPage />
+      </AuthProvider>
     </MemoryRouter>,
   );
 }

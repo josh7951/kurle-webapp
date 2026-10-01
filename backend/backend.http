@@ -85,3 +85,37 @@ Content-Type: application/json
   "businessState": "California",
   "businessZipCode": "12345"
 }
+
+### Sign in: expect 200 and a kurle.session cookie
+# Registering already signs the account in, so this is only needed for a later session.
+POST {{backend_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "client@example.com",
+  "password": "Passw0rd!23"
+}
+
+### Wrong password: expect 401 with the same message an unknown email returns
+POST {{backend_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "client@example.com",
+  "password": "NotTheP4ssword!"
+}
+
+### Unknown email: expect the identical 401, so accounts cannot be enumerated
+POST {{backend_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "nobody@example.com",
+  "password": "Passw0rd!23"
+}
+
+### Current session: expect 200 with the signed-in user, or 401 when signed out
+GET {{backend_HostAddress}}/api/auth/me
+
+### Sign out: expect 204
+POST {{backend_HostAddress}}/api/auth/logout
