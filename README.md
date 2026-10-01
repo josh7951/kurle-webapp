@@ -10,6 +10,11 @@
     - [Backend Setup](#4-backend-setup-aspnet-core)
     - [Frontend Setup](#5-frontend-setup-react--vite)
     - [Daily Development Workflow](#6-daily-development-workflow)
+        - [Running backend unit tests](#61-running-backend-unit-tests)
+        - [Running frontend unit tests](#62-running-frontend-unit-tests)
+        - [Deploying behind a reverse proxy](#63-deploying-behind-a-reverse-proxy)
+        - [Linting and formatting](#64-linting-and-formatting)
+        - [Git line endings](#65-git-line-endings-lfcrlf)
     - [Troubleshooting](#7-troubleshooting)
 
 ## Introduction
@@ -19,6 +24,7 @@ This quickstart guide explains how to set up the development environment and run
 ## Project Documents
 
 - Database flow and schema reference: [docs/backend-database-flow.md](docs/backend-database-flow.md)
+- User stories: [docs/user-stories.md](docs/user-stories.md)
 
 ## One-command setup (recommended)
 
@@ -170,11 +176,22 @@ http://localhost:5092
 https://localhost:7168
 ```
 
-The API endpoint exposed by the backend is to check if things are working is:
+#### 4.6 API endpoints
 
-```sh
-/api/hello
-```
+The backend exposes the following endpoints under `/api/users`:
+
+| Method | Route                          | Purpose                                     |
+| ------ | ------------------------------ | ------------------------------------------- |
+| POST   | `/api/users/register/client`   | Create a client account and email a token   |
+| POST   | `/api/users/register/stylist`  | Create a stylist account and email a token  |
+| POST   | `/api/users/verify-email`      | Redeem an email verification token          |
+| POST   | `/api/users/resend-verification` | Request a fresh verification link          |
+
+In development, the OpenAPI document is served at `/openapi/v1.json`. Sample requests live in
+`backend/backend.http` and can be run directly from VS Code with the REST Client extension.
+
+Account and email-token endpoints are rate-limited by client IP; see
+[6.3 Deploying behind a reverse proxy](#63-deploying-behind-a-reverse-proxy) before deploying.
 
 ### 5. Frontend Setup (React + Vite)
 
@@ -221,6 +238,12 @@ A simple local workflow is:
 
 The backend should be available at `http://localhost:5092` (or the HTTPS endpoint shown by `dotnet run`), and the Vite dev server proxies `/api/*` requests to it.
 
+To stop the database container when you're done:
+
+```sh
+docker compose down
+```
+
 ### 6.1 Running backend unit tests
 
 The backend unit tests live in the `backend.Tests` project. From the repository root:
@@ -231,7 +254,35 @@ dotnet test backend.Tests/backend.Tests.csproj
 
 This does not require Docker or the PostgreSQL container to be running; the tests use EF Core's in-memory provider.
 
-### 6.2 Deploying behind a reverse proxy
+Coverage includes password hashing, email verification and resend cooldowns, role/profile
+constraints, and client and stylist registration (age limits, duplicate emails, trimming, and
+required-field rules).
+
+### 6.2 Running frontend unit tests
+
+The frontend uses [Vitest](https://vitest.dev/) with React Testing Library and a jsdom
+environment. Test files sit next to the code they cover as `*.test.ts`/`*.test.tsx`. From the
+`frontend` folder:
+
+```sh
+npm test
+```
+
+For a watch loop while developing, or a coverage report:
+
+```sh
+npm run test:watch
+npm run test:coverage
+```
+
+These can also be run from the repository root with `npm --prefix frontend test`. No backend or
+database is required.
+
+Current coverage focuses on the signup logic: the pure validators and sanitizers in
+`signupValidation.ts`, the shared `useSignupWizard` phase/navigation hook, and the stylist form's
+payload shape.
+
+### 6.3 Deploying behind a reverse proxy
 
 The backend rate-limits account endpoints by client IP. When deploying behind a load balancer or reverse proxy, add only its trusted IP addresses to `ReverseProxy:KnownProxies`; otherwise rate limits will apply to the proxy address instead of the client address. Do not trust forwarded headers from arbitrary clients.
 
@@ -241,7 +292,7 @@ For example, use the `ReverseProxy__KnownProxies__0` environment variable to sup
 ReverseProxy__KnownProxies__0=10.0.0.10
 ```
 
-### 6.3 Linting and formatting
+### 6.4 Linting and formatting
 
 Before finishing work, run the relevant checks from the repository root:
 
@@ -271,13 +322,14 @@ npm run lint
 npm run format
 ```
 
-If you want to stop the database container later, run:
+- Tests, from the repository root:
 
 ```sh
-docker compose down
+dotnet test backend.Tests/backend.Tests.csproj
+npm --prefix frontend test
 ```
 
-### 6.3 Git line endings (LF/CRLF)
+### 6.5 Git line endings (LF/CRLF)
 
 This repository uses LF line endings for text files to avoid Git warnings on Windows. If you see a warning such as "LF will be replaced by CRLF", run:
 

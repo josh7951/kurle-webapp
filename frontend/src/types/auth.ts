@@ -9,6 +9,20 @@ export type ClientRegisterRequest = {
   zipCode: string;
 };
 
+export type StylistRegisterRequest = {
+  email: string;
+  password: string;
+  fullName: string;
+  dateOfBirth: string;
+  acceptedTerms: true;
+  businessName: string;
+  businessPhoneNumber: string;
+  businessAddress: string;
+  businessCity: string;
+  businessState: string;
+  businessZipCode: string;
+};
+
 export type UserResponse = {
   id: string;
   email: string;

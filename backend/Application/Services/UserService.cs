@@ -65,86 +65,57 @@ namespace Backend.Application.Services
         {
             ArgumentNullException.ThrowIfNull(dto);
 
-            DateOnly dateOfBirth = dto.DateOfBirth!.Value;
-            DateOnly latestAllowedBirthDate = DateOnly.FromDateTime(DateTime.UtcNow).AddYears(-UserConstraints.MinimumAgeYears);
-            DateOnly earliestAllowedBirthDate = DateOnly.FromDateTime(DateTime.UtcNow).AddYears(-UserConstraints.MaximumAgeYears);
-
-            // Re-checked here because the browser rule is bypassable and DataAnnotations cannot express it.
-            if (dateOfBirth > latestAllowedBirthDate)
-            {
-                throw new InvalidOperationException($"You must be at least {UserConstraints.MinimumAgeYears} years old to register.");
-            }
-
-            if (dateOfBirth < earliestAllowedBirthDate)
-            {
-                throw new InvalidOperationException($"Date of birth must be within the last {UserConstraints.MaximumAgeYears} years.");
-            }
-
-            string trimmedEmail = dto.Email.Trim();
-            string normalizedEmail = trimmedEmail.ToUpperInvariant();
-
-            bool exists = await this.db.Users
-                .AnyAsync(u => u.NormalizedEmail == normalizedEmail, cancellationToken)
-                .ConfigureAwait(false);
-            if (exists)
-            {
-                throw new DuplicateEmailException("Email is already registered.");
-            }
-
-            string fullName = dto.FullName.Trim();
-            string displayName = dto.DisplayName.Trim();
-
-            // Re-checked here because [Required] does not reject whitespace-only input, and the
-            // browser-side check that does is bypassable by any caller that skips the form.
-            if (fullName.Length == 0)
-            {
-                throw new InvalidOperationException("Full name is required.");
-            }
-
-            if (displayName.Length == 0)
-            {
-                throw new InvalidOperationException("Display name is required.");
-            }
-
-            User user = new User
-            {
-                Email = trimmedEmail,
-                NormalizedEmail = normalizedEmail,
-                PasswordHash = this.passwordHasher.Hash(dto.Password),
-                FullName = fullName,
-                DateOfBirth = dateOfBirth,
-                TermsAcceptedAt = DateTime.UtcNow,
-                Role = UserRole.Client,
-            };
+            User user = await this.BuildAccountAsync(dto, UserRole.Client, cancellationToken).ConfigureAwait(false);
 
             // User.Id is assigned in-memory by the entity initializer, so the FK is known before saving.
             ClientProfile profile = new ClientProfile
             {
                 UserId = user.Id,
-                DisplayName = displayName,
+                DisplayName = RequireNonBlank(dto.DisplayName, "Display name"),
                 PhoneNumber = dto.PhoneNumber.Trim(),
                 ZipCode = dto.ZipCode.Trim(),
             };
 
-            _ = await this.db.Users.AddAsync(user, cancellationToken).ConfigureAwait(false);
             _ = await this.db.ClientProfiles.AddAsync(profile, cancellationToken).ConfigureAwait(false);
-            string rawToken = await this.IssueEmailVerificationTokenAsync(user, cancellationToken).ConfigureAwait(false);
 
-            try
-            {
-                // Account, profile, and token commit together so a client can never exist half-registered.
-                _ = await this.db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-            }
-            catch (DbUpdateException ex) when (IsNormalizedEmailConflict(ex))
-            {
-                // Guards against the race window between the existence check above and this insert.
-                throw new DuplicateEmailException("Email is already registered.");
-            }
+            await this.CompleteRegistrationAsync(user, cancellationToken).ConfigureAwait(false);
 
-            // The account already exists at this point, so a delivery failure must not fail the request:
-            // that would return 500 for a successful registration and make a retry report a duplicate email.
-            // The user can always recover via the resend-verification endpoint.
-            await this.TrySendVerificationEmailAsync(user.Email, rawToken, cancellationToken).ConfigureAwait(false);
+            return user;
+        }
+
+        /// <summary>
+        /// Creates a new stylist account together with its profile, and dispatches an email verification token.
+        /// </summary>
+        /// <param name="dto">The validated registration payload.</param>
+        /// <param name="cancellationToken">The cancellation token.</param>
+        /// <returns>The newly created user record.</returns>
+        /// <exception cref="InvalidOperationException">Thrown when the applicant is under age.</exception>
+        /// <exception cref="DuplicateEmailException">Thrown when the email is already registered.</exception>
+        public async Task<User> CreateStylistAsync(StylistRegisterDto dto, CancellationToken cancellationToken = default)
+        {
+            ArgumentNullException.ThrowIfNull(dto);
+
+            User user = await this.BuildAccountAsync(dto, UserRole.Stylist, cancellationToken).ConfigureAwait(false);
+
+            string businessName = RequireNonBlank(dto.BusinessName, "Business name");
+
+            StylistProfile profile = new StylistProfile
+            {
+                UserId = user.Id,
+
+                // Signup collects no separate display name: clients discover a stylist by their business name.
+                DisplayName = businessName,
+                BusinessName = businessName,
+                PhoneNumber = dto.BusinessPhoneNumber.Trim(),
+                StreetAddress = RequireNonBlank(dto.BusinessAddress, "Business address"),
+                City = RequireNonBlank(dto.BusinessCity, "Business city"),
+                State = dto.BusinessState.Trim().ToUpperInvariant(),
+                ZipCode = dto.BusinessZipCode.Trim(),
+            };
+
+            _ = await this.db.StylistProfiles.AddAsync(profile, cancellationToken).ConfigureAwait(false);
+
+            await this.CompleteRegistrationAsync(user, cancellationToken).ConfigureAwait(false);
 
             return user;
         }
@@ -264,6 +235,49 @@ namespace Backend.Application.Services
         }
 
         /// <summary>
+        /// Trims a user-supplied value and rejects it when nothing is left.
+        /// </summary>
+        /// <param name="value">The raw value from the request.</param>
+        /// <param name="fieldLabel">The user-facing field name used in the error message.</param>
+        /// <returns>The trimmed value.</returns>
+        /// <remarks>
+        /// Re-checked here because <c>[Required]</c> does not reject whitespace-only input,
+        /// and the browser-side check that does is bypassable by any caller that skips the form.
+        /// </remarks>
+        /// <exception cref="InvalidOperationException">Thrown when the value is blank.</exception>
+        private static string RequireNonBlank(string value, string fieldLabel)
+        {
+            string trimmed = value.Trim();
+
+            return trimmed.Length == 0
+                ? throw new InvalidOperationException($"{fieldLabel} is required.")
+                : trimmed;
+        }
+
+        /// <summary>
+        /// Rejects a date of birth that falls outside the registerable age range.
+        /// </summary>
+        /// <param name="dateOfBirth">The applicant's date of birth.</param>
+        /// <remarks>
+        /// Re-checked here because the browser rule is bypassable and DataAnnotations cannot express it.
+        /// </remarks>
+        /// <exception cref="InvalidOperationException">Thrown when the applicant is under or over age.</exception>
+        private static void ValidateAge(DateOnly dateOfBirth)
+        {
+            DateOnly today = DateOnly.FromDateTime(DateTime.UtcNow);
+
+            if (dateOfBirth > today.AddYears(-UserConstraints.MinimumAgeYears))
+            {
+                throw new InvalidOperationException($"You must be at least {UserConstraints.MinimumAgeYears} years old to register.");
+            }
+
+            if (dateOfBirth < today.AddYears(-UserConstraints.MaximumAgeYears))
+            {
+                throw new InvalidOperationException($"Date of birth must be within the last {UserConstraints.MaximumAgeYears} years.");
+            }
+        }
+
+        /// <summary>
         /// Hashes a raw token for storage and lookup.
         /// </summary>
         /// <param name="rawToken">The raw token.</param>
@@ -326,6 +340,75 @@ namespace Backend.Application.Services
             _ = await this.db.UserSecurityTokens.AddAsync(token, cancellationToken).ConfigureAwait(false);
 
             return rawToken;
+        }
+
+        /// <summary>
+        /// Validates the account-level fields shared by every role and tracks the resulting user.
+        /// </summary>
+        /// <param name="dto">The validated registration payload.</param>
+        /// <param name="role">The role to create the account under.</param>
+        /// <param name="cancellationToken">The cancellation token.</param>
+        /// <returns>The tracked, not-yet-saved user.</returns>
+        /// <exception cref="InvalidOperationException">Thrown when the applicant is under age or a required field is blank.</exception>
+        /// <exception cref="DuplicateEmailException">Thrown when the email is already registered.</exception>
+        private async Task<User> BuildAccountAsync(AccountRegisterDto dto, UserRole role, CancellationToken cancellationToken)
+        {
+            DateOnly dateOfBirth = dto.DateOfBirth!.Value;
+            ValidateAge(dateOfBirth);
+
+            string trimmedEmail = dto.Email.Trim();
+            string normalizedEmail = trimmedEmail.ToUpperInvariant();
+
+            bool exists = await this.db.Users
+                .AnyAsync(u => u.NormalizedEmail == normalizedEmail, cancellationToken)
+                .ConfigureAwait(false);
+            if (exists)
+            {
+                throw new DuplicateEmailException("Email is already registered.");
+            }
+
+            User user = new User
+            {
+                Email = trimmedEmail,
+                NormalizedEmail = normalizedEmail,
+                PasswordHash = this.passwordHasher.Hash(dto.Password),
+                FullName = RequireNonBlank(dto.FullName, "Full name"),
+                DateOfBirth = dateOfBirth,
+                TermsAcceptedAt = DateTime.UtcNow,
+                Role = role,
+            };
+
+            _ = await this.db.Users.AddAsync(user, cancellationToken).ConfigureAwait(false);
+
+            return user;
+        }
+
+        /// <summary>
+        /// Issues the verification token, commits the pending account and profile, and dispatches the email.
+        /// </summary>
+        /// <param name="user">The tracked user awaiting its first save.</param>
+        /// <param name="cancellationToken">The cancellation token.</param>
+        /// <returns>A task representing the asynchronous operation.</returns>
+        /// <exception cref="DuplicateEmailException">Thrown when a concurrent registration won the email race.</exception>
+        private async Task CompleteRegistrationAsync(User user, CancellationToken cancellationToken)
+        {
+            string rawToken = await this.IssueEmailVerificationTokenAsync(user, cancellationToken).ConfigureAwait(false);
+
+            try
+            {
+                // Account, profile, and token commit together so a user can never exist half-registered.
+                _ = await this.db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            }
+            catch (DbUpdateException ex) when (IsNormalizedEmailConflict(ex))
+            {
+                // Guards against the race window between the existence check in BuildAccountAsync and this insert.
+                throw new DuplicateEmailException("Email is already registered.");
+            }
+
+            // The account already exists at this point, so a delivery failure must not fail the request:
+            // that would return 500 for a successful registration and make a retry report a duplicate email.
+            // The user can always recover via the resend-verification endpoint.
+            await this.TrySendVerificationEmailAsync(user.Email, rawToken, cancellationToken).ConfigureAwait(false);
         }
     }
 }

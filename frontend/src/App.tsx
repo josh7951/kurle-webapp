@@ -3,7 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { LandingPage } from './features/landing/LandingPage';
 import { ClientSignupFlowPage } from './features/auth/client-signup/ClientSignupFlowPage';
 import { SignupPage } from './features/auth/SignupPage';
-import { StylistSignupFlowPage } from './features/auth/StylistSignupFlowPage';
+import { StylistSignupFlowPage } from './features/auth/stylist-signup/StylistSignupFlowPage';
 import { VerifyEmailPage } from './features/auth/verify-email/VerifyEmailPage';
 import { LoginPage } from './features/auth/LoginPage';
 

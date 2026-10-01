@@ -72,6 +72,42 @@ namespace Backend.API.Controllers
         }
 
         /// <summary>
+        /// Registers a new stylist account.
+        /// </summary>
+        /// <param name="dto">Registration payload containing account and stylist profile fields.</param>
+        /// <returns>The created user.</returns>
+        [HttpPost("register/stylist")]
+        [EnableRateLimiting("AccountCreation")]
+        public async Task<IActionResult> RegisterStylist(StylistRegisterDto dto)
+        {
+            ArgumentNullException.ThrowIfNull(dto);
+
+            try
+            {
+                User user = await this.service.CreateStylistAsync(dto, this.HttpContext.RequestAborted).ConfigureAwait(false);
+                return this.Ok(UserResponseDto.FromEntity(user));
+            }
+            catch (DuplicateEmailException ex)
+            {
+                // Keyed to Email so the signup page's phase-1 redirect (and the field's own invalid
+                // state) fire the same way they do for automatic DataAnnotations failures.
+                Dictionary<string, string[]> errors = new() { ["Email"] = [ex.Message] };
+                return this.Conflict(new { message = ex.Message, errors });
+            }
+            catch (InvalidOperationException ex)
+            {
+                return this.BadRequest(new { message = ex.Message });
+            }
+#pragma warning disable CA1031 // API boundary: any unhandled failure must return 500 instead of leaking a stack trace.
+            catch (Exception ex)
+            {
+                LogRegisterStylistFailed(this.logger, ex);
+                return this.StatusCode(StatusCodes.Status500InternalServerError, "An unexpected error occurred.");
+            }
+#pragma warning restore CA1031
+        }
+
+        /// <summary>
         /// Redeems an email verification token.
         /// </summary>
         /// <param name="dto">Payload containing the raw token from the emailed link.</param>
@@ -129,6 +165,9 @@ namespace Backend.API.Controllers
 
         [LoggerMessage(EventId = 2000, Level = LogLevel.Error, Message = "Unexpected failure while registering a client account.")]
         private static partial void LogRegisterClientFailed(ILogger logger, Exception ex);
+
+        [LoggerMessage(EventId = 2003, Level = LogLevel.Error, Message = "Unexpected failure while registering a stylist account.")]
+        private static partial void LogRegisterStylistFailed(ILogger logger, Exception ex);
 
         [LoggerMessage(EventId = 2001, Level = LogLevel.Error, Message = "Unexpected failure while verifying an email token.")]
         private static partial void LogVerifyEmailFailed(ILogger logger, Exception ex);

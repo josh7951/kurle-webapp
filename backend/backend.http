@@ -1,6 +1,87 @@
 @backend_HostAddress = http://localhost:5092
 
-GET {{backend_HostAddress}}/weatherforecast/
-Accept: application/json
+### Register a client account
+POST {{backend_HostAddress}}/api/users/register/client
+Content-Type: application/json
 
-###
+{
+  "email": "client@example.com",
+  "password": "Passw0rd!23",
+  "fullName": "Jane Doe",
+  "displayName": "Jane D.",
+  "dateOfBirth": "1995-06-15",
+  "acceptedTerms": true,
+  "phoneNumber": "5551234567",
+  "zipCode": "12345"
+}
+
+### Register a stylist account
+POST {{backend_HostAddress}}/api/users/register/stylist
+Content-Type: application/json
+
+{
+  "email": "stylist@example.com",
+  "password": "Passw0rd!23",
+  "fullName": "Jane Doe",
+  "dateOfBirth": "1995-06-15",
+  "acceptedTerms": true,
+  "businessName": "Kurle Salon",
+  "businessPhoneNumber": "5551234567",
+  "businessAddress": "1234 Kurle St, Ste 100",
+  "businessCity": "Sacramento",
+  "businessState": "CA",
+  "businessZipCode": "12345"
+}
+
+### Redeem an email verification token
+# Copy the token from the verification link logged by LoggingEmailSender.
+POST {{backend_HostAddress}}/api/users/verify-email
+Content-Type: application/json
+
+{
+  "token": "paste-token-here"
+}
+
+### Request a fresh verification link
+POST {{backend_HostAddress}}/api/users/resend-verification
+Content-Type: application/json
+
+{
+  "email": "stylist@example.com"
+}
+
+### Duplicate email: expect 409 with an Email field error
+POST {{backend_HostAddress}}/api/users/register/stylist
+Content-Type: application/json
+
+{
+  "email": "stylist@example.com",
+  "password": "Passw0rd!23",
+  "fullName": "Someone Else",
+  "dateOfBirth": "1990-01-01",
+  "acceptedTerms": true,
+  "businessName": "Another Salon",
+  "businessPhoneNumber": "5559876543",
+  "businessAddress": "99 Other St",
+  "businessCity": "Sacramento",
+  "businessState": "CA",
+  "businessZipCode": "54321"
+}
+
+### Invalid state code: expect 400 with a BusinessState field error
+POST {{backend_HostAddress}}/api/users/register/stylist
+Content-Type: application/json
+
+{
+  "email": "badstate@example.com",
+  "password": "Passw0rd!23",
+  "fullName": "Jane Doe",
+  "dateOfBirth": "1995-06-15",
+  "acceptedTerms": true,
+  "businessName": "Kurle Salon",
+  "businessPhoneNumber": "5551234567",
+  "businessAddress": "1234 Kurle St",
+  "businessCity": "Sacramento",
+  "businessState": "California",
+  "businessZipCode": "12345"
+}
