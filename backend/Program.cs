@@ -82,7 +82,8 @@ builder.Services.AddRateLimiter(options =>
     options.GlobalLimiter = System.Threading.RateLimiting.PartitionedRateLimiter.Create<HttpContext, string>(httpContext =>
     {
         bool isAccountCreation = HttpMethods.IsPost(httpContext.Request.Method)
-            && httpContext.Request.Path.StartsWithSegments("/api/users/register", StringComparison.OrdinalIgnoreCase);
+             && (string.Equals(httpContext.Request.Path.Value, "/api/users/register/client", StringComparison.OrdinalIgnoreCase)
+              || string.Equals(httpContext.Request.Path.Value, "/api/users/register/stylist", StringComparison.OrdinalIgnoreCase));
 
         return isAccountCreation
             ? System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(

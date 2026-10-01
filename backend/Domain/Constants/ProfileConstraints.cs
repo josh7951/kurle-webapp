@@ -56,7 +56,9 @@ namespace Backend.Domain.Constants
         /// <summary>
         /// Two-letter uppercase USPS state code. Mirrors <c>validateStateCode</c> in the frontend signup validation.
         /// </summary>
-        public const string StateCodePattern = "^[A-Z]{2}$";
+        public const string StateCodePattern = "^(AL|AK|AZ|AR|CA|CO|CT|DE|DC|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|"
+                                               + "ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|"
+                                               + "PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|AS|GU|MP|PR|VI)$";
 
         /// <summary>
         /// Five digit ZIP or ZIP+4. Mirrors <c>validateZipCode</c> in the frontend signup validation.
